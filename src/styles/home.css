@@ -239,6 +239,10 @@
     align-self: start;
     margin-top: 20vw;
   }
+
+  .home-ghk-lead {
+    margin-left: 40px;
+  }
 }
 
 /* Focus areas --------------------------------------------------------------- */
