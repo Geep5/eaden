@@ -170,16 +170,16 @@
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto 1fr auto;
   aspect-ratio: 1440 / 960;
-  padding: 30px var(--home-gutter) 46px;
+  padding: 60px var(--home-gutter) 46px;
   overflow: hidden;
   background: #f0f0f0;
 }
 
 .home-ghk-media {
   position: absolute;
-  left: 14.6%;
-  top: -9%;
-  width: 68.75%;
+  left: 19.8%;
+  top: -4%;
+  width: 58.4%;
 }
 
 .home-ghk-media img {
@@ -195,6 +195,7 @@
 }
 
 .home-ghk-title {
+  margin-left: 24px;
   font-size: clamp(38px, 3.75vw, 54px);
   font-weight: 400;
   line-height: 1.1;
@@ -571,7 +572,7 @@
     grid-template-rows: auto auto auto auto;
     row-gap: 16px;
     aspect-ratio: auto;
-    padding-top: 40px;
+    padding-top: 70px;
   }
 
   .home-ghk-media {
@@ -579,8 +580,8 @@
     left: auto;
     top: auto;
     grid-row: 3;
-    width: 120%;
-    margin: -12% -10% -14%;
+    width: 102%;
+    margin: -10% -1% -12%;
   }
 
   .home-ghk-notes {
