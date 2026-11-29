@@ -123,6 +123,7 @@
 }
 
 .home-why-title {
+  margin-left: 24px;
   font-size: clamp(44px, 4.45vw, 64px);
   font-weight: 400;
   line-height: 1;
