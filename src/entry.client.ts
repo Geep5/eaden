@@ -7,6 +7,7 @@ import { AppRoute } from "./routes.ts"
 import { Carts } from "./services/Carts.ts"
 import { Catalog } from "./services/Catalog.ts"
 import { Concierge } from "./services/Concierge.ts"
+import { CustomerAccount } from "./services/CustomerAccount.ts"
 import { Newsletter } from "./services/Newsletter.ts"
 
 const hydrate = Effect.gen(function*() {
@@ -27,6 +28,7 @@ const hydrate = Effect.gen(function*() {
         Catalog.layerHttp,
         Carts.layerHttp,
         Concierge.layerHttp,
+        CustomerAccount.layerHttp,
         Newsletter.layerHttp
       ).pipe(Layer.provide(FetchHttpClient.layer))
     )

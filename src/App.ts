@@ -10,6 +10,7 @@ import {
 } from "./components/CartProvider.ts"
 import { SiteFooter } from "./components/SiteFooter.ts"
 import { SiteHeader } from "./components/SiteHeader.ts"
+import { AccountPage } from "./pages/account/AccountPage.ts"
 import { AskPage } from "./pages/ask/AskPage.ts"
 import { HomePage } from "./pages/HomePage.ts"
 import { NotFoundPage } from "./pages/NotFoundPage.ts"
@@ -40,6 +41,11 @@ const Page = (h: Html.H<typeof AppMessage.Type>, route: AppRoute) =>
       AskPage(h, {
         key: AppRoute.printPath(route),
         props: { initialPrompt: route.search.q ?? null }
+      }),
+    Account: (route) =>
+      AccountPage(h, {
+        key: AppRoute.printPath(route),
+        props: { signinFailed: route.search.signin === "failed" }
       }),
     NotFound: () => NotFoundPage(h)
   })

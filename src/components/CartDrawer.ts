@@ -1,3 +1,4 @@
+import { checkoutUrlFor } from "#domain/Account"
 import type { Cart, CartLine } from "#domain/Cart"
 import { formatMoney } from "#domain/Product"
 import { GetCart } from "#queries/GetCart"
@@ -94,9 +95,11 @@ const Contents = (h: Html.H<CartDrawerMessage>, cart: Cart | null) =>
           ? h.p.class("cart-note").attr("role", "note").children(
             "Checkout opens once the Shopify store is connected."
           )
-          : h.a.attr("href", cart.checkoutUrl).class(
-            "button button-primary button-block"
-          ).children("Checkout")
+          // Through the server, which signs a signed-in customer into
+          // Shopify's checkout; `_top` makes it a full page load.
+          : h.a.attrs({ href: checkoutUrlFor(cart.id), target: "_top" })
+            .class("button button-primary button-block")
+            .children("Checkout")
       )
     ]
 

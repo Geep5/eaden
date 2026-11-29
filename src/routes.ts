@@ -13,6 +13,10 @@ export const AppRoute = Route.union({
   Science: Route.make("/science"),
   // `q` starts the conversation with a prompt picked elsewhere on the site.
   Ask: Route.make("/ask", { search: { q: Schema.optional(Schema.String) } }),
+  // `signin=failed` after a cancelled or rejected Shopify sign-in.
+  Account: Route.make("/account", {
+    search: { signin: Schema.optional(Schema.String) }
+  }),
   NotFound: Route.make("/*")
 })
 export type AppRoute = typeof AppRoute.Type
@@ -27,3 +31,4 @@ export const productUrl = (handle: string) =>
   AppRoute.print(AppRoute.Product({ params: { handle } }))
 export const askUrl = (prompt?: string) =>
   AppRoute.print(AppRoute.Ask({ search: prompt === undefined ? {} : { q: prompt } }))
+export const accountUrl = AppRoute.print(AppRoute.Account({ search: {} }))

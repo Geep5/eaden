@@ -3,7 +3,7 @@ import { Component, Mount, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
-import { homeUrl, scienceUrl, shopUrl } from "../routes.ts"
+import { accountUrl, homeUrl, scienceUrl, shopUrl } from "../routes.ts"
 import { CartProvider, CartProviderMessage } from "./CartProvider.ts"
 import { Logo } from "./Logo.ts"
 
@@ -85,10 +85,12 @@ export const SiteHeader = Html.component({
     const count = AsyncResult.isSuccess(h.queries.cart)
       ? h.queries.cart.value?.totalQuantity ?? 0
       : 0
+    // Account sits by the cart on desktop and in the menu on phones.
     const links = [
-      { href: shopUrl(), label: "Shop" },
-      { href: scienceUrl, label: "Science" },
-      { href: aboutUrl, label: "About" }
+      { href: shopUrl(), label: "Shop", menuOnly: false },
+      { href: scienceUrl, label: "Science", menuOnly: false },
+      { href: aboutUrl, label: "About", menuOnly: false },
+      { href: accountUrl, label: "Account", menuOnly: true }
     ]
     return h.header.class("site-header", model.menuOpen && "is-menu-open")
       .onMount(TrackHeaderTone())
@@ -107,24 +109,30 @@ export const SiteHeader = Html.component({
             .children(model.menuOpen ? "Close" : "Menu"),
           h.ul.attr("id", "site-menu").class("site-nav-links").children(
             links.map((link) =>
-              h.li.key(link.label).children(
-                h.a.attr("href", link.href)
-                  .on("click", SiteHeaderMessage.ClickedMenuLink())
-                  .children(link.label)
-              )
+              h.li.key(link.label).class(link.menuOnly && "site-nav-menu-only")
+                .children(
+                  h.a.attr("href", link.href)
+                    .on("click", SiteHeaderMessage.ClickedMenuLink())
+                    .children(link.label)
+                )
             )
           )
         ),
         h.a.attrs({ href: homeUrl, "aria-label": "EADÉN home" })
           .class("site-logo")
           .children(Logo(h)),
-        h.button.attrs({
-          type: "button",
-          "aria-label": `Cart, ${count} ${count === 1 ? "item" : "items"}`
-        })
-          .class("site-cart")
-          .on("click", SiteHeaderMessage.ClickedCart())
-          .children(`Cart (${count})`)
+        h.div.class("site-actions").children(
+          h.a.attr("href", accountUrl).class("site-account").children(
+            "Account"
+          ),
+          h.button.attrs({
+            type: "button",
+            "aria-label": `Cart, ${count} ${count === 1 ? "item" : "items"}`
+          })
+            .class("site-cart")
+            .on("click", SiteHeaderMessage.ClickedCart())
+            .children(`Cart (${count})`)
+        )
       )
   }
 })

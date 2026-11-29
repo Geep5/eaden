@@ -1,0 +1,115 @@
+/* Account page. */
+
+.account-page {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  min-height: 70vh;
+  max-width: 880px;
+  padding: calc(var(--nav-height) + 72px) var(--gutter) 96px;
+}
+
+.account-panel {
+  display: grid;
+  gap: 20px;
+}
+
+.account-title {
+  font-size: clamp(32px, 3.4vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.account-lede {
+  max-width: 440px;
+  font-size: 15px;
+  color: var(--muted-strong);
+}
+
+.account-email {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.account-action {
+  justify-self: start;
+  min-width: 240px;
+}
+
+.account-notice {
+  justify-self: start;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #fbeaea;
+  color: #8a1f1f;
+  font-size: 13px;
+}
+
+.account-loading {
+  color: var(--muted);
+}
+
+.account-orders {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.account-order-list {
+  border-top: 1px solid var(--line);
+}
+
+.account-order {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1.4fr 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.account-order-name {
+  font-size: 12px;
+}
+
+.account-order-status {
+  color: var(--muted-strong);
+}
+
+.account-order-total {
+  text-align: right;
+}
+
+.account-empty {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted-strong);
+}
+
+.account-signout {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .account-order {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+  }
+
+  .account-order-date,
+  .account-order-status {
+    grid-column: 1;
+    font-size: 13px;
+  }
+
+  .account-order-total,
+  .account-order-link {
+    grid-column: 2;
+    text-align: right;
+  }
+}

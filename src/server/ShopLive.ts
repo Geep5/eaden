@@ -8,6 +8,7 @@ import { Concierge } from "../services/Concierge.ts"
 import { Newsletter } from "../services/Newsletter.ts"
 import * as ConciergeLive from "./ConciergeLive.ts"
 import * as NewsletterLive from "./NewsletterLive.ts"
+import { Checkout } from "./Checkout.ts"
 import * as SampleStore from "./SampleStore.ts"
 import * as ShopifyCarts from "./ShopifyCarts.ts"
 import * as ShopifyCatalog from "./ShopifyCatalog.ts"
@@ -21,11 +22,17 @@ export const ShopServices = Layer.unwrap(Effect.gen(function*() {
     yield* Effect.logWarning(
       "Shopify is not connected: serving the sample catalog. Set SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_PRIVATE_TOKEN."
     )
-    return Layer.mergeAll(SampleStore.catalogLayer, SampleStore.cartsLayer)
+    return Layer.mergeAll(
+      SampleStore.catalogLayer,
+      SampleStore.cartsLayer,
+      Checkout.layerSample
+    )
   }
-  return Layer.mergeAll(ShopifyCatalog.layer, ShopifyCarts.layer).pipe(
-    Layer.provide(Storefront.layer(config.value))
-  )
+  return Layer.mergeAll(
+    ShopifyCatalog.layer,
+    ShopifyCarts.layer,
+    Checkout.layerShopify
+  ).pipe(Layer.provide(Storefront.layer(config.value)))
 })).pipe(
   Layer.provideMerge(Layer.mergeAll(ConciergeLive.layer, NewsletterLive.layer))
 )
