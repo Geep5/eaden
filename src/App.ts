@@ -1,0 +1,99 @@
+import { GetCart } from "#queries/GetCart"
+import { Component, Head, Router, UiSchema } from "@effect/ui"
+import { Html, HtmlHead } from "@effect/ui/html"
+import { Schema } from "effect"
+import { CartDrawer } from "./components/CartDrawer.ts"
+import {
+  AddToCart,
+  CartProvider,
+  UpdateCartLine
+} from "./components/CartProvider.ts"
+import { SiteFooter } from "./components/SiteFooter.ts"
+import { SiteHeader } from "./components/SiteHeader.ts"
+import { AskPage } from "./pages/ask/AskPage.ts"
+import { HomePage } from "./pages/HomePage.ts"
+import { NotFoundPage } from "./pages/NotFoundPage.ts"
+import { ProductPage } from "./pages/products/ProductPage.ts"
+import { SciencePage } from "./pages/science/SciencePage.ts"
+import { ShopPage } from "./pages/shop/ShopPage.ts"
+import { AppRoute } from "./routes.ts"
+
+export const AppMessage = UiSchema.TaggedEnum({
+  ChangedRoute: { route: AppRoute }
+})
+
+const Page = (h: Html.H<typeof AppMessage.Type>, route: AppRoute) =>
+  AppRoute.match(route, {
+    Home: (route) => HomePage(h, { key: AppRoute.printPath(route) }),
+    Shop: (route) =>
+      ShopPage(h, {
+        key: AppRoute.printPath(route),
+        props: { collection: route.search.collection ?? null }
+      }),
+    Product: (route) =>
+      ProductPage(h, {
+        key: AppRoute.printPath(route),
+        props: { handle: route.params.handle }
+      }),
+    Science: (route) => SciencePage(h, { key: AppRoute.printPath(route) }),
+    Ask: (route) =>
+      AskPage(h, {
+        key: AppRoute.printPath(route),
+        props: { initialPrompt: route.search.q ?? null }
+      }),
+    NotFound: () => NotFoundPage(h)
+  })
+
+export const AppNoDeps = Html.component({
+  name: "App",
+  props: Schema.Struct({ route: AppRoute }),
+  model: Schema.Struct({ route: AppRoute }),
+  message: AppMessage
+}).make({
+  init: ($) => ({ route: $.props.route }),
+  update: {
+    ChangedRoute: (_, { route }) => ({ route })
+  },
+  subscriptions: ({ model }) => [
+    Router.subscription(
+      AppRoute,
+      model.route,
+      (route) => AppMessage.ChangedRoute({ route })
+    )
+  ],
+  head: () => [
+    Head.titleTemplate((title) => `${title} | EADÉN`),
+    HtmlHead.lang("en"),
+    HtmlHead.meta({
+      name: "description",
+      content:
+        "EADÉN Wellness: peptide care from premier U.S. compounding pharmacies, guided by licensed medical providers."
+    }),
+    HtmlHead.meta({ name: "theme-color", content: "#000000" })
+  ],
+  view: (h, { route }) =>
+    CartProvider(h, {
+      view: (cart) =>
+        // Ask EADÉN is a full-screen conversation with its own close button.
+        route._tag === "Ask"
+          ? h.div.class("site site-bare").children(
+            Page(h, route),
+            CartDrawer(h, { props: { cartId: cart.cartId, open: cart.open } })
+          )
+          : h.div.class("site").children(
+            h.a.attr("href", "#main").class("skip-link").children(
+              "Skip to content"
+            ),
+            SiteHeader(h, { props: { cartId: cart.cartId } }),
+            h.div.attrs({ id: "main", tabindex: "-1" }).class("site-main")
+              .children(Page(h, route)),
+            SiteFooter(h, {}),
+            CartDrawer(h, { props: { cartId: cart.cartId, open: cart.open } })
+          )
+    })
+})
+
+// The root owns the visitor's cart for the life of the page.
+export const App = AppNoDeps.pipe(
+  Component.provide([AddToCart.layer, UpdateCartLine.layer, GetCart.layer])
+)

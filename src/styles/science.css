@@ -1,0 +1,391 @@
+/* Science: "Why Peptides?" (Figma frame 33-370).
+   The desktop composition is drawn in the 1440px artboard's pixels: every
+   length is `calc(<artboard px> * var(--science-px))`, so the layout scales
+   with the page's width instead of reflowing. */
+
+.science {
+  container-type: inline-size;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: clip;
+}
+
+.science-hero,
+.science-pillars {
+  --science-px: calc(100cqw / 1440);
+}
+
+/* Hero ---------------------------------------------------------------------- */
+
+.science-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--nav-height) + 24px) var(--gutter) 48px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.science-hero-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 56%;
+}
+
+.science-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 0.6);
+}
+
+.science-hero-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  column-gap: 24px;
+  /* The heading block's cap line sits a little above the middle. */
+  margin-top: calc(-8 * var(--science-px));
+}
+
+.science-hero-title {
+  margin-top: -0.13em;
+  font-size: max(44px, calc(63 * var(--science-px)));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.science-hero-intro {
+  max-width: 560px;
+  padding-left: calc(5 * var(--science-px));
+}
+
+.science-hero-heading {
+  margin-top: -0.14em;
+  font-size: max(26px, calc(34 * var(--science-px)));
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.science-hero-text {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.science-hero-link {
+  display: inline-block;
+  margin-top: 22px;
+  font-size: 20px;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: opacity 160ms var(--ease);
+}
+
+.science-hero-link:hover {
+  opacity: 0.7;
+}
+
+/* Pillars ------------------------------------------------------------------- */
+
+.science-pillars {
+  /* Below 06 the page breathes before the footer. */
+  padding-bottom: calc(242 * var(--science-px));
+}
+
+.science-pillar {
+  position: relative;
+  /* Set per pillar below; all in artboard pixels. */
+  --stage: 470;
+  --gap: 0;
+  --img-x: 0;
+  --img-y: 0;
+  --img-w: 0;
+  --img-h: 0;
+  --num-x: 0;
+  --num-y: 0;
+  --copy-x: 0;
+  --copy-y: 0;
+  height: calc(var(--stage) * var(--science-px));
+  margin-top: calc(var(--gap) * var(--science-px));
+}
+
+.science-pillar-media {
+  position: absolute;
+  left: calc(var(--img-x) * var(--science-px));
+  top: calc(var(--img-y) * var(--science-px));
+  width: calc(var(--img-w) * var(--science-px));
+  height: calc(var(--img-h) * var(--science-px));
+  overflow: hidden;
+  background: #111;
+}
+
+.science-pillar-media img {
+  position: absolute;
+  inset: -8% 0;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+  filter: brightness(var(--shade, 0.6));
+  transform: translate3d(0, calc(var(--science-progress, 0) * 6%), 0);
+  will-change: transform;
+}
+
+.science-pillar-number {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--num-x) * var(--science-px));
+  top: calc(var(--num-y) * var(--science-px));
+  font-size: calc(295 * var(--science-px));
+  font-weight: 400;
+  /* The box hugs the digits: its top is their top, its bottom the baseline. */
+  line-height: 0.73;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.science-pillar-copy {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--copy-x) * var(--science-px));
+  top: calc(var(--copy-y) * var(--science-px));
+}
+
+.science-pillar-title {
+  margin-top: -0.137em;
+  font-size: calc(57 * var(--science-px));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.science-pillar-text {
+  margin-top: calc(18 * var(--science-px));
+  font-size: calc(30 * var(--science-px));
+  line-height: 1.23;
+  letter-spacing: -0.005em;
+}
+
+.science-pillar-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* 01 sits on a darkened copy of the hero picture, edge to edge. */
+.science-pillar-01 {
+  --stage: 761;
+  --num-x: 183;
+  --num-y: 213;
+  --copy-x: 843;
+  --copy-y: 263;
+  --shade: 0.21;
+}
+
+.science-pillar-01 .science-pillar-media {
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+
+.science-pillar-01 .science-pillar-media img {
+  object-position: 50% 40%;
+}
+
+.science-pillar-02 {
+  --stage: 470;
+  --gap: 221;
+  --img-x: 376;
+  --img-w: 688;
+  --img-h: 470;
+  --num-x: 1075;
+  --num-y: 59;
+  --copy-x: 24;
+  --copy-y: 234;
+  --shade: 0.82;
+}
+
+.science-pillar-03 {
+  --stage: 581;
+  --gap: 323;
+  --img-x: 25;
+  --img-y: 178;
+  --img-w: 672;
+  --img-h: 403;
+  --num-x: 17;
+  --num-y: 0;
+  --copy-x: 840;
+  --copy-y: 46;
+  --shade: 0.65;
+}
+
+.science-pillar-04 {
+  --stage: 509;
+  --gap: 412;
+  --img-x: 312;
+  --img-w: 819;
+  --img-h: 509;
+  --num-x: 994;
+  --num-y: 93;
+  --copy-x: 18;
+  --copy-y: 238;
+  --shade: 0.32;
+}
+
+.science-pillar-04 .science-pillar-media img {
+  object-position: 50% 52%;
+}
+
+.science-pillar-05 {
+  --stage: 473;
+  --gap: 379;
+  --img-x: 569;
+  --img-w: 688;
+  --img-h: 473;
+  --num-x: 3;
+  --num-y: 61;
+  --copy-x: 990;
+  --copy-y: 105;
+  --shade: 0.3;
+}
+
+.science-pillar-06 {
+  --stage: 226;
+  --gap: 320;
+  --num-x: 284;
+  --num-y: 0;
+  --copy-x: 743;
+  --copy-y: 46;
+}
+
+/* Scroll focus: only once TrackPillars runs (never without JS or with
+   reduced motion), numerals dim away from the middle of the viewport and
+   drift slightly; 06 dims as a whole until it arrives. */
+.science-pillars[data-motion] .science-pillar-number {
+  opacity: calc(0.18 + 0.82 * var(--science-focus, 1));
+  transform: translate3d(0, calc(var(--science-progress, 0) * 24px), 0);
+  will-change: opacity, transform;
+}
+
+.science-pillars[data-motion] .science-pillar-06 .science-pillar-copy {
+  opacity: calc(0.18 + 0.82 * var(--science-focus, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .science-pillar-media img,
+  .science-pillars[data-motion] .science-pillar-number {
+    transform: none;
+  }
+
+  .science-pillars[data-motion] .science-pillar-number,
+  .science-pillars[data-motion] .science-pillar-06 .science-pillar-copy {
+    opacity: 1;
+  }
+}
+
+/* Narrow screens: stack each pillar (numeral, copy, picture) in flow. ------ */
+
+@media (max-width: 899px) {
+  .science-hero {
+    align-items: end;
+    padding-bottom: 56px;
+  }
+
+  .science-hero-inner {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+    margin-top: 0;
+  }
+
+  .science-hero-intro {
+    padding-left: 0;
+  }
+
+  .science-pillars {
+    display: grid;
+    gap: 96px;
+    padding: 0 0 120px;
+  }
+
+  .science-pillar {
+    display: grid;
+    height: auto;
+    margin-top: 0;
+    padding: 0 var(--gutter);
+  }
+
+  .science-pillar-media {
+    position: relative;
+    inset: auto;
+    order: 3;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    margin-top: 32px;
+  }
+
+  .science-pillar-number {
+    position: relative;
+    inset: auto;
+    order: 1;
+    font-size: clamp(120px, 38vw, 220px);
+  }
+
+  .science-pillar-copy {
+    position: relative;
+    inset: auto;
+    order: 2;
+    margin-top: 28px;
+  }
+
+  .science-pillar-title {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+
+  .science-pillar-text {
+    margin-top: 12px;
+    font-size: clamp(20px, 5.6vw, 26px);
+  }
+
+  .science-pillar-line {
+    white-space: normal;
+  }
+
+  /* Alternate the numerals' side, as the artboard does. */
+  .science-pillar-02 .science-pillar-number,
+  .science-pillar-04 .science-pillar-number {
+    justify-self: end;
+  }
+
+  /* 01 keeps its full-bleed picture behind the copy. */
+  .science-pillar-01 {
+    align-content: center;
+    min-height: 100svh;
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .science-pillar-01 .science-pillar-media {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    margin-top: 0;
+  }
+
+  .science-pillar-06 {
+    padding-top: 24px;
+  }
+}

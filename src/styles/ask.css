@@ -1,0 +1,345 @@
+/* Ask EADÉN: a full-screen conversation (frame 33-683). */
+
+.ask-page {
+  --ask-column: 600px;
+  --ask-dock-space: 150px;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 103px var(--gutter) var(--ask-dock-space);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.ask-close {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--white) 55%, transparent);
+  color: var(--black);
+  transition: background-color 160ms var(--ease);
+}
+
+.ask-close:hover {
+  background: var(--white);
+}
+
+.ask-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Intro ------------------------------------------------------------------- */
+
+.ask-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ask-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--white);
+  object-fit: cover;
+  object-position: 50% 0;
+  /* Crops the portrait to the face, as in the frame. */
+  object-view-box: inset(0 7% 12% 7%);
+}
+
+.ask-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 11px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.ask-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 60%, var(--white));
+}
+
+.ask-title {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+
+/* Conversation ------------------------------------------------------------ */
+
+.ask-conversation {
+  max-width: var(--ask-column);
+  margin: 53px auto 0;
+}
+
+.ask-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ask-message {
+  max-width: min(435px, 88%);
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 21px;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+}
+
+.ask-message-assistant {
+  align-self: flex-start;
+  padding: 19px 22px 24px 20px;
+  background: var(--black);
+  color: var(--white);
+}
+
+.ask-message-user {
+  align-self: flex-end;
+  padding: 14px 20px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.ask-message-label {
+  margin-bottom: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8f8f8f;
+}
+
+.ask-message-text {
+  white-space: pre-line;
+}
+
+.ask-retry {
+  margin-top: 14px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--black);
+  font-size: 13px;
+  font-weight: 500;
+  transition: opacity 160ms var(--ease);
+}
+
+.ask-retry:hover {
+  opacity: 0.85;
+}
+
+.ask-thinking {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #7a7a7a;
+  animation: ask-pulse 1.4s var(--ease) infinite;
+}
+
+@keyframes ask-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.ask-prompts {
+  margin-top: 19px;
+}
+
+.ask-prompts-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.ask-prompt-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-top: 17px;
+}
+
+.ask-prompt {
+  padding: 10px 15px 9px 14px;
+  border-radius: 6px;
+  background: var(--white);
+  font-size: 14px;
+  line-height: 18px;
+  text-align: left;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.ask-prompt:hover {
+  background: var(--black);
+  color: var(--white);
+}
+
+.ask-end {
+  height: 1px;
+  scroll-margin-bottom: var(--ask-dock-space);
+}
+
+/* Input bar --------------------------------------------------------------- */
+
+.ask-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--ask-keyboard, 0px);
+  z-index: 10;
+  padding: 28px var(--gutter) max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--panel) 0%, transparent),
+    var(--panel) 32px
+  );
+}
+
+.ask-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 632px;
+  height: 72px;
+  margin: 0 auto;
+  padding: 0 14px 0 40px;
+  border-radius: 36px;
+  background: #fdfdfd;
+  box-shadow: 0 4px 28px rgb(0 0 0 / 0.06);
+}
+
+.ask-form:focus-within {
+  box-shadow: 0 4px 28px rgb(0 0 0 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+.ask-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 17px;
+  outline: none;
+}
+
+.ask-input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.ask-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--black);
+  color: var(--white);
+  transition: opacity 160ms var(--ease);
+}
+
+.ask-send svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ask-send[disabled] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.ask-disclaimer {
+  max-width: 632px;
+  margin: 10px auto 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .ask-page {
+    --ask-dock-space: 130px;
+
+    padding-top: 72px;
+  }
+
+  .ask-close {
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .ask-conversation {
+    margin-top: 36px;
+  }
+
+  .ask-message {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .ask-message-assistant {
+    padding: 16px 18px 20px;
+  }
+
+  .ask-dock {
+    padding-top: 20px;
+  }
+
+  .ask-form {
+    gap: 8px;
+    height: 58px;
+    padding: 0 8px 0 20px;
+    border-radius: 29px;
+  }
+
+  /* 16px keeps iOS from zooming on focus; the placeholder fits at 15px. */
+  .ask-input {
+    font-size: 16px;
+    text-overflow: ellipsis;
+  }
+
+  .ask-input::placeholder {
+    font-size: 15px;
+  }
+
+  .ask-send {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ask-disclaimer {
+    font-size: 11px;
+    line-height: 15px;
+  }
+}

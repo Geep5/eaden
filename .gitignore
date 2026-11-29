@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-server
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# Figma reference screenshots (118 MB), kept locally only.
+design/frames/

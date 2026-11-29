@@ -1,0 +1,149 @@
+/* CollectionCard (home) and ProductTile (shop, "You may also like"). */
+
+.product-card-media {
+  display: block;
+  overflow: hidden;
+  background: var(--product-bg);
+}
+
+.product-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 600ms var(--ease);
+}
+
+.product-card:hover .product-card-image {
+  transform: scale(1.03);
+}
+
+.product-card-title {
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.product-card-summary,
+.product-card-tagline {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.product-card-price {
+  font-size: 15px;
+}
+
+/* Collection card --------------------------------------------------------- */
+
+.product-card-collection {
+  display: grid;
+  gap: 14px;
+}
+
+.product-card-collection .product-card-media {
+  aspect-ratio: 362 / 485;
+}
+
+.product-card-collection .product-card-body {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.product-card-collection .product-card-summary {
+  line-height: 1.6;
+}
+
+.product-card-collection .product-card-price {
+  margin-top: 4px;
+}
+
+/* Tile -------------------------------------------------------------------- */
+
+.product-card-tile {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--product-bg);
+}
+
+.product-card-tile .product-card-media {
+  flex: 1;
+  aspect-ratio: 501 / 390;
+  background: transparent;
+}
+
+.product-card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 21px 21px;
+}
+
+.product-card-tile .product-card-tagline {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+/* HowItWorks (home and product page) -------------------------------------- */
+
+.how-it-works {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.how-step-media {
+  aspect-ratio: 370 / 282;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.how-step-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.how-step-text {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  margin-top: 26px;
+  padding: 0 24px 0 21px;
+  border-left: 1px solid var(--line);
+  min-height: 196px;
+}
+
+.how-step-number {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.how-step-title {
+  font-size: 17px;
+  font-weight: 400;
+  text-transform: uppercase;
+  min-height: 52px;
+}
+
+.how-step-body {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .how-it-works {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 40px;
+  }
+}
+
+@media (max-width: 560px) {
+  .how-it-works {
+    grid-template-columns: 1fr;
+  }
+}

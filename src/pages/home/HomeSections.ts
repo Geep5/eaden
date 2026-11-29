@@ -1,0 +1,239 @@
+import { HowItWorks } from "#components/HowItWorks"
+import { Component, Mount } from "@effect/ui"
+import type { Html } from "@effect/ui/html"
+import { Effect } from "effect"
+import { askUrl, productUrl, shopUrl } from "../../routes.ts"
+
+// The home page's static sections, top to bottom after the hero. The
+// collections section has state and lives in HomePage.
+
+// The header's About link is `/#about`. A full load scrolls there by
+// itself; arriving from another page in the app mounts the section fresh,
+// so it scrolls itself into view when the URL names it.
+export const ScrollToHashTarget = Mount.make(
+  "ScrollToHashTarget",
+  {},
+  (node: HTMLElement) =>
+    Effect.sync(() => {
+      if (node.id !== "" && window.location.hash === `#${node.id}`) {
+        requestAnimationFrame(() => node.scrollIntoView())
+      }
+    }).pipe(Effect.as(Component.noop))
+)
+
+const ArrowIcon = <M>(h: Html.H<M>, d: string) =>
+  h.svg.attrs({
+    viewBox: "0 0 20 20",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.4",
+    "aria-hidden": "true"
+  }).class("home-icon").children(h.path.attr("d", d))
+
+const arrowRight = "M3 10h13M11 4.5 16.5 10 11 15.5"
+const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
+
+export const WhyPeptides = <M>(h: Html.H<M>) =>
+  h.section.class("home-why").attr("data-header-tone", "light")
+    .attr("aria-labelledby", "home-why-title")
+    .children(
+      h.img.attrs({
+        src: "/images/why-peptides-bw.webp",
+        alt: "",
+        loading: "lazy",
+        decoding: "async"
+      }).class("home-why-image"),
+      h.div.class("home-why-content").children(
+        h.h2.attr("id", "home-why-title").class("home-why-title").children(
+          "Why Peptides?"
+        ),
+        h.div.class("home-why-copy").children(
+          h.h3.class("home-why-subtitle").children(
+            "Your body speaks in signals"
+          ),
+          h.p.class("home-why-body").children(
+            "Peptides are precise messengers that work within your body’s existing communication systems, supporting the processes behind metabolism, repair, energy, sleep, skin, and more. Eadén brings their extraordinary potential into a highly selective, personalized approach to modern health."
+          ),
+          h.a.attr("href", shopUrl()).class("home-why-link").children(
+            "Explore products"
+          )
+        )
+      )
+    )
+
+export const GhkFeature = <M>(h: Html.H<M>) =>
+  h.section.class("home-ghk").attr("aria-labelledby", "home-ghk-title")
+    .children(
+      h.a.attrs({
+        href: productUrl("ghk-cu"),
+        tabindex: "-1",
+        "aria-hidden": "true"
+      }).class("home-ghk-media").children(
+        h.img.attrs({
+          src: "/images/vial-tilted.webp",
+          alt: "",
+          loading: "lazy",
+          decoding: "async"
+        })
+      ),
+      h.h2.attr("id", "home-ghk-title").class("home-ghk-title mono").children(
+        h.a.attrs({ href: productUrl("ghk-cu"), "aria-label": "GHK-CU" })
+          .children("GHK - CU")
+      ),
+      h.p.class("home-ghk-lead").children(
+        "A regenerative peptide designed to support how your skin rebuilds and restores."
+      ),
+      h.div.class("home-ghk-notes mono").children(
+        h.p("Gold standard", h.br, "of skincare"),
+        h.p("Your reset for skin repair, collagen, and quiet regeneration.")
+      )
+    )
+
+// Each tile opens the shop on its collection (handles from `collections`).
+const focusAreas = [
+  {
+    title: ["Weight &", "Metabolism"],
+    collection: "weight-loss-metabolism",
+    description: null,
+    image: "/images/portrait-freckles.webp",
+    position: "right center"
+  },
+  {
+    title: ["Repair & Renewal"],
+    collection: "recovery-repair",
+    description:
+      "Support your body’s natural ability to repair, recover, regulate inflammation, and rebuild from within.",
+    image: "/images/torso-side.webp",
+    position: "center"
+  },
+  {
+    title: ["Longevity", "& Vitality"],
+    collection: "longevity-immunity",
+    description: null,
+    image: "/images/why-peptides-bw.webp",
+    position: "center"
+  }
+] as const
+
+export const FocusAreas = <M>(h: Html.H<M>) =>
+  h.section.class("home-focus").attr("data-header-tone", "light")
+    .attr("aria-label", "Shop by goal").children(
+    h.p.class("home-focus-intro").children(
+      "Peptides are intelligent messengers that work with the body’s natural signaling systems—supporting everything from metabolism and repair to energy, sleep, skin & healthy aging. Explore targeted options based on what you want to improve and how you want to feel."
+    ),
+    h.ul.class("home-focus-tiles").children(
+      focusAreas.map((area) =>
+        h.li.key(area.collection).children(
+          h.a.attr("href", shopUrl(area.collection)).class("home-focus-tile")
+            .children(
+              h.img.attrs({
+                src: area.image,
+                alt: "",
+                loading: "lazy",
+                decoding: "async"
+              }).style({ objectPosition: area.position }),
+              h.div.class("home-focus-text").children(
+                h.h3.class("home-focus-title").children(
+                  area.title.map((line, index) =>
+                    h.span.key(String(index)).children(
+                      index === 0 ? line : ` ${line}`
+                    )
+                  )
+                ),
+                area.description !== null &&
+                  h.p.class("home-focus-description mono").children(
+                    area.description
+                  )
+              )
+            )
+        )
+      )
+    )
+  )
+
+const prompts = [
+  "Which peptides match my goals?",
+  "Compare BPC-157 and KLow",
+  "What should I know about tirzepatide?",
+  "Help me prepare for my consultation"
+] as const
+
+export const AskEaden = <M>(h: Html.H<M>) =>
+  h.section.class("home-ask").attr("aria-labelledby", "home-ask-title")
+    .children(
+      h.div.class("home-ask-inner").children(
+        h.div.class("home-ask-copy").children(
+          h.p.class("home-ask-eyebrow eyebrow").children(
+            h.span.class("status-dot").attr("aria-hidden", "true"),
+            "AI-powered peptide guidance"
+          ),
+          h.p.class("home-ask-lead").children(
+            "Personalized guidance, grounded in your goals."
+          ),
+          h.h2.attr("id", "home-ask-title").class("home-ask-title").children(
+            "Where would you",
+            h.br,
+            "like to begin?"
+          ),
+          h.p.class("home-ask-body").children(
+            "Choose a prompt or ask in your own words. I'll help you explore your options and prepare for an informed conversation with your provider."
+          ),
+          h.a.attr("href", askUrl()).class("home-ask-cta").children(
+            "Ask Eadén anything",
+            ArrowIcon(h, arrowRight)
+          )
+        ),
+        h.div.class("home-ask-panel").children(
+          h.img.attrs({
+            src: "/images/portrait-wet-hair.webp",
+            alt: "Portrait of a woman with slicked-back wet hair",
+            loading: "lazy",
+            decoding: "async"
+          }).class("home-ask-portrait"),
+          h.ul.class("home-ask-prompts").attr("aria-label", "Suggested prompts")
+            .children(
+              prompts.map((prompt) =>
+                h.li.key(prompt).children(
+                  h.a.attr("href", askUrl(prompt)).class("home-ask-prompt")
+                    .children(prompt, ArrowIcon(h, arrowUpRight))
+                )
+              )
+            )
+        )
+      )
+    )
+
+export const Sourcing = <M>(h: Html.H<M>) =>
+  h.section.attrs({ id: "about", "aria-label": "About EADÉN" })
+    .class("home-about")
+    .onMount(ScrollToHashTarget())
+    .children(
+      h.p.class("home-about-statement").children(
+        [
+          "EADÉN Wellness sets an uncompromising standard for peptide care.",
+          "We source exclusively from a select network of premier U.S. compounding pharmacies, chosen for their expertise, credentials & rigorous quality practices.",
+          "Every Certificate of Analysis is reviewed to verify purity, potency & identity."
+        ].map((sentence, index) =>
+          h.span.key(String(index)).children(sentence, index < 2 && " ")
+        )
+      ),
+      // Placeholder from the design: four markers with the first lit. The
+      // frames show no other statements for 02–04.
+      h.ol.class("home-about-markers mono").attr("aria-hidden", "true")
+        .children(
+          ["01", "02", "03", "04"].map((marker, index) =>
+            h.li.key(marker).class(index === 0 && "is-current").children(
+              marker
+            )
+          )
+        )
+    )
+
+export const HowItWorksSection = <M>(h: Html.H<M>) =>
+  h.section.class("home-how").attr("aria-labelledby", "home-how-title")
+    .children(
+      h.h2.attr("id", "home-how-title").class("home-how-title").children(
+        "How it Works"
+      ),
+      HowItWorks(h)
+    )

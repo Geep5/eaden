@@ -1,0 +1,63 @@
+import { formatMoney, type ProductCard as Card } from "#domain/Product"
+import type { Html } from "@effect/ui/html"
+import { productUrl } from "../routes.ts"
+import { AddToCartButton } from "./AddToCartButton.ts"
+
+// The two product cards in the frames. Both need a key in a list: pass the
+// product's handle, unique among its siblings.
+
+const Picture = <M>(h: Html.H<M>, product: Card) =>
+  product.image === null
+    ? h.div.class("product-card-image is-empty")
+    : h.img.attrs({
+      src: product.image.url,
+      alt: product.image.alt,
+      loading: "lazy",
+      width: product.image.width === null ? undefined : String(product.image.width),
+      height: product.image.height === null
+        ? undefined
+        : String(product.image.height)
+    }).class("product-card-image")
+
+// Home "Explore our collections": image, name, mono summary, price and a
+// grey add-to-cart button under it.
+export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
+  h.article.key(product.handle).class("product-card product-card-collection")
+    .children(
+      h.a.attr("href", productUrl(product.handle)).class("product-card-media")
+        .children(Picture(h, product)),
+      h.div.class("product-card-body").children(
+        h.h3.class("product-card-title").children(
+          h.a.attr("href", productUrl(product.handle)).children(product.title)
+        ),
+        product.summary !== "" &&
+          h.p.class("product-card-summary mono").children(product.summary),
+        h.p.class("product-card-price").children(formatMoney(product.price))
+      ),
+      AddToCartButton(h, {
+        key: product.handle,
+        props: {
+          merchandiseId: product.variantId,
+          availableForSale: product.availableForSale,
+          productTitle: product.title,
+          tone: "quiet"
+        }
+      })
+    )
+
+// Shop grid and "You may also like": the whole grey tile links to the
+// product, with the name and tagline left and the price right.
+export const ProductTile = <M>(h: Html.H<M>, product: Card) =>
+  h.a.key(product.handle).attr("href", productUrl(product.handle)).class(
+    "product-card product-card-tile"
+  ).children(
+    h.div.class("product-card-media").children(Picture(h, product)),
+    h.div.class("product-card-footer").children(
+      h.div(
+        h.h3.class("product-card-title").children(product.title),
+        product.tagline !== "" &&
+          h.p.class("product-card-tagline mono").children(product.tagline)
+      ),
+      h.p.class("product-card-price").children(formatMoney(product.price))
+    )
+  )
