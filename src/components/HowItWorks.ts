@@ -6,6 +6,7 @@ import type { Html } from "@effect/ui/html"
 const steps = [
   {
     title: "Explore & select",
+    word: "Explore",
     body:
       "Explore peptides by goal, then select and purchase the option—or combination—that best aligns with what you want to improve. Your order is then submitted for medical review.",
     image: "/images/eye-asian.webp",
@@ -13,6 +14,7 @@ const steps = [
   },
   {
     title: "Complete your questionnaire",
+    word: "Guidance",
     body:
       "Share your health history, medications, and goals. A licensed medical provider will use this information to craft your personalized plan—approving your selection or recommending a more appropriate adjustment.",
     image: "/images/arms-embrace.webp",
@@ -20,6 +22,7 @@ const steps = [
   },
   {
     title: "Delivered with care",
+    word: "Receive",
     body:
       "Once approved, your prescription ships quickly with syringes, alcohol pads, and clear directions. Temperature-regulated packaging is used when required to preserve product integrity.",
     image: "/images/vial-tilted-small.webp",
@@ -27,6 +30,7 @@ const steps = [
   },
   {
     title: "Begin your personalized plan",
+    word: "Begin",
     body:
       "Follow your tailored directions and begin targeted peptide care designed around your body, your goals, and the way you want to feel.",
     image: "/images/torso-side.webp",
@@ -38,8 +42,11 @@ export const HowItWorks = <M>(h: Html.H<M>) =>
   h.ol.class("how-it-works").children(
     steps.map((step, index) =>
       h.li.key(step.title).class("how-step").children(
+        // Hover blurs the photo and fades the step's one-word theme over it.
         h.div.class("how-step-media").children(
-          h.img.attrs({ src: step.image, alt: step.alt, loading: "lazy" })
+          h.img.attrs({ src: step.image, alt: step.alt, loading: "lazy" }),
+          h.span.class("how-step-word").attr("aria-hidden", "true")
+            .children(step.word)
         ),
         h.div.class("how-step-text").children(
           h.p.class("how-step-number mono").children(`Step ${index + 1}`),

@@ -161,15 +161,52 @@
 }
 
 .how-step-media {
+  position: relative;
+  display: grid;
+  place-items: center;
   aspect-ratio: 370 / 282;
   overflow: hidden;
   background: var(--panel);
 }
 
 .how-step-media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: filter 600ms var(--ease), transform 600ms var(--ease);
+}
+
+.how-step-word {
+  position: relative;
+  color: var(--white);
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+}
+
+@media (hover: hover) {
+  .how-step:hover .how-step-media img {
+    filter: blur(32px) brightness(0.92);
+    transform: scale(1.15);
+  }
+
+  .how-step:hover .how-step-word {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-step-media img,
+  .how-step-word {
+    transition: none;
+  }
 }
 
 .how-step-text {
