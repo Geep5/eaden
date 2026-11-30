@@ -229,7 +229,8 @@
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto 1fr auto;
   aspect-ratio: 1440 / 960;
-  padding: 60px var(--home-gutter) 46px;
+  /* Clears the fixed header (64px) when the section is pinned at the top. */
+  padding: 124px var(--home-gutter) 46px;
   overflow: hidden;
   background: #f0f0f0;
 }
@@ -302,7 +303,8 @@
   .home-ghk-notes {
     grid-row: 2;
     align-self: start;
-    margin-top: 20vw;
+    /* Down by the same 64px the title moved, keeping their spacing. */
+    margin-top: calc(20vw + 64px);
   }
 
   .home-ghk-lead {
