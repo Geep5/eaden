@@ -54,11 +54,11 @@ const arrowRight = "M3 10h13M11 4.5 16.5 10 11 15.5"
 const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
 
 // Pins the Why Peptides section while the visitor scrolls through its track
-// and reveals the copy one piece per stretch of scroll: `data-step` (0–4)
-// counts how many of title, headline, paragraph and link show, and scrolling
-// back up hides them again. Only `data-motion` pins or hides anything, so
-// without JS or with reduced motion the section is a plain block.
-const whyStepAt = [0.1, 0.32, 0.54, 0.76]
+// and reveals the copy in two scrolls: `data-step` 1 shows the title, 2 the
+// headline, paragraph and link in quick succession; scrolling back up hides
+// them again. Only `data-motion` pins or hides anything, so without JS or
+// with reduced motion the section is a plain block.
+const whyStepAt = [0.15, 0.55]
 
 const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {

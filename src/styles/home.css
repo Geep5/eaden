@@ -100,8 +100,8 @@
 
 /* Pinned scroll reveal, driven by RevealWhyCopy on the track. */
 .home-why-track[data-motion] {
-  height: 400vh;
-  height: 400svh;
+  height: 250vh;
+  height: 250svh;
 }
 
 .home-why-track[data-motion] .home-why {
@@ -189,12 +189,31 @@
   transition: opacity 1200ms var(--ease), transform 1200ms var(--ease);
 }
 
-.home-why-track:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .home-why-title,
-.home-why-track:is([data-step="2"], [data-step="3"], [data-step="4"]) .home-why-subtitle,
-.home-why-track:is([data-step="3"], [data-step="4"]) .home-why-body,
-.home-why-track[data-step="4"] .home-why-link {
+.home-why-track[data-motion] :is(
+  .home-why-subtitle,
+  .home-why-body,
+  .home-why-link
+) {
+  transition-duration: 700ms;
+}
+
+.home-why-track:is([data-step="1"], [data-step="2"]) .home-why-title,
+.home-why-track[data-step="2"] :is(
+  .home-why-subtitle,
+  .home-why-body,
+  .home-why-link
+) {
   opacity: 1;
   transform: none;
+}
+
+/* The second scroll's three pieces land one after another. */
+.home-why-track[data-step="2"] .home-why-body {
+  transition-delay: 250ms;
+}
+
+.home-why-track[data-step="2"] .home-why-link {
+  transition-delay: 500ms;
 }
 
 /* GHK-CU ------------------------------------------------------------------ */
