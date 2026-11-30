@@ -311,9 +311,8 @@
 }
 
 /* Pinned entrance, driven by RevealGhk on the track: step 1 drifts the vial
-   in, step 2 fades in all the copy. */
-/* The spacer is the scroll the section stays pinned for (sticky needs it in
-   the track's content box, not its padding). */
+   in, step 2 fades in all the copy. The spacer is the scroll the section stays
+   pinned for (sticky needs it in the track's content box, not its padding). */
 .home-ghk-track[data-motion]::after {
   content: "";
   display: block;
