@@ -189,12 +189,14 @@
   transition: opacity 1200ms var(--ease), transform 1200ms var(--ease);
 }
 
+/* The second scroll's three pieces fade in place, one after another. */
 .home-why-track[data-motion] :is(
   .home-why-subtitle,
   .home-why-body,
   .home-why-link
 ) {
-  transition-duration: 700ms;
+  transform: none;
+  transition: opacity 900ms ease-in-out;
 }
 
 .home-why-track:is([data-step="1"], [data-step="2"]) .home-why-title,
@@ -207,13 +209,12 @@
   transform: none;
 }
 
-/* The second scroll's three pieces land one after another. */
 .home-why-track[data-step="2"] .home-why-body {
-  transition-delay: 250ms;
+  transition-delay: 400ms;
 }
 
 .home-why-track[data-step="2"] .home-why-link {
-  transition-delay: 500ms;
+  transition-delay: 800ms;
 }
 
 /* GHK-CU ------------------------------------------------------------------ */
