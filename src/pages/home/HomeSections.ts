@@ -21,11 +21,10 @@ export const ScrollToHashTarget = Mount.make(
     }).pipe(Effect.as(Component.noop))
 )
 
-// Plays a section's entrance once it scrolls into view by setting
-// `data-revealed`; the section's CSS choreographs what comes in when (the Ask
-// EADÉN panel opens like a chat, the GHK - CU vial lands before its copy).
-// Only `data-motion` hides anything, so without JS, or when the visitor
-// prefers reduced motion, the section is simply there.
+// Plays the Ask EADÉN panel in like a chat opening once it scrolls into
+// view, by setting `data-revealed`: portrait first, then each prompt card pops
+// in and its text types out. Only `data-motion` hides anything, so without
+// JS, or when the visitor prefers reduced motion, the panel is simply there.
 const RevealOnView = Mount.make("RevealOnView", {}, (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -54,25 +53,33 @@ const ArrowIcon = <M>(h: Html.H<M>, d: string) =>
 const arrowRight = "M3 10h13M11 4.5 16.5 10 11 15.5"
 const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
 
-// Pins the Why Peptides section while the visitor scrolls through its track
-// and reveals the copy in two scrolls: `data-step` 1 shows the title, 2 the
-// headline, paragraph and link in quick succession; scrolling back up hides
-// them again. Only `data-motion` pins or hides anything, so without JS or
-// with reduced motion the section is a plain block.
-const whyStepAt = [0.15, 0.55]
-
-const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, (node: HTMLElement) =>
+// Pins a section (the track's only child) while the visitor scrolls through
+// the track's extra length, and counts the thresholds of that scroll passed
+// into `data-step`; the section's CSS decides what each step shows, and
+// scrolling back up steps down again. A section taller than the window pins
+// with its bottom edge on the window's (`--pin-top`). Only `data-motion` pins
+// or hides anything, so without JS or with reduced motion it's a plain block.
+const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const section = node.firstElementChild
+    if (
+      !(section instanceof HTMLElement) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return Effect.void
     }
     let frame = 0
     const measure = () => {
       frame = 0
+      const pinTop = Math.min(0, window.innerHeight - section.offsetHeight)
       const rect = node.getBoundingClientRect()
-      const progress = -rect.top / (rect.height - window.innerHeight)
-      const step = whyStepAt.filter((at) => progress >= at).length
-      node.setAttribute("data-step", String(step))
+      const progress = (pinTop - rect.top) /
+        (rect.height - section.offsetHeight)
+      node.style.setProperty("--pin-top", `${pinTop}px`)
+      node.setAttribute(
+        "data-step",
+        String(stepAt.filter((at) => progress >= at).length)
+      )
     }
     const schedule = () => {
       if (frame === 0) frame = window.requestAnimationFrame(measure)
@@ -86,7 +93,16 @@ const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, (node: HTMLElement) =>
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
     })
-  }))
+  })
+
+// Why Peptides: step 1 shows the title, step 2 the headline, paragraph and
+// link in quick succession.
+const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, pinSteps([0.15, 0.55]))
+
+// GHK - CU: step 1 brings the vial in as the section scrolls up into place,
+// step 2 fades in all of its copy while it is pinned; only then does the
+// page scroll on.
+const RevealGhk = Mount.make("RevealGhk", {}, pinSteps([-0.35, 0.4]))
 
 export const WhyPeptides = <M>(h: Html.H<M>) =>
   h.div.class("home-why-track").onMount(RevealWhyCopy()).children(
@@ -119,37 +135,38 @@ export const WhyPeptides = <M>(h: Html.H<M>) =>
   )
 
 export const GhkFeature = <M>(h: Html.H<M>) =>
-  h.section.class("home-ghk").attr("aria-labelledby", "home-ghk-title")
-    .onMount(RevealOnView())
-    .children(
-      h.a.attrs({
-        href: productUrl("ghk-cu"),
-        tabindex: "-1",
-        "aria-hidden": "true"
-      }).class("home-ghk-media").children(
-        // Desktop gets a copy with the floor shadow 80px (on screen) closer to the bottle.
-        h.picture.children(
-          h.source.attrs({ media: "(min-width: 961px)", srcset: "/images/vial-tilted-shadow-up.webp" }),
-          h.img.attrs({
-            src: "/images/vial-tilted.webp",
-            alt: "",
-            loading: "lazy",
-            decoding: "async"
-          })
+  h.div.class("home-ghk-track").onMount(RevealGhk()).children(
+    h.section.class("home-ghk").attr("aria-labelledby", "home-ghk-title")
+      .children(
+        h.a.attrs({
+          href: productUrl("ghk-cu"),
+          tabindex: "-1",
+          "aria-hidden": "true"
+        }).class("home-ghk-media").children(
+          // Desktop gets a copy with the floor shadow 80px (on screen) closer to the bottle.
+          h.picture.children(
+            h.source.attrs({ media: "(min-width: 961px)", srcset: "/images/vial-tilted-shadow-up.webp" }),
+            h.img.attrs({
+              src: "/images/vial-tilted.webp",
+              alt: "",
+              loading: "lazy",
+              decoding: "async"
+            })
+          )
+        ),
+        h.h2.attr("id", "home-ghk-title").class("home-ghk-title mono").children(
+          h.a.attrs({ href: productUrl("ghk-cu"), "aria-label": "GHK-CU" })
+            .children("GHK - CU")
+        ),
+        h.p.class("home-ghk-lead").children(
+          "A regenerative peptide designed to support how your skin rebuilds and restores."
+        ),
+        h.div.class("home-ghk-notes mono").children(
+          h.p("Gold standard", h.br, "of skincare"),
+          h.p("Your reset for skin repair, collagen, and quiet regeneration.")
         )
-      ),
-      h.h2.attr("id", "home-ghk-title").class("home-ghk-title mono").children(
-        h.a.attrs({ href: productUrl("ghk-cu"), "aria-label": "GHK-CU" })
-          .children("GHK - CU")
-      ),
-      h.p.class("home-ghk-lead").children(
-        "A regenerative peptide designed to support how your skin rebuilds and restores."
-      ),
-      h.div.class("home-ghk-notes mono").children(
-        h.p("Gold standard", h.br, "of skincare"),
-        h.p("Your reset for skin repair, collagen, and quiet regeneration.")
       )
-    )
+  )
 
 // Each tile opens the shop on its collection (handles from `collections`).
 const focusAreas = [

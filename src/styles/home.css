@@ -310,26 +310,32 @@
   }
 }
 
-/* Entrance, driven by RevealOnView: the vial drifts in first, then all the
-   copy fades in together once it has landed. */
-.home-ghk[data-motion] .home-ghk-media {
+/* Pinned entrance, driven by RevealGhk on the track: step 1 drifts the vial
+   in, step 2 fades in all the copy. */
+.home-ghk-track[data-motion] {
+  padding-bottom: 120vh;
+}
+
+.home-ghk-track[data-motion] .home-ghk {
+  position: sticky;
+  top: var(--pin-top, 0);
+}
+
+.home-ghk-track[data-motion] .home-ghk-media {
   opacity: 0;
   transform: translateY(40px) rotate(-3deg);
-}
-
-.home-ghk[data-motion] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes) {
-  opacity: 0;
-}
-
-.home-ghk[data-revealed] .home-ghk-media {
-  opacity: 1;
-  transform: none;
   transition: opacity 1200ms var(--ease), transform 1400ms var(--ease);
 }
 
-.home-ghk[data-revealed] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes) {
+.home-ghk-track[data-motion] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes) {
+  opacity: 0;
+  transition: opacity 1000ms ease-in-out;
+}
+
+.home-ghk-track:is([data-step="1"], [data-step="2"]) .home-ghk-media,
+.home-ghk-track[data-step="2"] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes) {
   opacity: 1;
-  transition: opacity 1000ms ease-in-out 1100ms;
+  transform: none;
 }
 
 /* Focus areas --------------------------------------------------------------- */
