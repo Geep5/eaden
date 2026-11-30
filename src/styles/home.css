@@ -68,7 +68,7 @@
   position: absolute;
   z-index: 4;
   left: var(--home-gutter);
-  bottom: 48px;
+  bottom: 96px;
   display: flex;
   flex-wrap: wrap;
   gap: 12px 44px;
