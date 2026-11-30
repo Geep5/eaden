@@ -232,6 +232,8 @@
 @media (min-width: 961px) {
   .home-ghk {
     grid-template-rows: auto auto 1fr;
+    /* Trimmed below the vial's floor shadow. */
+    aspect-ratio: 1440 / 860;
   }
 
   .home-ghk-media {
@@ -252,7 +254,7 @@
 /* Focus areas --------------------------------------------------------------- */
 
 .home-focus {
-  padding: 52px var(--home-gutter) 54px;
+  padding: 96px var(--home-gutter) 54px;
   background: var(--black);
   color: var(--home-grey-text);
 }
@@ -267,7 +269,7 @@
 .home-focus-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin-top: 70px;
+  margin-top: 100px;
 }
 
 .home-focus-tile {
