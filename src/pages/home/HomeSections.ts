@@ -69,12 +69,16 @@ export const GhkFeature = <M>(h: Html.H<M>) =>
         tabindex: "-1",
         "aria-hidden": "true"
       }).class("home-ghk-media").children(
-        h.img.attrs({
-          src: "/images/vial-tilted.webp",
-          alt: "",
-          loading: "lazy",
-          decoding: "async"
-        })
+        // Desktop gets a copy with the floor shadow 80px (on screen) closer to the bottle.
+        h.picture.children(
+          h.source.attrs({ media: "(min-width: 961px)", srcset: "/images/vial-tilted-shadow-up.webp" }),
+          h.img.attrs({
+            src: "/images/vial-tilted.webp",
+            alt: "",
+            loading: "lazy",
+            decoding: "async"
+          })
+        )
       ),
       h.h2.attr("id", "home-ghk-title").class("home-ghk-title mono").children(
         h.a.attrs({ href: productUrl("ghk-cu"), "aria-label": "GHK-CU" })
