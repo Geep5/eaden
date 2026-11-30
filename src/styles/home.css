@@ -504,6 +504,45 @@
   height: 13px;
 }
 
+/* Chat-style entrance, driven by RevealAskPanel. Card i pops in at
+   0.5s + i * 0.45s, and its text types out right after. */
+.home-ask-panel[data-motion] .home-ask-portrait,
+.home-ask-panel[data-motion] .home-ask-prompt {
+  opacity: 0;
+}
+
+.home-ask-panel[data-motion] .home-ask-prompt-text {
+  clip-path: inset(0 100% 0 0);
+}
+
+.home-ask-panel[data-revealed] .home-ask-portrait {
+  animation: home-ask-portrait 900ms var(--ease) forwards;
+}
+
+.home-ask-panel[data-revealed] .home-ask-prompt {
+  animation: home-ask-pop 450ms var(--ease) forwards;
+  animation-delay: calc(500ms + var(--i) * 450ms);
+}
+
+.home-ask-panel[data-revealed] .home-ask-prompt-text {
+  animation: home-ask-type 700ms steps(24, end) forwards;
+  animation-delay: calc(650ms + var(--i) * 450ms);
+}
+
+@keyframes home-ask-portrait {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-ask-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-ask-type {
+  to { clip-path: inset(0 0 0 0); }
+}
+
 /* Collections ------------------------------------------------------------- */
 
 .home-collections {

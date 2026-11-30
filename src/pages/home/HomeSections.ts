@@ -21,6 +21,26 @@ export const ScrollToHashTarget = Mount.make(
     }).pipe(Effect.as(Component.noop))
 )
 
+// Plays the Ask EADÉN panel in like a chat opening once it scrolls into
+// view: portrait first, then each prompt card pops in and its text types out.
+// Only `data-motion` hides anything, so without JS, or when the visitor
+// prefers reduced motion, the panel is simply there.
+const RevealAskPanel = Mount.make("RevealAskPanel", {}, (node: HTMLElement) =>
+  Effect.callback<typeof Component.noop>(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return Effect.void
+    }
+    node.setAttribute("data-motion", "")
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        node.setAttribute("data-revealed", "")
+        observer.disconnect()
+      }
+    }, { threshold: 0.35 })
+    observer.observe(node)
+    return Effect.sync(() => observer.disconnect())
+  }))
+
 const ArrowIcon = <M>(h: Html.H<M>, d: string) =>
   h.svg.attrs({
     viewBox: "0 0 20 20",
@@ -192,7 +212,7 @@ export const AskEaden = <M>(h: Html.H<M>) =>
             ArrowIcon(h, arrowRight)
           )
         ),
-        h.div.class("home-ask-panel").children(
+        h.div.class("home-ask-panel").onMount(RevealAskPanel()).children(
           h.img.attrs({
             src: "/images/portrait-wet-hair.webp",
             alt: "Portrait of a woman with slicked-back wet hair",
@@ -201,10 +221,13 @@ export const AskEaden = <M>(h: Html.H<M>) =>
           }).class("home-ask-portrait"),
           h.ul.class("home-ask-prompts").attr("aria-label", "Suggested prompts")
             .children(
-              prompts.map((prompt) =>
-                h.li.key(prompt).children(
+              prompts.map((prompt, index) =>
+                h.li.key(prompt).style({ "--i": String(index) }).children(
                   h.a.attr("href", askUrl(prompt)).class("home-ask-prompt")
-                    .children(prompt, ArrowIcon(h, arrowUpRight))
+                    .children(
+                      h.span.class("home-ask-prompt-text").children(prompt),
+                      ArrowIcon(h, arrowUpRight)
+                    )
                 )
               )
             )
