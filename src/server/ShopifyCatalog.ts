@@ -1,4 +1,5 @@
 import {
+  bottleMock,
   CatalogUnavailable,
   type Image,
   Money,
@@ -108,7 +109,7 @@ const toCard = (product: typeof ShopifyCard.Type): ProductCard => {
     summary: page.summary ?? "",
     price: product.priceRange.minVariantPrice,
     image: product.featuredImage === null
-      ? null
+      ? bottleMock(product.handle, product.title)
       : toImage(product.featuredImage, product.title),
     variantId: product.variants.nodes[0]?.id ?? null,
     availableForSale: product.availableForSale
@@ -121,7 +122,11 @@ const toProduct = (product: typeof ShopifyProduct.Type): Product => {
     ...toCard(product),
     headline: page.headline ?? "",
     description: product.description,
-    images: product.images.nodes.map((image) => toImage(image, product.title)),
+    images: product.images.nodes.length === 0
+      ? [bottleMock(product.handle, product.title)].filter((
+        image
+      ): image is Image => image !== null)
+      : product.images.nodes.map((image) => toImage(image, product.title)),
     rating: page.rating ?? null,
     galleryCaptions: page.galleryCaptions ?? [],
     faqs: page.faqs ?? [],

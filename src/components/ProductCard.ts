@@ -74,6 +74,22 @@ export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
       })
     )
 
+// A collection card for a product not on the storefront yet: same layout,
+// no links or price, and a disabled "Coming soon" in place of add to cart.
+export const ComingSoonCard = <M>(h: Html.H<M>, product: Card) =>
+  h.article.key(product.handle).class("product-card product-card-collection")
+    .children(
+      h.div.class("product-card-media").children(
+        Picture(h, product),
+        Benefits(h)
+      ),
+      h.div.class("product-card-body").children(
+        h.h3.class("product-card-title").children(product.title)
+      ),
+      h.button.attrs({ type: "button" }).prop("disabled", true)
+        .class("button button-block button-quiet").children("Coming soon")
+    )
+
 // Shop grid and "You may also like": the whole grey tile links to the
 // product, with the name and tagline left and the price right.
 export const ProductTile = <M>(h: Html.H<M>, product: Card) =>

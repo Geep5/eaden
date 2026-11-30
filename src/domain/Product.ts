@@ -102,6 +102,38 @@ export const collections = [
   readonly label: string
 }>
 
+// Labelled vial renders for the products the store sells, standing in until
+// Shopify has photos for them. Keyed by Shopify product handle.
+const bottleMocks: Readonly<Record<string, string>> = {
+  "ghk-cu": "/images/vial-ghk-cu-card.webp",
+  wolverine: "/images/vial-wolverine.webp",
+  tirzepatide: "/images/vial-tirzepatide.webp",
+  epithalon: "/images/vial-epithalon.webp"
+}
+
+export const bottleMock = (handle: string, title: string): Image | null => {
+  const url = bottleMocks[handle]
+  return url === undefined
+    ? null
+    : { url, alt: `${title} vial`, width: 498, height: 498 }
+}
+
+// Cards the home collection shows in "Shop all" until these products are
+// published to the storefront. They have no product page and can't be bought.
+export const comingSoon: ReadonlyArray<ProductCard> = [
+  ["tirzepatide", "Tirzepatide"],
+  ["epithalon", "Epithalon"]
+].map(([handle, title]) => ({
+  handle,
+  title,
+  tagline: "",
+  summary: "",
+  price: { amount: "0", currencyCode: "USD" },
+  image: bottleMock(handle, title),
+  variantId: null,
+  availableForSale: false
+}))
+
 export class CatalogUnavailable
   extends Schema.TaggedError<CatalogUnavailable>()("CatalogUnavailable", {
     reason: Schema.String

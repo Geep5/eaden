@@ -1,5 +1,5 @@
-import { CollectionCard } from "#components/ProductCard"
-import { collections } from "#domain/Product"
+import { CollectionCard, ComingSoonCard } from "#components/ProductCard"
+import { collections, comingSoon } from "#domain/Product"
 import { ListProducts } from "#queries/ListProducts"
 import { Component, Head, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
@@ -86,8 +86,13 @@ export const HomePageNoDeps = Html.component({
             h.p.class("home-products-note").attr("role", "status").children(
               "Products are unavailable right now. Please try again shortly."
             ),
-          onSuccess: ({ value, waiting }) =>
-            value.length === 0
+          onSuccess: ({ value, waiting }) => {
+            const upcoming = model.collection === null
+              ? comingSoon.filter((card) =>
+                !value.some((product) => product.handle === card.handle)
+              )
+              : []
+            return value.length === 0 && upcoming.length === 0
               ? h.p.class("home-products-note").attr("role", "status")
                 .children("No products in this collection yet.")
               : h.div.class("home-products", waiting && "is-waiting").attrs({
@@ -95,7 +100,11 @@ export const HomePageNoDeps = Html.component({
                 "aria-label": "Products",
                 role: "region",
                 tabindex: "0"
-              }).children(value.map((product) => CollectionCard(h, product)))
+              }).children(
+                value.map((product) => CollectionCard(h, product)),
+                upcoming.map((card) => ComingSoonCard(h, card))
+              )
+          }
         })
       ),
       Sourcing(h),
