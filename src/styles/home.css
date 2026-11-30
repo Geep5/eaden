@@ -164,6 +164,26 @@
   opacity: 0.75;
 }
 
+/* Scroll reveal, driven by RevealWhyCopy's data-step. */
+.home-why[data-motion] :is(
+  .home-why-title,
+  .home-why-subtitle,
+  .home-why-body,
+  .home-why-link
+) {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+}
+
+.home-why:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .home-why-title,
+.home-why:is([data-step="2"], [data-step="3"], [data-step="4"]) .home-why-subtitle,
+.home-why:is([data-step="3"], [data-step="4"]) .home-why-body,
+.home-why[data-step="4"] .home-why-link {
+  opacity: 1;
+  transform: none;
+}
+
 /* GHK-CU ------------------------------------------------------------------ */
 
 .home-ghk {
