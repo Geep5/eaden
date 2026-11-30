@@ -38,6 +38,8 @@
 
 .product-card-collection {
   display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: start;
   gap: 14px;
 }
 
