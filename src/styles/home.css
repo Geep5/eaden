@@ -795,8 +795,4 @@
     margin-right: calc(-1 * var(--home-gutter));
     padding-right: var(--home-gutter);
   }
-
-  .home-about-markers {
-    margin-top: 48px;
-  }
 }
