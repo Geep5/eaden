@@ -111,9 +111,9 @@ export const HomeHero = Html.component({
         ),
         h.div.class("home-hero-veil").attr("aria-hidden", "true"),
         h.h1.attr("id", "home-hero-title").class("home-hero-title").children(
-          "The Future of Health working with nature",
+          "The Future of Health Working with Nature",
           h.br,
-          "& your own body's intelligence."
+          "& Your Own Body's Intelligence."
         ),
         h.nav.class("home-hero-links").attr("aria-label", "Get started")
           .children(
