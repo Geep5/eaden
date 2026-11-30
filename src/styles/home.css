@@ -350,7 +350,7 @@
 }
 
 /* Step 2's copy lands in reading order, each a beat after the last. */
-.home-ghk-track[data-step="2"] .home-ghk-lead {
+.home-ghk-track[data-step="2"] .home-ghk > .home-ghk-lead {
   transition-delay: 180ms;
 }
 
