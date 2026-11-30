@@ -138,12 +138,16 @@
   padding: 0 var(--gutter) 70px;
 }
 
+/* Set like the GHK - CU title below it. */
 .home-why-title {
   margin-left: 24px;
+  font-family: var(--font-mono);
   font-size: clamp(44px, 4.45vw, 64px);
   font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.05em;
+  word-spacing: -0.3em;
+  text-transform: uppercase;
 }
 
 .home-why-copy {
@@ -153,7 +157,7 @@
 }
 
 .home-why-subtitle {
-  font-size: clamp(26px, 2.2vw, 32px);
+  font-size: clamp(28px, 2.5vw, 36px);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -162,7 +166,7 @@
 .home-why-body {
   max-width: 540px;
   margin-top: 24px;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.35;
 }
 
