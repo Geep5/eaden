@@ -338,15 +338,28 @@
   transition: opacity 1200ms var(--ease), transform 1400ms var(--ease);
 }
 
-.home-ghk-track[data-motion] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes) {
+.home-ghk-track[data-motion] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes > p) {
   opacity: 0;
-  transition: opacity 1000ms ease-in-out;
+  transition: opacity 800ms ease-in-out;
 }
 
 .home-ghk-track:is([data-step="1"], [data-step="2"]) .home-ghk-media,
-.home-ghk-track[data-step="2"] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes) {
+.home-ghk-track[data-step="2"] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes > p) {
   opacity: 1;
   transform: none;
+}
+
+/* Step 2's copy lands in reading order, each a beat after the last. */
+.home-ghk-track[data-step="2"] .home-ghk-lead {
+  transition-delay: 180ms;
+}
+
+.home-ghk-track[data-step="2"] .home-ghk-notes > p:first-child {
+  transition-delay: 360ms;
+}
+
+.home-ghk-track[data-step="2"] .home-ghk-notes > p:last-child {
+  transition-delay: 540ms;
 }
 
 /* Focus areas --------------------------------------------------------------- */
