@@ -99,10 +99,10 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
 // link in quick succession.
 const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, pinSteps([0.15, 0.55]))
 
-// GHK - CU: step 1 brings the vial in as the section scrolls up into place,
-// step 2 fades in all of its copy while it is pinned; only then does the
-// page scroll on.
-const RevealGhk = Mount.make("RevealGhk", {}, pinSteps([-0.35, 0.4]))
+// GHK - CU: as the section scrolls up into place, step 1 brings the vial in
+// and step 2 its copy right after; the section then holds briefly, fully
+// shown, before the page scrolls on.
+const RevealGhk = Mount.make("RevealGhk", {}, pinSteps([-0.8, -0.5]))
 
 export const WhyPeptides = <M>(h: Html.H<M>) =>
   h.div.class("home-why-track").onMount(RevealWhyCopy()).children(

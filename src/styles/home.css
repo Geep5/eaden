@@ -310,13 +310,14 @@
   }
 }
 
-/* Pinned entrance, driven by RevealGhk on the track: step 1 drifts the vial
-   in, step 2 fades in all the copy. The spacer is the scroll the section stays
-   pinned for (sticky needs it in the track's content box, not its padding). */
+/* Entrance, driven by RevealGhk on the track: step 1 drifts the vial in,
+   step 2 fades in all the copy, both while the section scrolls up. The spacer
+   is the scroll the section then holds for (sticky needs it in the track's
+   content box, not its padding). */
 .home-ghk-track[data-motion]::after {
   content: "";
   display: block;
-  height: 120vh;
+  height: 60vh;
 }
 
 .home-ghk-track[data-motion] .home-ghk {
