@@ -98,7 +98,8 @@ const focusAreas = [
   {
     title: ["Weight &", "Metabolism"],
     collection: "weight-loss-metabolism",
-    description: null,
+    description:
+      "Quiet cravings, support metabolic health, and help your body use energy more effectively.",
     image: "/images/portrait-freckles.webp",
     position: "right center"
   },
@@ -113,7 +114,8 @@ const focusAreas = [
   {
     title: ["Longevity", "& Vitality"],
     collection: "longevity-immunity",
-    description: null,
+    description:
+      "Optimize energy, sleep, strength, resilience, and the foundational systems that shape how you feel and age.",
     image: "/images/why-peptides-bw.webp",
     position: "center"
   }
@@ -144,11 +146,14 @@ export const FocusAreas = <M>(h: Html.H<M>) =>
                     )
                   )
                 ),
-                area.description !== null &&
+                h.div.class("home-focus-reveal").children(
                   h.p.class("home-focus-description mono").children(
                     area.description
                   )
-              )
+                )
+              ),
+              h.span.class("home-focus-cta").attr("aria-hidden", "true")
+                .children("Quick view")
             )
         )
       )

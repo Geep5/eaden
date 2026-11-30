@@ -305,7 +305,6 @@
   z-index: 2;
   display: grid;
   justify-items: center;
-  gap: 18px;
   padding: 0 24px;
   text-align: center;
 }
@@ -322,11 +321,66 @@
   display: block;
 }
 
+/* Collapsed rows let the title glide up as the description opens. */
+.home-focus-reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 500ms var(--ease);
+}
+
 .home-focus-description {
   max-width: 380px;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 18px;
   font-size: 14px;
   line-height: 1.3;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+}
+
+.home-focus-cta {
+  position: absolute;
+  right: 6%;
+  bottom: 4.5%;
+  left: 6%;
+  z-index: 2;
+  padding: 14px 16px;
+  background: var(--white);
+  color: var(--black);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+}
+
+/* Pointers that hover get the title alone until hover or focus; touch
+   screens always show the full card. */
+@media (hover: hover) {
+  .home-focus-tile:not(:hover, :focus-visible) .home-focus-reveal {
+    grid-template-rows: 0fr;
+  }
+
+  .home-focus-tile:not(:hover, :focus-visible) .home-focus-description {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .home-focus-tile:not(:hover, :focus-visible) .home-focus-cta {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-focus-reveal,
+  .home-focus-description,
+  .home-focus-cta {
+    transition: none;
+  }
 }
 
 /* Ask EADÉN --------------------------------------------------------------- */
