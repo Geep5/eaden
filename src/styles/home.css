@@ -294,6 +294,9 @@
     grid-template-rows: auto auto 1fr;
     /* Trimmed below the vial's floor shadow. */
     aspect-ratio: 1440 / 900;
+    /* No taller than the window, so it all shows while pinned. */
+    max-height: 100vh;
+    max-height: 100svh;
   }
 
   .home-ghk-media {
