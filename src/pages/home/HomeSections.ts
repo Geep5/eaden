@@ -53,12 +53,13 @@ const ArrowIcon = <M>(h: Html.H<M>, d: string) =>
 const arrowRight = "M3 10h13M11 4.5 16.5 10 11 15.5"
 const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
 
-// Pins a section (the track's only child) while the visitor scrolls through
-// the track's extra length, and counts the thresholds of that scroll passed
-// into `data-step`; the section's CSS decides what each step shows, and
-// scrolling back up steps down again. A section taller than the window pins
-// with its bottom edge on the window's (`--pin-top`). Only `data-motion` pins
-// or hides anything, so without JS or with reduced motion it's a plain block.
+// Pins a section (the track's only child) to the top of the window while the
+// visitor scrolls through the track's extra length, and counts the thresholds
+// of that scroll passed into `data-step`; the section's CSS decides what each
+// step shows, and scrolling back up steps down again. A section taller than
+// the window shows the rest of itself once the hold ends. Only `data-motion`
+// pins or hides anything, so without JS or with reduced motion it's a plain
+// block.
 const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {
     const section = node.firstElementChild
@@ -71,11 +72,8 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
     let frame = 0
     const measure = () => {
       frame = 0
-      const pinTop = Math.min(0, window.innerHeight - section.offsetHeight)
       const rect = node.getBoundingClientRect()
-      const progress = (pinTop - rect.top) /
-        (rect.height - section.offsetHeight)
-      node.style.setProperty("--pin-top", `${pinTop}px`)
+      const progress = -rect.top / (rect.height - section.offsetHeight)
       node.setAttribute(
         "data-step",
         String(stepAt.filter((at) => progress >= at).length)

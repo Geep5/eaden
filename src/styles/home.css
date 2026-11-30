@@ -294,11 +294,6 @@
     grid-template-rows: auto auto 1fr;
     /* Trimmed below the vial's floor shadow. */
     aspect-ratio: 1440 / 900;
-    /* No taller than the window, so it all shows while pinned; the explicit
-       width keeps the cap from narrowing it through the aspect ratio. */
-    width: 100%;
-    max-height: 100vh;
-    max-height: 100svh;
   }
 
   .home-ghk-media {
@@ -329,7 +324,7 @@
 
 .home-ghk-track[data-motion] .home-ghk {
   position: sticky;
-  top: var(--pin-top, 0);
+  top: 0;
 }
 
 .home-ghk-track[data-motion] .home-ghk-media {
