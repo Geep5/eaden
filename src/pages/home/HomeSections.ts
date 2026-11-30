@@ -21,11 +21,12 @@ export const ScrollToHashTarget = Mount.make(
     }).pipe(Effect.as(Component.noop))
 )
 
-// Plays the Ask EADÉN panel in like a chat opening once it scrolls into
-// view: portrait first, then each prompt card pops in and its text types out.
+// Plays a section's entrance once it scrolls into view by setting
+// `data-revealed`; the section's CSS choreographs what comes in when (the Ask
+// EADÉN panel opens like a chat, the GHK - CU vial lands before its copy).
 // Only `data-motion` hides anything, so without JS, or when the visitor
-// prefers reduced motion, the panel is simply there.
-const RevealAskPanel = Mount.make("RevealAskPanel", {}, (node: HTMLElement) =>
+// prefers reduced motion, the section is simply there.
+const RevealOnView = Mount.make("RevealOnView", {}, (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return Effect.void
@@ -119,6 +120,7 @@ export const WhyPeptides = <M>(h: Html.H<M>) =>
 
 export const GhkFeature = <M>(h: Html.H<M>) =>
   h.section.class("home-ghk").attr("aria-labelledby", "home-ghk-title")
+    .onMount(RevealOnView())
     .children(
       h.a.attrs({
         href: productUrl("ghk-cu"),
@@ -248,7 +250,7 @@ export const AskEaden = <M>(h: Html.H<M>) =>
             ArrowIcon(h, arrowRight)
           )
         ),
-        h.div.class("home-ask-panel").onMount(RevealAskPanel()).children(
+        h.div.class("home-ask-panel").onMount(RevealOnView()).children(
           h.img.attrs({
             src: "/images/portrait-wet-hair.webp",
             alt: "Portrait of a woman with slicked-back wet hair",

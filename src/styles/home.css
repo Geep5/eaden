@@ -310,6 +310,28 @@
   }
 }
 
+/* Entrance, driven by RevealOnView: the vial drifts in first, then all the
+   copy fades in together once it has landed. */
+.home-ghk[data-motion] .home-ghk-media {
+  opacity: 0;
+  transform: translateY(40px) rotate(-3deg);
+}
+
+.home-ghk[data-motion] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes) {
+  opacity: 0;
+}
+
+.home-ghk[data-revealed] .home-ghk-media {
+  opacity: 1;
+  transform: none;
+  transition: opacity 1200ms var(--ease), transform 1400ms var(--ease);
+}
+
+.home-ghk[data-revealed] :is(.home-ghk-title, .home-ghk-lead, .home-ghk-notes) {
+  opacity: 1;
+  transition: opacity 1000ms ease-in-out 1100ms;
+}
+
 /* Focus areas --------------------------------------------------------------- */
 
 .home-focus {
