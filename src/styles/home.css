@@ -635,7 +635,7 @@
   font-size: clamp(22px, 2.3vw, 33px);
   line-height: 1.16;
   letter-spacing: -0.005em;
-  color: var(--home-grey-text);
+  color: #8a8b8c;
 }
 
 .home-about-statement span {
