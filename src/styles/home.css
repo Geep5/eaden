@@ -292,12 +292,15 @@
   transform: scale(1.03);
 }
 
+/* Shades the photo so the hover copy reads; lighter while only the title
+   shows (see the hover media query below). */
 .home-focus-tile::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgb(0 0 0 / 0.2);
+  background: rgb(0 0 0 / 0.34);
+  transition: background-color 500ms var(--ease);
 }
 
 .home-focus-text {
@@ -360,6 +363,10 @@
 /* Pointers that hover get the title alone until hover or focus; touch
    screens always show the full card. */
 @media (hover: hover) {
+  .home-focus-tile:not(:hover, :focus-visible)::before {
+    background: rgb(0 0 0 / 0.14);
+  }
+
   .home-focus-tile:not(:hover, :focus-visible) .home-focus-reveal {
     grid-template-rows: 0fr;
   }
