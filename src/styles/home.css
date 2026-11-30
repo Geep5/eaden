@@ -98,6 +98,20 @@
   color: var(--white);
 }
 
+/* Pinned scroll reveal, driven by RevealWhyCopy on the track. */
+.home-why-track[data-motion] {
+  height: 400vh;
+  height: 400svh;
+}
+
+.home-why-track[data-motion] .home-why {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+}
+
 .home-why::before {
   content: "";
   position: absolute;
@@ -164,22 +178,21 @@
   opacity: 0.75;
 }
 
-/* Scroll reveal, driven by RevealWhyCopy's data-step. */
-.home-why[data-motion] :is(
+.home-why-track[data-motion] :is(
   .home-why-title,
   .home-why-subtitle,
   .home-why-body,
   .home-why-link
 ) {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+  transform: translateY(32px);
+  transition: opacity 1200ms var(--ease), transform 1200ms var(--ease);
 }
 
-.home-why:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .home-why-title,
-.home-why:is([data-step="2"], [data-step="3"], [data-step="4"]) .home-why-subtitle,
-.home-why:is([data-step="3"], [data-step="4"]) .home-why-body,
-.home-why[data-step="4"] .home-why-link {
+.home-why-track:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .home-why-title,
+.home-why-track:is([data-step="2"], [data-step="3"], [data-step="4"]) .home-why-subtitle,
+.home-why-track:is([data-step="3"], [data-step="4"]) .home-why-body,
+.home-why-track[data-step="4"] .home-why-link {
   opacity: 1;
   transform: none;
 }

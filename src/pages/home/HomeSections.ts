@@ -53,11 +53,12 @@ const ArrowIcon = <M>(h: Html.H<M>, d: string) =>
 const arrowRight = "M3 10h13M11 4.5 16.5 10 11 15.5"
 const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
 
-// Reveals the Why Peptides copy piece by piece as the section scrolls up:
-// `data-step` (0–4) counts how many of title, headline, paragraph and link
-// show, and scrolling back up hides them again. Only `data-motion` hides
-// anything, so without JS or with reduced motion the copy is simply there.
-const whyStepAt = [0.3, 0.45, 0.6, 0.75]
+// Pins the Why Peptides section while the visitor scrolls through its track
+// and reveals the copy one piece per stretch of scroll: `data-step` (0–4)
+// counts how many of title, headline, paragraph and link show, and scrolling
+// back up hides them again. Only `data-motion` pins or hides anything, so
+// without JS or with reduced motion the section is a plain block.
+const whyStepAt = [0.1, 0.32, 0.54, 0.76]
 
 const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {
@@ -67,8 +68,8 @@ const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, (node: HTMLElement) =>
     let frame = 0
     const measure = () => {
       frame = 0
-      const viewport = window.innerHeight
-      const progress = (viewport - node.getBoundingClientRect().top) / viewport
+      const rect = node.getBoundingClientRect()
+      const progress = -rect.top / (rect.height - window.innerHeight)
       const step = whyStepAt.filter((at) => progress >= at).length
       node.setAttribute("data-step", String(step))
     }
@@ -87,32 +88,34 @@ const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, (node: HTMLElement) =>
   }))
 
 export const WhyPeptides = <M>(h: Html.H<M>) =>
-  h.section.class("home-why").attr("data-header-tone", "light")
-    .attr("aria-labelledby", "home-why-title").onMount(RevealWhyCopy())
-    .children(
-      h.img.attrs({
-        src: "/images/why-peptides-bw.webp",
-        alt: "",
-        loading: "lazy",
-        decoding: "async"
-      }).class("home-why-image"),
-      h.div.class("home-why-content").children(
-        h.h2.attr("id", "home-why-title").class("home-why-title").children(
-          "Why Peptides?"
-        ),
-        h.div.class("home-why-copy").children(
-          h.h3.class("home-why-subtitle").children(
-            "Your body speaks in signals"
+  h.div.class("home-why-track").onMount(RevealWhyCopy()).children(
+    h.section.class("home-why").attr("data-header-tone", "light")
+      .attr("aria-labelledby", "home-why-title")
+      .children(
+        h.img.attrs({
+          src: "/images/why-peptides-bw.webp",
+          alt: "",
+          loading: "lazy",
+          decoding: "async"
+        }).class("home-why-image"),
+        h.div.class("home-why-content").children(
+          h.h2.attr("id", "home-why-title").class("home-why-title").children(
+            "Why Peptides?"
           ),
-          h.p.class("home-why-body").children(
-            "Peptides are precise messengers that work within your body’s existing communication systems, supporting the processes behind metabolism, repair, energy, sleep, skin, and more. Eadén brings their extraordinary potential into a highly selective, personalized approach to modern health."
-          ),
-          h.a.attr("href", shopUrl()).class("home-why-link").children(
-            "Explore products"
+          h.div.class("home-why-copy").children(
+            h.h3.class("home-why-subtitle").children(
+              "Your body speaks in signals"
+            ),
+            h.p.class("home-why-body").children(
+              "Peptides are precise messengers that work within your body’s existing communication systems, supporting the processes behind metabolism, repair, energy, sleep, skin, and more. Eadén brings their extraordinary potential into a highly selective, personalized approach to modern health."
+            ),
+            h.a.attr("href", shopUrl()).class("home-why-link").children(
+              "Explore products"
+            )
           )
         )
       )
-    )
+  )
 
 export const GhkFeature = <M>(h: Html.H<M>) =>
   h.section.class("home-ghk").attr("aria-labelledby", "home-ghk-title")
