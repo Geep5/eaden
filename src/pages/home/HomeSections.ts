@@ -248,17 +248,7 @@ export const Sourcing = <M>(h: Html.H<M>) =>
         ].map((sentence, index) =>
           h.span.key(String(index)).children(sentence, index < 2 && " ")
         )
-      ),
-      // Placeholder from the design: four markers with the first lit. The
-      // frames show no other statements for 02–04.
-      h.ol.class("home-about-markers mono").attr("aria-hidden", "true")
-        .children(
-          ["01", "02", "03", "04"].map((marker, index) =>
-            h.li.key(marker).class(index === 0 && "is-current").children(
-              marker
-            )
-          )
-        )
+      )
     )
 
 export const HowItWorksSection = <M>(h: Html.H<M>) =>
@@ -267,5 +257,15 @@ export const HowItWorksSection = <M>(h: Html.H<M>) =>
       h.h2.attr("id", "home-how-title").class("home-how-title").children(
         "How it Works"
       ),
+      // Placeholder from the design: four markers with the first lit, one
+      // per step below.
+      h.ol.class("home-how-markers mono").attr("aria-hidden", "true")
+        .children(
+          ["01", "02", "03", "04"].map((marker, index) =>
+            h.li.key(marker).class(index === 0 && "is-current").children(
+              marker
+            )
+          )
+        ),
       HowItWorks(h)
     )

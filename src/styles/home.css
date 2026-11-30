@@ -642,18 +642,6 @@
   display: block;
 }
 
-.home-about-markers {
-  display: flex;
-  gap: 32px;
-  margin-top: 62px;
-  font-size: 14px;
-  color: #e4e4e4;
-}
-
-.home-about-markers .is-current {
-  color: var(--home-grey-text);
-}
-
 /* How it Works ------------------------------------------------------------ */
 
 .home-how {
@@ -669,8 +657,20 @@
   color: #d5d6d7;
 }
 
+.home-how-markers {
+  display: flex;
+  gap: 32px;
+  margin-top: 40px;
+  font-size: 14px;
+  color: #e4e4e4;
+}
+
+.home-how-markers .is-current {
+  color: var(--home-grey-text);
+}
+
 .home-how .how-it-works {
-  margin-top: 56px;
+  margin-top: 64px;
 }
 
 .home-how .how-step-media {
