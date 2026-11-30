@@ -19,13 +19,42 @@ const Picture = <M>(h: Html.H<M>, product: Card) =>
         : String(product.image.height)
     }).class("product-card-image")
 
+// Hovering the image greys it out behind a "Benefits and features" list.
+// The benefits are placeholder copy from the design until the products
+// carry their own.
+const benefits = [
+  "Lorem ipsum dolor sit",
+  "Consectetur adipiscing",
+  "Sed do eiusmod tempor"
+] as const
+
+const checkPath = "M3.5 8.5 6.5 11.5 12.5 4.5"
+
+const Benefits = <M>(h: Html.H<M>) =>
+  h.div.class("product-card-benefits").attr("aria-hidden", "true").children(
+    h.p.class("product-card-benefits-title").children("Benefits and features"),
+    h.ul.class("mono").children(
+      benefits.map((benefit) =>
+        h.li.key(benefit).children(
+          h.svg.attrs({
+            viewBox: "0 0 16 16",
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": "1.4"
+          }).children(h.path.attr("d", checkPath)),
+          benefit
+        )
+      )
+    )
+  )
+
 // Home "Explore our collections": image, name, mono summary, price and a
 // grey add-to-cart button under it.
 export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
   h.article.key(product.handle).class("product-card product-card-collection")
     .children(
       h.a.attr("href", productUrl(product.handle)).class("product-card-media")
-        .children(Picture(h, product)),
+        .children(Picture(h, product), Benefits(h)),
       h.div.class("product-card-body").children(
         h.h3.class("product-card-title").children(
           h.a.attr("href", productUrl(product.handle)).children(product.title)
