@@ -233,7 +233,7 @@
   .home-ghk {
     grid-template-rows: auto auto 1fr;
     /* Trimmed below the vial's floor shadow. */
-    aspect-ratio: 1440 / 860;
+    aspect-ratio: 1440 / 900;
   }
 
   .home-ghk-media {
