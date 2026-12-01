@@ -107,6 +107,7 @@ const toCard = (product: typeof ShopifyCard.Type): ProductCard => {
     title: product.title,
     tagline: page.tagline ?? "",
     summary: page.summary ?? "",
+    highlights: page.highlights ?? [],
     price: product.priceRange.minVariantPrice,
     image: product.featuredImage === null
       ? bottleMock(product.handle, product.title)

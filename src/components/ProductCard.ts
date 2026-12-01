@@ -19,10 +19,9 @@ const Picture = <M>(h: Html.H<M>, product: Card) =>
         : String(product.image.height)
     }).class("product-card-image")
 
-// Hovering the image greys it out behind a "Benefits and features" list.
-// The benefits are placeholder copy from the design until the products
-// carry their own.
-const benefits = [
+// Hovering the image greys it out behind a "Benefits and features" list: the
+// product's highlights, or the design's placeholder lines until it has some.
+const placeholderBenefits = [
   "Lorem ipsum dolor sit",
   "Consectetur adipiscing",
   "Sed do eiusmod tempor"
@@ -30,21 +29,23 @@ const benefits = [
 
 const checkPath = "M3.5 8.5 6.5 11.5 12.5 4.5"
 
-const Benefits = <M>(h: Html.H<M>) =>
+const Benefits = <M>(h: Html.H<M>, product: Card) =>
   h.div.class("product-card-benefits").attr("aria-hidden", "true").children(
     h.p.class("product-card-benefits-title").children("Benefits and features"),
     h.ul.class("mono").children(
-      benefits.map((benefit) =>
-        h.li.key(benefit).children(
-          h.svg.attrs({
-            viewBox: "0 0 16 16",
-            fill: "none",
-            stroke: "currentColor",
-            "stroke-width": "1.4"
-          }).children(h.path.attr("d", checkPath)),
-          benefit
+      (product.highlights.length > 0
+        ? product.highlights
+        : placeholderBenefits).map((benefit) =>
+          h.li.key(benefit).children(
+            h.svg.attrs({
+              viewBox: "0 0 16 16",
+              fill: "none",
+              stroke: "currentColor",
+              "stroke-width": "1.4"
+            }).children(h.path.attr("d", checkPath)),
+            benefit
+          )
         )
-      )
     )
   )
 
@@ -54,7 +55,7 @@ export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
   h.article.key(product.handle).class("product-card product-card-collection")
     .children(
       h.a.attr("href", productUrl(product.handle)).class("product-card-media")
-        .children(Picture(h, product), Benefits(h)),
+        .children(Picture(h, product), Benefits(h, product)),
       h.div.class("product-card-body").children(
         h.h3.class("product-card-title").children(
           h.a.attr("href", productUrl(product.handle)).children(product.title)
@@ -81,7 +82,7 @@ export const ComingSoonCard = <M>(h: Html.H<M>, product: Card) =>
     .children(
       h.div.class("product-card-media").children(
         Picture(h, product),
-        Benefits(h)
+        Benefits(h, product)
       ),
       h.div.class("product-card-body").children(
         h.h3.class("product-card-title").children(product.title)

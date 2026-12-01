@@ -98,9 +98,11 @@ const FaqAccordion = (h: H, options: {
         )
   })
 
-// Short captions are mono labels centred at the top. Longer ones are large
-// white text, alternating between the top and the bottom of the photo; at
-// the bottom the tagline sits opposite, as in the frames.
+// Short captions are mono labels centred at the top; a label paired with a
+// line puts the line, large, in the middle of the photo. Other long captions
+// are large white text at the top of the photo, except every fourth photo
+// from the second, which carries it at the bottom with the tagline opposite,
+// as in the frames.
 const GalleryItem = (
   h: H,
   product: Product,
@@ -110,9 +112,11 @@ const GalleryItem = (
   const caption = product.galleryCaptions[index] ?? null
   const style = caption === null
     ? null
+    : typeof caption !== "string"
+    ? "center"
     : caption.length <= 32
     ? "label"
-    : index % 2 === 1
+    : index % 4 === 3
     ? "bottom"
     : "top"
   return h.figure.key(`${index}-${image.url}`).class(
@@ -129,7 +133,14 @@ const GalleryItem = (
     }),
     caption !== null &&
       h.figcaption.class("product-gallery-caption", `is-${style}`).children(
-        style === "label"
+        typeof caption !== "string"
+          ? [
+            h.span.class("product-gallery-caption-label mono").children(
+              caption.label
+            ),
+            h.span.class("product-gallery-caption-text").children(caption.text)
+          ]
+          : style === "label"
           ? h.span.class("mono").children(caption)
           : h.span.class("product-gallery-caption-text").children(caption),
         style === "bottom" && product.tagline !== "" &&

@@ -21,12 +21,14 @@ export const Image = Schema.Struct({
 export type Image = typeof Image.Type
 
 // What a product grid needs. `summary` is the short mono-caps line under the
-// title on the home collection cards.
+// title on the home collection cards; `highlights` are the short lines the
+// collection card's hover overlay lists under "Benefits and features".
 export const ProductCard = Schema.Struct({
   handle: Schema.String,
   title: Schema.String,
   tagline: Schema.String,
   summary: Schema.String,
+  highlights: Schema.Array(Schema.String),
   price: Money,
   image: Schema.NullOr(Image),
   variantId: Schema.NullOr(Schema.String),
@@ -46,6 +48,14 @@ export const Stat = Schema.Struct({
 })
 export type Stat = typeof Stat.Type
 
+// A photo's caption in the product gallery: a line of text, or a small label
+// at the top with a large line centred on the photo.
+export const GalleryCaption = Schema.Union([
+  Schema.String,
+  Schema.Struct({ label: Schema.String, text: Schema.String })
+])
+export type GalleryCaption = typeof GalleryCaption.Type
+
 // Editorial content for the product page. In Shopify it is one JSON metafield
 // per product, `custom.page`, decoded with this Schema. Every field is
 // optional so a product renders with whatever the merchant filled in.
@@ -53,8 +63,9 @@ export const ProductPageContent = Schema.Struct({
   headline: Schema.optional(Schema.String),
   tagline: Schema.optional(Schema.String),
   summary: Schema.optional(Schema.String),
+  highlights: Schema.optional(Schema.Array(Schema.String)),
   rating: Schema.optional(Schema.Number),
-  galleryCaptions: Schema.optional(Schema.Array(Schema.NullOr(Schema.String))),
+  galleryCaptions: Schema.optional(Schema.Array(Schema.NullOr(GalleryCaption))),
   faqs: Schema.optional(Schema.Array(Faq)),
   results: Schema.optional(Schema.Struct({
     title: Schema.String,
@@ -74,7 +85,7 @@ export const Product = Schema.Struct({
   description: Schema.String,
   images: Schema.Array(Image),
   rating: Schema.NullOr(Schema.Number),
-  galleryCaptions: Schema.Array(Schema.NullOr(Schema.String)),
+  galleryCaptions: Schema.Array(Schema.NullOr(GalleryCaption)),
   faqs: Schema.Array(Faq),
   results: Schema.NullOr(Schema.Struct({
     title: Schema.String,
@@ -108,7 +119,16 @@ const bottleMocks: Readonly<Record<string, string>> = {
   "ghk-cu": "/images/vial-ghk-cu-card.webp",
   wolverine: "/images/vial-wolverine.webp",
   tirzepatide: "/images/vial-tirzepatide.webp",
-  epithalon: "/images/vial-epithalon.webp"
+  "tirzepatide-oral": "/images/vial-tirzepatide-oral.webp",
+  epithalon: "/images/vial-epithalon.webp",
+  nad: "/images/vial-nad.webp",
+  "bpc-157": "/images/vial-bpc-157.webp",
+  "tb-500": "/images/vial-tb-500.webp",
+  kpv: "/images/vial-kpv.webp",
+  "mots-c": "/images/vial-mots-c.webp",
+  "pt-141": "/images/vial-pt-141.webp",
+  "pt-141-nasal-spray": "/images/vial-pt-141-nasal-spray.webp",
+  "oxytocin-nasal-spray": "/images/vial-oxytocin-nasal-spray.webp"
 }
 
 export const bottleMock = (handle: string, title: string): Image | null => {
@@ -121,13 +141,14 @@ export const bottleMock = (handle: string, title: string): Image | null => {
 // Cards the home collection shows in "Shop all" until these products are
 // published to the storefront. They have no product page and can't be bought.
 export const comingSoon: ReadonlyArray<ProductCard> = [
-  ["tirzepatide", "Tirzepatide"],
-  ["epithalon", "Epithalon"]
+  ["tirzepatide", "Tirzepatide (Injectable)"],
+  ["epithalon", "Epitalon"]
 ].map(([handle, title]) => ({
   handle,
   title,
   tagline: "",
   summary: "",
+  highlights: [],
   price: { amount: "0", currencyCode: "USD" },
   image: bottleMock(handle, title),
   variantId: null,
