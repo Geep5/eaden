@@ -73,12 +73,15 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
     const retire = () => {
       if (node.getBoundingClientRect().bottom > 0) return
       stop()
+      // Read before the page shortens: near the bottom of the page the
+      // browser clamps the scroll position as soon as it does.
       const before = node.offsetHeight
+      const scrolled = window.scrollY
       root.style.overflowAnchor = "none"
       node.removeAttribute("data-motion")
       node.removeAttribute("data-step")
       window.scrollTo({
-        top: window.scrollY + node.offsetHeight - before,
+        top: scrolled + node.offsetHeight - before,
         behavior: "instant"
       })
       window.requestAnimationFrame(() =>
