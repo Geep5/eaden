@@ -77,10 +77,10 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
     })
   })
 
-// Why Peptides: step 1 brings the title in as the section scrolls up into
-// place, step 2 the headline, paragraph and link in quick succession once
-// it's pinned.
-const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, pinSteps([-0.3, 0.4]))
+// Why Peptides: like GHK - CU, step 1 brings the title in and step 2 the
+// headline, paragraph and link in quick succession, both as the section
+// scrolls up into place; it then holds briefly, fully shown.
+const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, pinSteps([-0.8, -0.5]))
 
 // GHK - CU: as the section scrolls up into place, step 1 brings the vial in
 // and step 2 its copy right after; the section then holds briefly, fully

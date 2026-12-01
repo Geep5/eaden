@@ -111,10 +111,11 @@
   color: var(--white);
 }
 
-/* Pinned scroll reveal, driven by RevealWhyCopy on the track. */
+/* Pinned scroll reveal, driven by RevealWhyCopy on the track: one window of
+   section plus a short hold, timed like the GHK - CU section's. */
 .home-why-track[data-motion] {
-  height: 250vh;
-  height: 250svh;
+  height: 160vh;
+  height: 160svh;
 }
 
 .home-why-track[data-motion] .home-why {
