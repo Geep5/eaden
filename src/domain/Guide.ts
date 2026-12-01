@@ -105,7 +105,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "How to store peptide vials before and after mixing, how long they last in the fridge, what to avoid, and how to travel with them.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-amber-oil-cells.webp", alt: "Amber oil droplets clustered in liquid" },
+    image: { url: "/images/guide-serum-swatches.webp", alt: "Two clear golden serum swatches on a blush background" },
     intro:
       "Peptides are delicate molecules. Heat, light, freezing and shaking can all break them down, so how you store them matters as much as how you take them. Your pharmacy label is the final word for your prescription; these are the general rules.",
     sections: [
@@ -163,7 +163,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "What the first four weeks on tirzepatide usually look like: the starting dose, common side effects, how to feel your best, and when to call your provider.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-golden-water.webp", alt: "Swimmers in golden evening water" },
+    image: { url: "/images/guide-sunset-swimmer.webp", alt: "A woman in the sea at sunset, head tipped back" },
     intro:
       "Tirzepatide is a once-weekly medicine that acts on two of the body\u2019s appetite and blood sugar hormones, GIP and GLP-1. Most people notice they feel full sooner and think about food less. The first month is about letting your body adjust gently.",
     sections: [
