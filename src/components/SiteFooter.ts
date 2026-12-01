@@ -1,7 +1,13 @@
 import { Command, Component, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
-import { refundPolicyUrl, scienceUrl, shopUrl, termsUrl } from "../routes.ts"
+import {
+  guideIndexUrl,
+  refundPolicyUrl,
+  scienceUrl,
+  shopUrl,
+  termsUrl
+} from "../routes.ts"
 import { Newsletter } from "../services/Newsletter.ts"
 import { Logo } from "./Logo.ts"
 import { RevealOnView } from "./RevealOnView.ts"
@@ -85,6 +91,7 @@ export const SiteFooterNoDeps = Html.component({
           h.li(h.a.attr("href", shopUrl()).children("Products")),
           h.li(h.a.attr("href", scienceUrl).children("Science")),
           h.li(h.a.attr("href", aboutUrl).children("About")),
+          h.li(h.a.attr("href", guideIndexUrl).children("Health Guide")),
           h.li(
             h.a.attr("href", "mailto:hello@eadenwellness.com").children(
               "Contact"
