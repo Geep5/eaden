@@ -5,14 +5,15 @@ primary_region = "iad"
 
 [build]
 
-# Site accounts (Better Auth) keep their SQLite database here. One machine:
-# a volume belongs to one machine, and the database to one volume.
+# The site database (accounts, Ask EADÉN transcripts) lives here. One
+# machine: a volume belongs to one machine, and the database to one volume.
 [mounts]
   source = "eaden_data"
   destination = "/data"
 
 [env]
-  AUTH_DATABASE = "/data/auth.db"
+  DATABASE_PATH = "/data/site.db"
+  ASK_MODEL = "gpt-5.4-mini"
 
 [http_service]
   internal_port = 3000

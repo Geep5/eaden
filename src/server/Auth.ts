@@ -15,23 +15,19 @@ import { getMigrations } from "better-auth/db/migration"
 import { magicLink } from "better-auth/plugins/magic-link"
 import { Config, Context, Effect, Layer, Option, Redacted, Schema } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse, UrlParams } from "effect/http"
-import { mkdirSync } from "node:fs"
-import { dirname } from "node:path"
-import { DatabaseSync } from "node:sqlite"
+import type { DatabaseSync } from "node:sqlite"
 import { Checkout } from "./Checkout.ts"
 import { ShopifyAdmin } from "./ShopifyAdmin.ts"
+import { SiteDatabase } from "./SiteDatabase.ts"
 
 // Site accounts with Better Auth: Google, an emailed sign-in link (Resend),
-// and passkeys added after a first sign-in. Users and sessions live in a
-// SQLite file (a Fly volume in production). Shopify stays the store: a
+// and passkeys added after a first sign-in. Users and sessions live in the
+// site database (a Fly volume in production). Shopify stays the store: a
 // signed-in customer's *verified* email finds their Shopify customer, whose
 // orders the account page shows, and prefills checkout.
 
 const config = Config.all({
   secret: Config.Redacted("SESSION_SECRET"),
-  database: Config.String("AUTH_DATABASE").pipe(
-    Config.withDefault(".data/auth.db")
-  ),
   hosts: Config.String("AUTH_HOSTS").pipe(
     Config.withDefault(
       "eadenwellness.com,www.eadenwellness.com,eaden.fly.dev,localhost:5173"
@@ -86,11 +82,10 @@ const sendWithResend = (
     }
   })
 
-const makeAuth = (settings: Settings) => {
-  mkdirSync(dirname(settings.database), { recursive: true })
+const makeAuth = (settings: Settings, database: DatabaseSync) => {
   const options = {
     secret: Redacted.value(settings.secret),
-    database: new DatabaseSync(settings.database),
+    database,
     basePath: authBasePath,
     baseURL: {
       allowedHosts: settings.hosts.split(",").map((host) => host.trim()),
@@ -147,14 +142,30 @@ export interface SessionUser {
 export class SiteAuth extends Context.Service<SiteAuth, {
   readonly methods: SignInMethods
   readonly auth: Auth | null
+  // The signed-in user for a request's session cookie, or null.
+  currentUser(
+    request: HttpServerRequest.HttpServerRequest
+  ): Effect.Effect<SessionUser | null>
+  // The signed-in user when their verified email is in ADMIN_EMAILS.
+  currentAdmin(
+    request: HttpServerRequest.HttpServerRequest
+  ): Effect.Effect<SessionUser | null>
 }>()("eaden/SiteAuth") {
   static readonly layer = Layer.effect(
     SiteAuth,
     Effect.gen(function*() {
       const settings = yield* config
+      const database = yield* SiteDatabase
+      const admins = new Set(
+        (yield* Config.String("ADMIN_EMAILS").pipe(
+          Config.withDefault("grantgfarwell@gmail.com,kimbelefarwell@gmail.com")
+        )).split(",").map((email) => email.trim().toLowerCase())
+      )
       const off = SiteAuth.of({
         methods: { google: false, email: false },
-        auth: null
+        auth: null,
+        currentUser: () => Effect.succeed(null),
+        currentAdmin: () => Effect.succeed(null)
       })
       if (Option.isNone(settings)) {
         yield* Effect.logWarning("Accounts are off: set SESSION_SECRET")
@@ -170,13 +181,36 @@ export class SiteAuth extends Context.Service<SiteAuth, {
         )
         return off
       }
-      const { auth, options } = makeAuth(settings.value)
+      const { auth, options } = makeAuth(settings.value, database)
       // Creates or updates Better Auth's tables before the first request.
       yield* Effect.promise(async () => {
         const { runMigrations } = await getMigrations(options)
         await runMigrations()
       })
-      return SiteAuth.of({ methods, auth })
+      const currentUser = (request: HttpServerRequest.HttpServerRequest) =>
+        Effect.tryPromise(() => auth.api.getSession({ headers: webHeaders(request) }))
+          .pipe(
+            Effect.map((session): SessionUser | null => session?.user ?? null),
+            Effect.catch((error) =>
+              Effect.logWarning("Session lookup failed", error).pipe(
+                Effect.as(null)
+              )
+            )
+          )
+      return SiteAuth.of({
+        methods,
+        auth,
+        currentUser,
+        currentAdmin: (request) =>
+          currentUser(request).pipe(
+            Effect.map((user) =>
+              user !== null && user.emailVerified &&
+                admins.has(user.email.toLowerCase())
+                ? user
+                : null
+            )
+          )
+      })
     })
   )
 }
@@ -264,22 +298,9 @@ const OrdersData = Schema.Struct({
 
 export const AuthRoutes = HttpRouter.use((router) =>
   Effect.gen(function*() {
-    const { auth, methods } = yield* SiteAuth
+    const { auth, methods, currentUser: sessionUser } = yield* SiteAuth
     const admin = yield* ShopifyAdmin
     const checkout = yield* Checkout
-
-    const sessionUser = (request: HttpServerRequest.HttpServerRequest) =>
-      auth === null
-        ? Effect.succeed(null)
-        : Effect.tryPromise(() => auth.api.getSession({ headers: webHeaders(request) }))
-          .pipe(
-            Effect.map((session): SessionUser | null => session?.user ?? null),
-            Effect.catch((error) =>
-              Effect.logWarning("Session lookup failed", error).pipe(
-                Effect.as(null)
-              )
-            )
-          )
 
     // The Shopify customer for a verified email, and their orders.
     const shopifyAccount = (user: SessionUser) =>

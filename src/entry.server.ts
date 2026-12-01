@@ -4,6 +4,7 @@ import { Layer } from "effect"
 import { document } from "virtual:@effect/ui/document"
 import { App } from "./App.ts"
 import { AppRoute } from "./routes.ts"
+import { AdminChatRoutes } from "./server/AdminChats.ts"
 import { AuthRoutes, SiteAuth } from "./server/Auth.ts"
 import { ShopApiLive, ShopServices } from "./server/ShopLive.ts"
 
@@ -13,7 +14,7 @@ import { ShopApiLive, ShopServices } from "./server/ShopLive.ts"
 // server render reads Shopify directly instead of calling its own API.
 export default Layer.mergeAll(
   ShopApiLive,
-  AuthRoutes.pipe(Layer.provide(SiteAuth.layer)),
+  Layer.mergeAll(AuthRoutes, AdminChatRoutes).pipe(Layer.provide(SiteAuth.layer)),
   layerHttp(App, { routes: AppRoute, budget: "1500 millis", document })
 ).pipe(Layer.provide(ShopServices))
 

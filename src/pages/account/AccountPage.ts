@@ -29,7 +29,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 const statusLabel = (value: string) =>
   value.charAt(0) + value.slice(1).toLowerCase().replaceAll("_", " ")
 
-const Notice = Schema.NullOr(Schema.Literals(["failed", "sent"]))
+const Notice = Schema.NullOr(Schema.Literals(["failed", "sent", "admin"]))
 
 const PasskeyStatus = Schema.Literals([
   "Idle",
@@ -104,6 +104,10 @@ const SignIn = (
     notice === "failed" &&
       h.p.class("account-notice").attr("role", "alert").children(
         "Sign-in didn’t complete. Please try again."
+      ),
+    notice === "admin" &&
+      h.p.class("account-sent").attr("role", "status").children(
+        "Sign in with an admin email to see Ask EADÉN chats, then open /admin/chats again."
       ),
     notice === "sent" &&
       h.p.class("account-sent").attr("role", "status").children(

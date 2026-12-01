@@ -16,8 +16,9 @@ import { Concierge } from "../../services/Concierge.ts"
 // the starting points are part of the page; the Model holds only what the
 // visitor asked and what the concierge answered.
 
+// Kimbele's opening, verbatim from her notes to Harry.
 const greeting =
-  "Hi—tell me what you're hoping to feel, improve, or better understand. We can start with your goals, a peptide you're curious about, or a question about how the process works."
+  "Hi, I’m EADÉN—your wellness concierge & peptide guide. I’m here to make peptides feel a whole lot less complicated. Tell me what you’re hoping to work on—from weight & metabolism to energy, recovery, skin, sleep or longevity—and I’ll help you understand what may be worth exploring and why. What are you hoping to optimize?"
 
 const notConfiguredNotice =
   "Ask EADÉN isn't connected yet. Please check back soon."
@@ -31,6 +32,8 @@ const AskStatus = Schema.Literals([
 
 const AskPageModel = Schema.Struct({
   messages: Schema.Array(ChatMessage),
+  // Set by the server's first reply; later messages join that transcript.
+  conversationId: Schema.NullOr(Schema.String),
   draft: Schema.String,
   status: AskStatus,
   // The `?q=` prompt is sent once, in the browser.
@@ -44,7 +47,7 @@ export const AskPageMessage = UiSchema.TaggedEnum({
   ClickedPrompt: { prompt: Schema.String },
   OpenedWithPrompt: { prompt: Schema.String },
   ClickedRetry: {},
-  SucceededAskConcierge: { reply: Schema.String },
+  SucceededAskConcierge: { reply: Schema.String, conversationId: Schema.String },
   FailedAskConcierge: { reason: AskUnavailable.fields.reason }
 })
 export type AskPageMessage = typeof AskPageMessage.Type
@@ -52,17 +55,20 @@ export type AskPageMessage = typeof AskPageMessage.Type
 export class AskConcierge extends Command.Service<AskConcierge>()(
   "ask/AskConcierge",
   {
-    args: { messages: Schema.Array(ChatMessage) },
+    args: {
+      conversationId: Schema.NullOr(Schema.String),
+      messages: Schema.Array(ChatMessage)
+    },
     success: AskPageMessage
   }
 ) {
   static readonly layer = this.toLayer(
     Effect.gen(function*() {
       const concierge = yield* Concierge
-      return ({ messages }) =>
-        concierge.ask(messages).pipe(
+      return (request) =>
+        concierge.ask(request).pipe(
           Effect.match({
-            onSuccess: (reply) => AskPageMessage.SucceededAskConcierge({ reply }),
+            onSuccess: (reply) => AskPageMessage.SucceededAskConcierge(reply),
             onFailure: (error) =>
               AskPageMessage.FailedAskConcierge({ reason: error.reason })
           })
@@ -161,6 +167,7 @@ const AskPageNoDeps = Html.component({
 }).make({
   init: () => ({
     messages: [],
+    conversationId: null,
     draft: "",
     status: "Idle",
     sentInitialPrompt: false
@@ -174,7 +181,7 @@ const AskPageNoDeps = Html.component({
         { role: "user" as const, content: text.trim() }
       ]
       return $.evolve({ messages, status: "Thinking" })
-        .run(AskConcierge.make({ messages }))
+        .run(AskConcierge.make({ conversationId: $.model.conversationId, messages }))
         .run(showNewest)
     }
     return AskPageMessage.match(message, {
@@ -194,14 +201,18 @@ const AskPageNoDeps = Html.component({
         $.model.status !== "Failed"
           ? $.model
           : $.evolve({ status: "Thinking" })
-            .run(AskConcierge.make({ messages: $.model.messages }))
+            .run(AskConcierge.make({
+              conversationId: $.model.conversationId,
+              messages: $.model.messages
+            }))
             .run(showNewest),
-      SucceededAskConcierge: ({ reply }) =>
+      SucceededAskConcierge: ({ reply, conversationId }) =>
         $.evolve({
           messages: (messages) => [
             ...messages,
             { role: "assistant" as const, content: reply }
           ],
+          conversationId,
           status: "Idle"
         }).run(showNewest),
       FailedAskConcierge: ({ reason }) =>
@@ -306,7 +317,7 @@ const AskPageNoDeps = Html.component({
               )
           ),
         h.p.class("ask-disclaimer").children(
-          "Educational guidance only—not medical advice. Your licensed provider makes all treatment decisions."
+          "Educational guidance only—not medical advice. Your licensed provider makes all treatment decisions. Chats are kept for 90 days and may be read by our team, so please don’t share personal details."
         )
       )
     )

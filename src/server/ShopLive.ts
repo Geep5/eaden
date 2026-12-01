@@ -12,12 +12,14 @@ import { Checkout } from "./Checkout.ts"
 import * as SampleStore from "./SampleStore.ts"
 import * as ShopifyCarts from "./ShopifyCarts.ts"
 import * as ShopifyCatalog from "./ShopifyCatalog.ts"
+import { ChatLog } from "./ChatLog.ts"
 import { ShopifyAdmin } from "./ShopifyAdmin.ts"
+import { SiteDatabase } from "./SiteDatabase.ts"
 import { Storefront, storefrontConfig } from "./Storefront.ts"
 
 // Catalog and Carts read Shopify when SHOPIFY_STORE_DOMAIN and
 // SHOPIFY_STOREFRONT_PRIVATE_TOKEN are set, and the sample store otherwise.
-export const ShopServices = Layer.unwrap(Effect.gen(function*() {
+const StoreServices = Layer.unwrap(Effect.gen(function*() {
   const config = yield* storefrontConfig
   if (Option.isNone(config)) {
     yield* Effect.logWarning(
@@ -34,9 +36,19 @@ export const ShopServices = Layer.unwrap(Effect.gen(function*() {
     ShopifyCarts.layer,
     Checkout.layerShopify
   ).pipe(Layer.provide(Storefront.layer(config.value)))
-})).pipe(
-  Layer.provideMerge(Layer.mergeAll(ConciergeLive.layer, NewsletterLive.layer)),
-  Layer.provideMerge(ShopifyAdmin.layer)
+}))
+
+// Everything the pages, `/api` and the account routes share: the store, Ask
+// EADÉN (which reads the catalog), the newsletter, the Admin API and the
+// site database. Each is built once.
+export const ShopServices = Layer.mergeAll(
+  ConciergeLive.layer,
+  NewsletterLive.layer
+).pipe(
+  Layer.provideMerge(StoreServices),
+  Layer.provideMerge(ChatLog.layer),
+  Layer.provideMerge(ShopifyAdmin.layer),
+  Layer.provideMerge(SiteDatabase.layer)
 )
 
 const CatalogHandlers = HttpApiBuilder.group(
@@ -96,10 +108,7 @@ const AskHandlers = HttpApiBuilder.group(
   "ask",
   Effect.fn(function*(handlers) {
     const concierge = yield* Concierge
-    return handlers.handle("ask", ({ payload }) =>
-      concierge.ask(payload.messages).pipe(
-        Effect.map((reply) => ({ reply }))
-      ))
+    return handlers.handle("ask", ({ payload }) => concierge.ask(payload))
   })
 )
 
