@@ -38,7 +38,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "The best places for subcutaneous peptide injections (stomach, arms, thighs and the upper buttocks), how to rotate sites, and simple ways to bruise less.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-back-resting.webp", alt: "A woman resting, her bare back in soft light" },
+    image: { url: "/images/guide-arm-extended.webp", alt: "An arm extended against a pale wall" },
     intro:
       "Most peptides are given as subcutaneous injections: a shallow shot into the layer of fat just under the skin. That layer is easy to reach in several places, and using a few of them in turn keeps each spot comfortable. Always follow your provider\u2019s directions and your prescription label.",
     sections: [
@@ -105,7 +105,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "How to store peptide vials before and after mixing, how long they last in the fridge, what to avoid, and how to travel with them.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-cream-still.webp", alt: "A cream pedestal in soft light with leaf shadows" },
+    image: { url: "/images/guide-glass-plinth.webp", alt: "A slender glass vessel on a plinth in cool light" },
     intro:
       "Peptides are delicate molecules. Heat, light, freezing and shaking can all break them down, so how you store them matters as much as how you take them. Your pharmacy label is the final word for your prescription; these are the general rules.",
     sections: [
