@@ -222,7 +222,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "How injectable and oral tirzepatide compare: how each is taken, what the research covers, how the body absorbs them, and how to choose with your provider.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-glass-cream.webp", alt: "A glass of water in soft light on stone" },
+    image: { url: "/images/guide-collarbone-warm.webp", alt: "Neck and collarbone in warm, soft light" },
     intro:
       "Tirzepatide is best known as a once-weekly injection, and oral forms are now prepared by compounding pharmacies for people who\u2019d rather avoid needles. Here is how they compare.",
     sections: [
