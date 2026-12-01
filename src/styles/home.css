@@ -109,7 +109,7 @@
   font-size: clamp(30px, 5vw, 76px);
   font-weight: 300;
   line-height: 1.1;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   text-align: center;
   animation: home-hero-title-in 2s ease-out 600ms both;
