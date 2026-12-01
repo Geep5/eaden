@@ -82,7 +82,7 @@ const HoldScrollForTitle = Mount.make(
 const titlePhrases = [
   "Revolutionizing",
   "Health",
-  "Entwined with Nature",
+  "The Power of Nature",
   "Your Own Body's",
   "Intelligence"
 ] as const
