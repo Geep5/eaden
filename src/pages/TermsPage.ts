@@ -68,7 +68,7 @@ const sections: ReadonlyArray<{
     "title": "8. Cancellations and refunds",
     "paragraphs": [
       "Cancel in your account before your next renewal to stop the next recurring charge. For help, email us at the address in section 21. Cancellation does not reverse a completed visit or recall a prescription already in fulfillment.",
-      "Review the cancellation and refund terms shown before you pay. A disclosed consultation fee may still apply after a visit even if the clinician does not prescribe. If no medication is prescribed, we will not retain a payment for that medication. Once a pharmacy begins preparing a prescription, the medication charge may be nonrefundable. For an incorrect, damaged, or missing order, contact us so we can review it with the pharmacy. Your rights to a legally required refund or to dispute a charge are preserved."
+      "Review the cancellation and refund terms shown before you pay, and our Subscription & Refund Policy. All sales are final: we do not offer refunds on consultations, prescriptions, products, or subscription fees once a billing cycle has started. The one exception is an order that arrives broken or damaged, such as a cracked vial; email us with photos as soon as you receive it and we will replace it or refund it. A disclosed consultation fee still applies after a visit even if the clinician does not prescribe. If no medication is prescribed, we will not retain a payment for that medication. For an incorrect or missing order, contact us so we can review it with the pharmacy. Your rights to a legally required refund or to dispute a charge are preserved."
     ]
   },
   {

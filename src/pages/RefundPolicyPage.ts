@@ -61,7 +61,7 @@ const sections: ReadonlyArray<{
     title: "Refunds",
     blocks: [
       p(
-        "Because our services often involve immediate coordination, provider time, and pharmacy processing, refunds are limited."
+        "All sales are final. Because our services involve immediate coordination, provider time, and pharmacy processing, we do not offer refunds, except where required by law."
       ),
       sub("Consultations"),
       p(
@@ -69,10 +69,14 @@ const sections: ReadonlyArray<{
       ),
       sub("Prescriptions & products"),
       p(
-        "Once a prescription has been issued, processed, or shipped, it cannot be returned or refunded, except where required by law."
+        "Once a prescription has been issued, processed, or shipped, it cannot be returned or refunded."
       ),
       sub("Subscriptions"),
-      p("Subscription fees are non-refundable once a billing cycle has started.")
+      p("Subscription fees are non-refundable once a billing cycle has started."),
+      sub("Arrived broken or damaged"),
+      p(
+        "The one exception: if your order arrives broken or damaged, such as a cracked vial, email us with photos as soon as you receive it and we will replace it or refund it. Please don’t use a damaged product."
+      )
     ]
   },
   {
@@ -128,7 +132,7 @@ const glance = [
   },
   {
     label: "Refunds",
-    text: "Limited once a consultation, prescription, or billing cycle has begun."
+    text: "All sales are final, unless your order arrives broken or damaged."
   }
 ] as const
 
