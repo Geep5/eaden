@@ -8,11 +8,11 @@ import { scienceUrl, shopUrl } from "../../routes.ts"
 // component so a slide change re-renders only the hero.
 
 const slides = [
-  "man-hands-on-head-bw",
   "portrait-hands-on-head",
+  "man-hands-on-head-bw",
   "hero-spine-light",
   "vial-tilted",
-  "flowers",
+  "leaf-veins",
   "bubbles"
 ] as const
 
