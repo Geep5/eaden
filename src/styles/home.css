@@ -86,11 +86,11 @@
   transition: color 1s ease-in-out;
 }
 
-.home-hero[data-slide="leaf-airy"] {
+.home-hero[data-slide="leaf-skeleton-crisp"] {
   color: #2b2a24;
 }
 
-.home-hero[data-slide="leaf-airy"] .home-hero-veil {
+.home-hero[data-slide="leaf-skeleton-crisp"] .home-hero-veil {
   background: rgb(0 0 0 / 0.03);
 }
 

@@ -18,6 +18,6 @@ on the site.
 | oil-pale-gold-liquid-forms.png | Pale gold liquid shapes, soft light | Reference |
 | oil-bubbles-gold-on-white.png | Gold oil bubbles drifting on white | Reference |
 | cosmos-amber-oil-bubbles.png | Deep amber oil bubbles (cosmos.so/e/1798439464) | Used as direction for the hero "Revolutionizing" frame (licensed Unsplash photo, public/images/amber-bubbles.webp) |
-| leaf-skeleton-pale.png | Translucent skeleton leaf | Used, lightened, as public/images/leaf-airy.webp ("Intelligence") |
+| leaf-skeleton-pale.png | Translucent skeleton leaf | Direction for the hero "Intelligence" frame (now a crisp licensed Unsplash leaf, public/images/leaf-skeleton-crisp.webp) |
 | leaf-round-deep-green.png | Round deep green leaf on cream | Tried in the hero, replaced |
 | leaf-underside-yellow-veins.png | Leaf underside with yellow veins | Reference |
