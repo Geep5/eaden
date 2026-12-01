@@ -109,9 +109,12 @@ const toCard = (product: typeof ShopifyCard.Type): ProductCard => {
     summary: page.summary ?? "",
     highlights: page.highlights ?? [],
     price: product.priceRange.minVariantPrice,
-    image: product.featuredImage === null
-      ? bottleMock(product.handle, product.title)
-      : toImage(product.featuredImage, product.title),
+    // Cards show the upright labelled vial, as in the design; the product's
+    // own photos lead its page's gallery.
+    image: bottleMock(product.handle, product.title) ??
+      (product.featuredImage === null
+        ? null
+        : toImage(product.featuredImage, product.title)),
     variantId: product.variants.nodes[0]?.id ?? null,
     availableForSale: product.availableForSale
   }
