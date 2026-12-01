@@ -78,9 +78,9 @@
   /* The typeface of the "Why peptides?" title, larger. */
   font-family: var(--font-mono);
   font-size: clamp(30px, 5vw, 76px);
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1.1;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: center;
   animation: home-hero-title-in 1200ms ease-out 200ms both;
