@@ -10,8 +10,8 @@ import { scienceUrl, shopUrl } from "../../routes.ts"
 // One photograph per title phrase: each phrase arrives with its own image.
 const slides = [
   "portrait-hands-on-head",
+  "amber-bubbles",
   "man-hands-on-head-bw",
-  "hero-spine-light",
   "vial-tilted",
   "leaf-airy"
 ] as const
