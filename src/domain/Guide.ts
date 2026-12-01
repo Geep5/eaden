@@ -23,7 +23,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
     slug: "your-first-injection",
     title: "Your first injection, made simple",
     date: "Nov 2026",
-    image: { url: "/images/back-shoulder.webp", alt: "A bare shoulder in warm light" },
+    image: { url: "/images/guide-eye-soft.webp", alt: "A calm, lowered gaze in warm light" },
     intro:
       "A first injection can feel like a big step. Most peptide injections are subcutaneous, a shallow shot into the fatty layer just under the skin, and with a little preparation they become a quick, calm part of your routine. Always follow the directions from your provider and the label on your prescription; this guide only walks through the general idea.",
     sections: [
@@ -58,7 +58,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
     slug: "peptides-in-plain-english",
     title: "Peptides, in plain English",
     date: "Nov 2026",
-    image: { url: "/images/vial-tilted.webp", alt: "A peptide vial" },
+    image: { url: "/images/guide-oil-gold-white.webp", alt: "Golden oil bubbles drifting on white" },
     intro:
       "Peptides are short chains of amino acids, the same building blocks that make up proteins. Your body already makes thousands of them, and many act as messengers, carrying signals from one set of cells to another.",
     sections: [
@@ -86,7 +86,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
     slug: "nad-explained",
     title: "NAD+, explained",
     date: "Nov 2026",
-    image: { url: "/images/bubbles.webp", alt: "Bubbles rising through water" },
+    image: { url: "/images/guide-oil-liquid-forms.webp", alt: "Pale gold liquid in soft light" },
     intro:
       "NAD+, nicotinamide adenine dinucleotide, is a coenzyme found in every living cell. It helps turn the food you eat into usable energy and supports the enzymes your cells use for everyday maintenance and repair.",
     sections: [
@@ -114,7 +114,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
     slug: "from-prescription-to-your-door",
     title: "From prescription to your door",
     date: "Nov 2026",
-    image: { url: "/images/hands-golden-water.webp", alt: "Hands cupping golden water" },
+    image: { url: "/images/guide-oil-gold-dish.webp", alt: "Golden serum with bubbles in a glass dish" },
     intro:
       "Every EADÉN order goes through the same careful steps between your checkout and your doorstep. Here's what happens along the way.",
     sections: [
