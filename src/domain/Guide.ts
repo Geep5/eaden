@@ -38,7 +38,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "The best places for subcutaneous peptide injections (stomach, arms, thighs and the upper buttocks), how to rotate sites, and simple ways to bruise less.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-shoulder-dewy.webp", alt: "A dewy bare shoulder in soft light" },
+    image: { url: "/images/guide-back-resting.webp", alt: "A woman resting, her bare back in soft light" },
     intro:
       "Most peptides are given as subcutaneous injections: a shallow shot into the layer of fat just under the skin. That layer is easy to reach in several places, and using a few of them in turn keeps each spot comfortable. Always follow your provider\u2019s directions and your prescription label.",
     sections: [
@@ -105,7 +105,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "How to store peptide vials before and after mixing, how long they last in the fridge, what to avoid, and how to travel with them.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-cool-droplets.webp", alt: "Cool water droplets on glass" },
+    image: { url: "/images/guide-cream-still.webp", alt: "A cream pedestal in soft light with leaf shadows" },
     intro:
       "Peptides are delicate molecules. Heat, light, freezing and shaking can all break them down, so how you store them matters as much as how you take them. Your pharmacy label is the final word for your prescription; these are the general rules.",
     sections: [
@@ -163,7 +163,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "What the first four weeks on tirzepatide usually look like: the starting dose, common side effects, how to feel your best, and when to call your provider.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-water-sunset.webp", alt: "A woman resting in calm water at sunset" },
+    image: { url: "/images/guide-golden-water.webp", alt: "Swimmers in golden evening water" },
     intro:
       "Tirzepatide is a once-weekly medicine that acts on two of the body\u2019s appetite and blood sugar hormones, GIP and GLP-1. Most people notice they feel full sooner and think about food less. The first month is about letting your body adjust gently.",
     sections: [
@@ -222,7 +222,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "How injectable and oral tirzepatide compare: how each is taken, what the research covers, how the body absorbs them, and how to choose with your provider.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-glass-water-hand.webp", alt: "A glass of water held in an open hand" },
+    image: { url: "/images/guide-glass-cream.webp", alt: "A glass of water in soft light on stone" },
     intro:
       "Tirzepatide is best known as a once-weekly injection, and oral forms are now prepared by compounding pharmacies for people who\u2019d rather avoid needles. Here is how they compare.",
     sections: [
@@ -270,7 +270,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "What GHK-Cu, the copper peptide, is, what research suggests it does for skin, how to use a GHK-Cu cream, and what to pair it with.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-face-soft-light.webp", alt: "A face in soft window light" },
+    image: { url: "/images/guide-dewy-face.webp", alt: "A woman with dewy skin, eyes closed in the sun" },
     intro:
       "GHK-Cu is a small peptide bound to copper that occurs naturally in the body, in blood, saliva, and urine. Levels are higher when we\u2019re young and fall with age, which is part of why it has become a favorite in skin care.",
     sections: [
