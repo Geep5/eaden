@@ -13,6 +13,7 @@ export const AppRoute = Route.union({
   Science: Route.make("/science"),
   Terms: Route.make("/terms"),
   Guide: Route.make("/guide/:slug", { params: { slug: Schema.String } }),
+  AskEaden: Route.make("/ask-eaden"),
   // `q` starts the conversation with a prompt picked elsewhere on the site.
   Ask: Route.make("/ask", { search: { q: Schema.optional(Schema.String) } }),
   // `signin=failed` after a cancelled or rejected Shopify sign-in.
@@ -34,6 +35,7 @@ export const shopUrl = (collection?: string | null) =>
   )
 export const productUrl = (handle: string) =>
   AppRoute.print(AppRoute.Product({ params: { handle } }))
+export const askEadenUrl = AppRoute.print(AppRoute.AskEaden())
 export const askUrl = (prompt?: string) =>
   AppRoute.print(AppRoute.Ask({ search: prompt === undefined ? {} : { q: prompt } }))
 export const accountUrl = AppRoute.print(AppRoute.Account({ search: {} }))

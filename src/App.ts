@@ -13,6 +13,7 @@ import { SiteFooter } from "./components/SiteFooter.ts"
 import { SiteHeader } from "./components/SiteHeader.ts"
 import { AccountPage } from "./pages/account/AccountPage.ts"
 import { AskPage } from "./pages/ask/AskPage.ts"
+import { AskLandingPage } from "./pages/AskLandingPage.ts"
 import { HomePage } from "./pages/HomePage.ts"
 import { NotFoundPage } from "./pages/NotFoundPage.ts"
 import { ProductPage } from "./pages/products/ProductPage.ts"
@@ -46,6 +47,8 @@ const Page = (h: Html.H<typeof AppMessage.Type>, route: AppRoute) =>
         key: AppRoute.printPath(route),
         props: { slug: route.params.slug }
       }),
+    AskEaden: (route) =>
+      AskLandingPage(h, { key: AppRoute.printPath(route) }),
     Ask: (route) =>
       AskPage(h, {
         key: AppRoute.printPath(route),

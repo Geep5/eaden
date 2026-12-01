@@ -3,7 +3,7 @@ import { Component, Mount, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
-import { accountUrl, askUrl, homeUrl, scienceUrl, shopUrl } from "../routes.ts"
+import { accountUrl, askEadenUrl, homeUrl, scienceUrl, shopUrl } from "../routes.ts"
 import { CartProvider, CartProviderMessage } from "./CartProvider.ts"
 import { Logo } from "./Logo.ts"
 
@@ -90,7 +90,7 @@ export const SiteHeader = Html.component({
       { href: shopUrl(), label: "Shop", menuOnly: false },
       { href: scienceUrl, label: "Science", menuOnly: false },
       { href: aboutUrl, label: "About", menuOnly: false },
-      { href: askUrl(), label: "Ask EADÉN", menuOnly: false },
+      { href: askEadenUrl, label: "Ask EADÉN", menuOnly: false },
       { href: accountUrl, label: "Account", menuOnly: true }
     ]
     return h.header.class("site-header", model.menuOpen && "is-menu-open")
