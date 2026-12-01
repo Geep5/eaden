@@ -118,12 +118,14 @@
 .home-hero-title-part {
   grid-area: 1 / 1;
   opacity: 0;
-  transition: opacity 1s ease-in-out;
+  filter: blur(12px);
+  transition: opacity 2s ease-in-out, filter 2s ease-in-out;
 }
 
 /* Arrives a beat into the photo's dissolve, so word and image land together. */
 .home-hero-title-part.is-active {
   opacity: 1;
+  filter: none;
   transition-delay: 300ms;
 }
 
@@ -141,6 +143,7 @@
   .home-hero-title-part {
     grid-area: auto;
     opacity: 1;
+    filter: none;
   }
 }
 
