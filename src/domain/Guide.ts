@@ -105,7 +105,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "How to store peptide vials before and after mixing, how long they last in the fridge, what to avoid, and how to travel with them.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-serum-swatches.webp", alt: "Two clear golden serum swatches on a blush background" },
+    image: { url: "/images/guide-serum-white.webp", alt: "Two clear golden serum swatches on white" },
     intro:
       "Peptides are delicate molecules. Heat, light, freezing and shaking can all break them down, so how you store them matters as much as how you take them. Your pharmacy label is the final word for your prescription; these are the general rules.",
     sections: [
