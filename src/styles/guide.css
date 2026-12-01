@@ -1,0 +1,186 @@
+/* Health Guide cards (home and product pages) and the article page. */
+
+.health-guide {
+  margin-top: 120px;
+  padding: 72px var(--gutter) 88px;
+  /* Warm dark gradient: amber glow at the top corners into deep oxblood. */
+  background:
+    radial-gradient(60% 45% at 0% 0%, rgb(176 110 62 / 0.55), transparent 70%),
+    radial-gradient(55% 45% at 100% 0%, rgb(150 72 32 / 0.5), transparent 70%),
+    linear-gradient(to bottom, #151312 0%, #1d1514 55%, #2a0d0d 100%);
+  color: var(--white);
+}
+
+.health-guide-title {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.health-guide-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.health-guide-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  height: 100%;
+  min-height: 420px;
+  padding: 18px 18px 22px;
+  background: rgb(255 255 255 / 0.05);
+  transition: background-color 300ms var(--ease);
+}
+
+.health-guide-card:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.health-guide-image {
+  width: 62%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.health-guide-tag {
+  justify-self: start;
+  margin-top: 52px;
+  padding: 5px 10px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.health-guide-card-title {
+  align-self: end;
+  margin-top: 40px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.health-guide-date {
+  margin-top: 10px;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.55);
+}
+
+@media (max-width: 960px) {
+  .health-guide-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .health-guide {
+    margin-top: 80px;
+    padding: 48px var(--gutter) 56px;
+  }
+
+  .health-guide-cards {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 78%;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .health-guide-cards > li {
+    scroll-snap-align: start;
+  }
+
+  .health-guide-card {
+    min-height: 360px;
+  }
+}
+
+/* Article page --------------------------------------------------------------- */
+
+.guide-article {
+  padding-top: calc(var(--nav-height) + 72px);
+}
+
+.guide-article-header,
+.guide-article-body {
+  max-width: 720px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.guide-article-header {
+  display: grid;
+  gap: 16px;
+}
+
+.guide-article-eyebrow {
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+.guide-article-eyebrow a:hover {
+  text-decoration: underline;
+}
+
+.guide-article-title {
+  font-size: clamp(36px, 4.4vw, 60px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.guide-article-image {
+  display: block;
+  width: min(1100px, calc(100% - 2 * var(--gutter)));
+  aspect-ratio: 16 / 8;
+  margin: 48px auto 0;
+  object-fit: cover;
+}
+
+.guide-article-body {
+  display: grid;
+  gap: 36px;
+  padding-top: 48px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.guide-article-intro {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.guide-article-section {
+  display: grid;
+  gap: 12px;
+}
+
+.guide-article-section h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.guide-article-section p,
+.guide-article-section li {
+  color: var(--muted-strong);
+}
+
+.guide-article-section ol {
+  display: grid;
+  gap: 10px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+
+.guide-article-note {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted-strong);
+}

@@ -1,3 +1,5 @@
+import { GeneralQuestions } from "#components/FaqAccordion"
+import { HealthGuide } from "#components/HealthGuide"
 import { CollectionCard } from "#components/ProductCard"
 import { collections } from "#domain/Product"
 import { ListProducts } from "#queries/ListProducts"
@@ -17,12 +19,15 @@ import {
 
 export const HomePageModel = Schema.Struct({
   // The collection chip the visitor picked; null is "Shop all".
-  collection: Schema.NullOr(Schema.String)
+  collection: Schema.NullOr(Schema.String),
+  // The open items of the general questions.
+  openQuestions: Schema.Array(Schema.String)
 })
 export type HomePageModel = typeof HomePageModel.Type
 
 export const HomePageMessage = UiSchema.TaggedEnum({
-  ClickedCollectionChip: { collection: Schema.NullOr(Schema.String) }
+  ClickedCollectionChip: { collection: Schema.NullOr(Schema.String) },
+  ToggledQuestions: { value: Schema.Array(Schema.String) }
 })
 
 export const HomePageNoDeps = Html.component({
@@ -36,9 +41,10 @@ export const HomePageNoDeps = Html.component({
     }
   }
 }).make({
-  init: () => ({ collection: null }),
+  init: () => ({ collection: null, openQuestions: [] }),
   update: {
-    ClickedCollectionChip: ($, { collection }) => $.evolve({ collection })
+    ClickedCollectionChip: ($, { collection }) => $.evolve({ collection }),
+    ToggledQuestions: ($, { value }) => $.evolve({ openQuestions: value })
   },
   head: () => [Head.title("The Future of Health")],
   view: (h, model) =>
@@ -99,7 +105,12 @@ export const HomePageNoDeps = Html.component({
         })
       ),
       Sourcing(h),
-      HowItWorksSection(h)
+      HowItWorksSection(h),
+      GeneralQuestions(h, {
+        open: model.openQuestions,
+        onToggled: (value) => HomePageMessage.ToggledQuestions({ value })
+      }),
+      HealthGuide(h)
     )
 })
 
