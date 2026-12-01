@@ -81,10 +81,9 @@ const HoldScrollForTitle = Mount.make(
 // a blur, holds, and gives way to the next, on a loop (see .home-hero-title).
 const titlePhrases = [
   "Revolutionizing",
-  "Healthcare",
-  "Working with Nature",
-  "And",
-  "Your Body's",
+  "Health",
+  "Entwined with Nature",
+  "Your Own Body's",
   "Intelligence"
 ] as const
 
