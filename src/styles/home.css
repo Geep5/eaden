@@ -35,15 +35,44 @@
   opacity: 0;
 }
 
+/* One continuous film rather than cuts: each photo dissolves slowly into
+   the next while every photo drifts in the same slow push-in, so the motion
+   carries straight through the dissolve. The drift is declared identically
+   on the active and outgoing photo, so it keeps running as one hands over
+   to the next. The whole sequence fades up from black on arrival. */
+.home-hero-slides {
+  animation: home-hero-fade-up 2.4s ease-out both;
+}
+
 .home-hero-slide.is-previous {
   z-index: 1;
   opacity: 1;
+  animation: home-hero-drift 6.5s linear both;
 }
 
 .home-hero-slide.is-active {
   z-index: 2;
   opacity: 1;
-  transition: opacity 1s ease-in-out;
+  transition: opacity 2.2s ease-in-out;
+  animation: home-hero-drift 6.5s linear both;
+}
+
+@keyframes home-hero-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+
+@keyframes home-hero-fade-up {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-slides,
+  .home-hero-slide.is-previous,
+  .home-hero-slide.is-active {
+    animation: none;
+  }
 }
 
 .home-hero-veil {
@@ -83,7 +112,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: center;
-  animation: home-hero-title-in 1200ms ease-out 200ms both;
+  animation: home-hero-title-in 2s ease-out 600ms both;
 }
 
 .home-hero-title-part {
@@ -91,19 +120,20 @@
   opacity: 0;
   filter: blur(10px);
   transform: translateY(14px);
-  transition: opacity 700ms ease-in-out, filter 700ms ease-in-out,
-    transform 700ms ease-in-out;
+  transition: opacity 1.4s ease-in-out, filter 1.4s ease-in-out,
+    transform 1.4s ease-in-out;
 }
 
 .home-hero-title-part.is-previous {
   transform: translateY(-10px);
 }
 
+/* Arrives a beat into the photo's dissolve, so word and image land together. */
 .home-hero-title-part.is-active {
   opacity: 1;
   filter: none;
   transform: none;
-  transition-delay: 150ms;
+  transition-delay: 500ms;
 }
 
 @keyframes home-hero-title-in {

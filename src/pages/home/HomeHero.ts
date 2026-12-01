@@ -47,7 +47,7 @@ const scrollKeys: Readonly<Record<string, true>> = {
 // the top, so the visitor sees it before scrolling on. Wheel, touch and
 // scroll keys are swallowed for that long; nothing is held when the visitor
 // arrives part way down or has asked for reduced motion (no animations).
-const TITLE_HOLD_MS = 3200
+const TITLE_HOLD_MS = 3600
 
 const HoldScrollForTitle = Mount.make(
   "HoldScrollForTitle",
@@ -101,7 +101,7 @@ export const HomeHeroMessage = UiSchema.TaggedEnum({
   ChangedMotionPreference: { reduced: Schema.Boolean }
 })
 
-const SLIDE_DURATION = "2800 millis"
+const SLIDE_DURATION = "4200 millis"
 
 export const HomeHero = Html.component({
   name: "HomeHero",
