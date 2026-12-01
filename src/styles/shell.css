@@ -691,13 +691,23 @@
     width: auto;
   }
 
-  .ask-card-portrait-wrap,
+  .ask-card-portrait-wrap {
+    width: 130px;
+  }
+
+  .ask-card-portrait {
+    border-radius: 20px;
+  }
+
   .ask-card-ask {
-    width: 170px;
+    width: auto;
+    padding: 9px 14px;
+    font-size: 12.5px;
+    white-space: nowrap;
   }
 
   .ask-card-prompt {
-    padding: 7px 12px;
-    font-size: 11.5px;
+    padding: 6px 11px;
+    font-size: 11px;
   }
 }
