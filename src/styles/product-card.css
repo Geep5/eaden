@@ -83,8 +83,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  opacity: 0;
   transform: translateY(8px);
-  transition: transform 450ms var(--ease);
+  transition: opacity 350ms var(--ease), transform 450ms var(--ease);
 }
 
 .product-card-benefits svg {
@@ -98,9 +99,18 @@
     opacity: 1;
   }
 
+  /* The title shows with the overlay; each benefit follows on its own, one
+     after the next (leaving, they all go at once). */
   .product-card-media:is(:hover, :focus-visible) .product-card-benefits li {
+    opacity: 1;
     transform: none;
+    transition-delay: calc(200ms + var(--i, 0) * 160ms);
   }
+
+  .product-card-benefits li:nth-child(2) { --i: 1; }
+  .product-card-benefits li:nth-child(3) { --i: 2; }
+  .product-card-benefits li:nth-child(4) { --i: 3; }
+  .product-card-benefits li:nth-child(5) { --i: 4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
