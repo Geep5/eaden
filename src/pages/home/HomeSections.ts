@@ -132,7 +132,7 @@ export const WhyPeptides = <M>(h: Html.H<M>) =>
       .attr("aria-labelledby", "home-why-title")
       .children(
         h.img.attrs({
-          src: "/images/why-peptides-bw.webp",
+          src: "/images/woman-neck-up.webp",
           alt: "",
           loading: "lazy",
           decoding: "async"
