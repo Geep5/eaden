@@ -13,7 +13,7 @@ const slides = [
   "man-hands-on-head-bw",
   "hero-spine-light",
   "vial-tilted",
-  "leaf-skeleton"
+  "leaf-airy"
 ] as const
 
 // Reports whether the visitor asked for reduced motion, now and on change.
@@ -140,7 +140,7 @@ export const HomeHero = Html.component({
       ? [...new Set([previous, model.slide, next])].sort((a, b) => a - b)
       : [model.slide]
     // The pale leaf takes dark type: title, links and the header over it.
-    const pale = slides[model.slide] === "leaf-skeleton"
+    const pale = slides[model.slide] === "leaf-airy"
     return h.section.class("home-hero")
       .attr("data-header-tone", pale ? "dark" : "light")
       .attr("data-slide", slides[model.slide])
