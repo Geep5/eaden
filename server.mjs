@@ -62,9 +62,12 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, {
         "content-type": types[extname(file.path)] ?? "application/octet-stream",
         "content-length": file.size,
-        // Vite fingerprints `/assets`; everything else may change per deploy.
+        // Vite fingerprints `/assets`; pages are checked again on every visit
+        // so a deploy shows at once; everything else may change per deploy.
         "cache-control": pathname.startsWith("/assets/")
           ? "public, max-age=31536000, immutable"
+          : extname(file.path) === ".html"
+          ? "no-cache"
           : "public, max-age=3600"
       })
       if (req.method === "HEAD") return res.end()
