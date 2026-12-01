@@ -20,6 +20,7 @@ const types = {
   ".jpg": "image/jpeg",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json",
+  ".mp4": "video/mp4",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
@@ -59,16 +60,35 @@ const server = createServer(async (req, res) => {
       ? await staticFile(pathname)
       : undefined
     if (file !== undefined) {
-      res.writeHead(200, {
+      // A single byte range (`bytes=start-end`), which Safari needs to play
+      // video; anything else gets the whole file.
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "")
+      const start = range === null
+        ? 0
+        : range[1] === ""
+        ? Math.max(0, file.size - Number(range[2]))
+        : Number(range[1])
+      const end = range === null || range[2] === "" || range[1] === ""
+        ? file.size - 1
+        : Math.min(Number(range[2]), file.size - 1)
+      if (range !== null && (start > end || start >= file.size)) {
+        res.writeHead(416, { "content-range": `bytes */${file.size}` })
+        return res.end()
+      }
+      res.writeHead(range === null ? 200 : 206, {
         "content-type": types[extname(file.path)] ?? "application/octet-stream",
-        "content-length": file.size,
+        "content-length": end - start + 1,
+        "accept-ranges": "bytes",
+        ...(range === null
+          ? {}
+          : { "content-range": `bytes ${start}-${end}/${file.size}` }),
         // Vite fingerprints `/assets`; everything else may change per deploy.
         "cache-control": pathname.startsWith("/assets/")
           ? "public, max-age=31536000, immutable"
           : "public, max-age=3600"
       })
       if (req.method === "HEAD") return res.end()
-      return await pipeline(createReadStream(file.path), res)
+      return await pipeline(createReadStream(file.path, { start, end }), res)
     }
     const response = await handler(toRequest(req))
     const headers = Object.fromEntries(response.headers)

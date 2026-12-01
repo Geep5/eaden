@@ -1,4 +1,5 @@
 import { HowItWorks } from "#components/HowItWorks"
+import { AskPortrait } from "#components/AskConcierge"
 import { RevealOnView } from "#components/RevealOnView"
 import { Component, Mount } from "@effect/ui"
 import type { Html } from "@effect/ui/html"
@@ -289,12 +290,7 @@ export const AskEaden = <M>(h: Html.H<M>) =>
           )
         ),
         h.div.class("home-ask-panel").onMount(RevealOnView()).children(
-          h.img.attrs({
-            src: "/images/portrait-wet-hair.webp",
-            alt: "Portrait of a woman with slicked-back wet hair",
-            loading: "lazy",
-            decoding: "async"
-          }).class("home-ask-portrait"),
+          AskPortrait(h, "home-ask-portrait"),
           h.ul.class("home-ask-prompts").attr("aria-label", "Suggested prompts")
             .children(
               prompts.map((prompt, index) =>

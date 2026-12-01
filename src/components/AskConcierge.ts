@@ -92,17 +92,28 @@ const CloseIcon = <M>(h: Html.H<M>) =>
 
 const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
 
+// Her portrait in motion: a silent loop of her opening her eyes and turning
+// her head (from the design's prototype, played forward then back so it
+// loops without a jump), over a still of its first frame. Callers style it
+// through `className`.
+export const AskPortrait = <M>(h: Html.H<M>, className: string) =>
+  h.video.attrs({
+    src: "/images/ask-portrait-loop.mp4",
+    poster: "/images/ask-portrait-poster.webp",
+    autoplay: "",
+    muted: "",
+    loop: "",
+    playsinline: "",
+    preload: "metadata",
+    "aria-hidden": "true"
+  }).prop("muted", true).class(className)
+
 export const AskConcierge = <M>(h: Html.H<M>) =>
   h.div.class("ask-concierge").attr("data-state", "hidden")
     .onMount(FloatAskConcierge()).children(
       h.div.class("ask-card").children(
         h.div.class("ask-card-portrait-wrap").children(
-          h.img.attrs({
-            src: "/images/portrait-wet-hair.webp",
-            alt: "Ask EADÉN",
-            loading: "lazy",
-            decoding: "async"
-          }).class("ask-card-portrait"),
+          AskPortrait(h, "ask-card-portrait"),
           h.button.attrs({
             type: "button",
             "aria-label": "Minimise Ask EADÉN"
