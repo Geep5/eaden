@@ -150,24 +150,57 @@
   color: var(--muted-strong);
 }
 
-.account-passkeys {
+/* Signed in: a centered column; each part is a row under a hairline, its
+   mono label on the left. */
+.account-page:has(.account-home) {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.account-home {
+  gap: 0;
+}
+
+.account-home-header {
   display: grid;
-  gap: 10px;
+  gap: 8px;
+  padding-bottom: 36px;
+}
+
+.account-section {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 24px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+.account-section-title {
+  padding-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+}
+
+.account-section-body {
+  display: grid;
+  gap: 14px;
   justify-items: start;
+}
+
+.account-section-action {
+  min-width: 200px;
 }
 
 .account-loading {
   color: var(--muted);
 }
 
-.account-orders {
-  display: grid;
-  gap: 14px;
-  margin-top: 28px;
-}
-
-.account-order-list {
-  border-top: 1px solid var(--line);
+.account-order-list:first-child,
+.account-order:first-child {
+  padding-top: 0;
 }
 
 .account-order {
@@ -195,17 +228,23 @@
 .account-empty {
   display: grid;
   justify-items: start;
-  gap: 12px;
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
+  gap: 14px;
   color: var(--muted-strong);
 }
 
 .account-signout {
-  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 640px) {
+  .account-section {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
   .account-order {
     grid-template-columns: 1fr auto;
     row-gap: 4px;

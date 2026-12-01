@@ -17,6 +17,8 @@ export type AccountOrder = typeof AccountOrder.Type
 export const Account = Schema.Struct({
   firstName: Schema.NullOr(Schema.String),
   email: Schema.String,
+  // Can open /admin/chats.
+  isAdmin: Schema.Boolean,
   orders: Schema.Array(AccountOrder)
 })
 export type Account = typeof Account.Type

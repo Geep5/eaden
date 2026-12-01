@@ -146,7 +146,8 @@ export class SiteAuth extends Context.Service<SiteAuth, {
   currentUser(
     request: HttpServerRequest.HttpServerRequest
   ): Effect.Effect<SessionUser | null>
-  // The signed-in user when their verified email is in ADMIN_EMAILS.
+  // The user when their verified email is in ADMIN_EMAILS.
+  isAdmin(user: SessionUser): boolean
   currentAdmin(
     request: HttpServerRequest.HttpServerRequest
   ): Effect.Effect<SessionUser | null>
@@ -165,6 +166,7 @@ export class SiteAuth extends Context.Service<SiteAuth, {
         methods: { google: false, email: false },
         auth: null,
         currentUser: () => Effect.succeed(null),
+        isAdmin: () => false,
         currentAdmin: () => Effect.succeed(null)
       })
       if (Option.isNone(settings)) {
@@ -197,18 +199,16 @@ export class SiteAuth extends Context.Service<SiteAuth, {
               )
             )
           )
+      const isAdmin = (user: SessionUser) =>
+        user.emailVerified && admins.has(user.email.toLowerCase())
       return SiteAuth.of({
         methods,
         auth,
         currentUser,
+        isAdmin,
         currentAdmin: (request) =>
           currentUser(request).pipe(
-            Effect.map((user) =>
-              user !== null && user.emailVerified &&
-                admins.has(user.email.toLowerCase())
-                ? user
-                : null
-            )
+            Effect.map((user) => user !== null && isAdmin(user) ? user : null)
           )
       })
     })
@@ -298,7 +298,7 @@ const OrdersData = Schema.Struct({
 
 export const AuthRoutes = HttpRouter.use((router) =>
   Effect.gen(function*() {
-    const { auth, methods, currentUser: sessionUser } = yield* SiteAuth
+    const { auth, methods, currentUser: sessionUser, isAdmin } = yield* SiteAuth
     const admin = yield* ShopifyAdmin
     const checkout = yield* Checkout
 
@@ -307,7 +307,12 @@ export const AuthRoutes = HttpRouter.use((router) =>
       Effect.gen(function*() {
         const fallbackName = user.name.split(" ")[0] || null
         if (!user.emailVerified || !admin.enabled) {
-          return { firstName: fallbackName, email: user.email, orders: [] }
+          return {
+            firstName: fallbackName,
+            email: user.email,
+            isAdmin: isAdmin(user),
+            orders: []
+          }
         }
         const { customers } = yield* admin.query(
           ordersQuery,
@@ -332,6 +337,7 @@ export const AuthRoutes = HttpRouter.use((router) =>
         const account: Account = {
           firstName: customer?.firstName ?? fallbackName,
           email: user.email,
+          isAdmin: isAdmin(user),
           orders
         }
         return account

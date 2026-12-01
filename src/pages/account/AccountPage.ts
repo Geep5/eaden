@@ -190,44 +190,63 @@ const SignedIn = (
   account: Account,
   passkey: typeof PasskeyStatus.Type
 ) =>
-  h.div.class("account-panel").children(
-    h.h1.class("account-title").children(
-      account.firstName === null ? "Your account" : `Hi, ${account.firstName}`
+  h.div.class("account-panel account-home").children(
+    h.header.class("account-home-header").children(
+      h.h1.class("account-title").children(
+        account.firstName === null ? "Your account" : `Hi, ${account.firstName}`
+      ),
+      h.p.class("account-email mono").children(account.email)
     ),
-    h.p.class("account-email mono").children(account.email),
-    h.section.class("account-orders").attr("aria-labelledby", "account-orders")
+    h.section.class("account-section").attr("aria-labelledby", "account-orders")
       .children(
-        h.h2.attr("id", "account-orders").class("eyebrow").children("Orders"),
+        h.h2.attr("id", "account-orders").class("account-section-title mono")
+          .children("Orders"),
         account.orders.length === 0
           ? h.div.class("account-empty").children(
             h.p("You haven’t placed an order yet."),
-            h.a.attr("href", shopUrl()).class("link-underline").children(
-              "Shop all"
-            )
+            h.a.attr("href", shopUrl()).class("button button-primary account-section-action")
+              .children("Shop all")
           )
           : h.ul.class("account-order-list").children(
             account.orders.map((order) => OrderRow(h, order))
           )
       ),
-    h.section.class("account-passkeys").attr("aria-labelledby", "account-passkeys")
+    h.section.class("account-section").attr("aria-labelledby", "account-passkeys")
       .children(
-        h.h2.attr("id", "account-passkeys").class("eyebrow").children("Passkey"),
-        h.p.class("account-hint").attr("role", "status").children(
-          passkeyText[passkey]
-        ),
-        h.button.attr("type", "button").class("button button-quiet")
-          .prop("disabled", passkey === "Working")
-          .on("click", AccountMessage.PressedAddPasskey())
-          .children("Add a passkey")
+        h.h2.attr("id", "account-passkeys").class("account-section-title mono")
+          .children("Passkey"),
+        h.div.class("account-section-body").children(
+          h.p.class("account-hint").attr("role", "status").children(
+            passkeyText[passkey]
+          ),
+          h.button.attr("type", "button").class("button button-quiet account-section-action")
+            .prop("disabled", passkey === "Working")
+            .on("click", AccountMessage.PressedAddPasskey())
+            .children("Add a passkey")
+        )
       ),
+    account.isAdmin &&
+      h.section.class("account-section").attr("aria-labelledby", "account-admin")
+        .children(
+          h.h2.attr("id", "account-admin").class("account-section-title mono")
+            .children("Admin"),
+          h.div.class("account-section-body").children(
+            h.p.class("account-hint").children(
+              "Read Ask EADÉN conversations as they happen."
+            ),
+            // A server page outside the app router.
+            h.a.attrs({ href: "/admin/chats", target: "_top" })
+              .class("button button-quiet account-section-action")
+              .children("Open live chats")
+          )
+        ),
     // Sign-out is a POST, so a prefetch or a stray link can't sign anyone
     // out; the router leaves POST forms to the browser.
     h.form.attrs({ method: "post", action: logoutPath }).class(
       "account-signout"
     ).children(
-      h.button.attr("type", "submit").class("button button-quiet").children(
-        "Sign out"
-      )
+      h.button.attr("type", "submit").class("account-passkey link-underline")
+        .children("Sign out")
     )
   )
 
