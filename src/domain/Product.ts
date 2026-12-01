@@ -118,16 +118,16 @@ export const collections = [
 // until Shopify has photos for them. Keyed by Shopify product handle.
 const bottleMocks: Readonly<Record<string, string>> = {
   "ghk-cu": "/images/cream-ghk-cu-v6.webp",
-  wolverine: "/images/vial-wolverine.webp",
-  tirzepatide: "/images/vial-tirzepatide.webp",
-  "tirzepatide-oral": "/images/vial-tirzepatide-oral.webp",
-  epithalon: "/images/vial-epithalon-label.webp",
-  nad: "/images/vial-nad.webp",
-  "bpc-157": "/images/vial-bpc-157.webp",
-  "tb-500": "/images/vial-tb-500.webp",
-  kpv: "/images/vial-kpv.webp",
-  "mots-c": "/images/vial-mots-c.webp",
-  "pt-141": "/images/vial-pt-141.webp",
+  wolverine: "/images/vial-wolverine-v2.webp",
+  tirzepatide: "/images/vial-tirzepatide-v2.webp",
+  "tirzepatide-oral": "/images/vial-tirzepatide-oral-v2.webp",
+  epithalon: "/images/vial-epithalon-v2.webp",
+  nad: "/images/vial-nad-v2.webp",
+  "bpc-157": "/images/vial-bpc-157-v2.webp",
+  "tb-500": "/images/vial-tb-500-v2.webp",
+  kpv: "/images/vial-kpv-v2.webp",
+  "mots-c": "/images/vial-mots-c-v2.webp",
+  "pt-141": "/images/vial-pt-141-v2.webp",
   "pt-141-nasal-spray": "/images/spray-pt-141-nasal-spray.webp",
   "oxytocin-nasal-spray": "/images/spray-oxytocin-nasal-spray.webp"
 }

@@ -92,9 +92,9 @@ const placeholder = (
 
 const products: ReadonlyArray<Product> = [
   ghkCu,
-  placeholder("tirzepatide", "Tirzepatide", "vial-tirzepatide"),
-  placeholder("epithalon", "Epithalon", "vial-epithalon"),
-  placeholder("wolverine", "Wolverine II", "vial-wolverine")
+  placeholder("tirzepatide", "Tirzepatide", "vial-tirzepatide-v2"),
+  placeholder("epithalon", "Epithalon", "vial-epithalon-v2"),
+  placeholder("wolverine", "Wolverine II", "vial-wolverine-v2")
 ]
 
 const collectionMembers: Readonly<Record<string, ReadonlyArray<string>>> = {
