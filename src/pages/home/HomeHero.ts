@@ -84,7 +84,7 @@ const titlePhrases = [
   "The Power of Nature",
   "Revolutionizing",
   "Health",
-  "Your Own Body's",
+  "Through Your Own Body's",
   "Intelligence"
 ] as const
 
@@ -101,7 +101,7 @@ export const HomeHeroMessage = UiSchema.TaggedEnum({
   ChangedMotionPreference: { reduced: Schema.Boolean }
 })
 
-const SLIDE_DURATION = "4200 millis"
+const SLIDE_DURATION = "3000 millis"
 
 export const HomeHero = Html.component({
   name: "HomeHero",

@@ -53,7 +53,7 @@
 .home-hero-slide.is-active {
   z-index: 2;
   opacity: 1;
-  transition: opacity 2.2s ease-in-out;
+  transition: opacity 1.6s ease-in-out;
   animation: home-hero-drift 6.5s linear both;
 }
 
@@ -95,9 +95,9 @@
 }
 
 /* One phrase at a time, stacked in the same spot and changing with the
-   slides: the active phrase rises out of a blur, the previous one blurs away
-   upwards. The title fades up as the page first opens. With reduced motion
-   the phrases simply stack. */
+   slides: the active phrase fades in where it sits as the previous one fades
+   out, matching the photos' dissolve. The title fades up as the page first
+   opens. With reduced motion the phrases simply stack. */
 .home-hero-title {
   position: relative;
   z-index: 4;
@@ -118,22 +118,13 @@
 .home-hero-title-part {
   grid-area: 1 / 1;
   opacity: 0;
-  filter: blur(10px);
-  transform: translateY(14px);
-  transition: opacity 1.4s ease-in-out, filter 1.4s ease-in-out,
-    transform 1.4s ease-in-out;
-}
-
-.home-hero-title-part.is-previous {
-  transform: translateY(-10px);
+  transition: opacity 1s ease-in-out;
 }
 
 /* Arrives a beat into the photo's dissolve, so word and image land together. */
 .home-hero-title-part.is-active {
   opacity: 1;
-  filter: none;
-  transform: none;
-  transition-delay: 500ms;
+  transition-delay: 300ms;
 }
 
 @keyframes home-hero-title-in {
@@ -150,8 +141,6 @@
   .home-hero-title-part {
     grid-area: auto;
     opacity: 1;
-    filter: none;
-    transform: none;
   }
 }
 
