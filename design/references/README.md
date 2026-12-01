@@ -1,0 +1,23 @@
+# Image references from Grant
+
+Mood references for site imagery (hero, Health Guide articles, product
+pages). Saved from Grant's messages; most are screenshots of other people's
+work, so they are direction only: never publish them. For the live site use
+our own photography or licensed images (Unsplash, Pexels) that match.
+
+Direction so far: light, airy, lots of negative space; warm skin close-ups;
+pale gold oil and serum bubbles; translucent leaves with fine brown veins.
+Each Health Guide article should get its own image, not one reused elsewhere
+on the site.
+
+| File | What it is | Status |
+| --- | --- | --- |
+| eye-soft-lowered-gaze.png | Soft warm close-up, eye looking down, dewy skin | Reference |
+| eye-brown-closeup.png | Sharp close-up of a brown eye and brow | Reference |
+| oil-bubbles-pale-gold-dish.png | Pale gold oil with bubble clusters, cream background | Reference |
+| oil-pale-gold-liquid-forms.png | Pale gold liquid shapes, soft light | Reference |
+| oil-bubbles-gold-on-white.png | Gold oil bubbles drifting on white | Reference |
+| cosmos-amber-oil-bubbles.png | Deep amber oil bubbles (cosmos.so/e/1798439464) | Used as direction for the hero "Revolutionizing" frame (licensed Unsplash photo, public/images/amber-bubbles.webp) |
+| leaf-skeleton-pale.png | Translucent skeleton leaf | Used, lightened, as public/images/leaf-airy.webp ("Intelligence") |
+| leaf-round-deep-green.png | Round deep green leaf on cream | Tried in the hero, replaced |
+| leaf-underside-yellow-veins.png | Leaf underside with yellow veins | Reference |
