@@ -163,7 +163,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "What the first four weeks on tirzepatide usually look like: the starting dose, common side effects, how to feel your best, and when to call your provider.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-sunset-swimmer.webp", alt: "A woman in the sea at sunset, head tipped back" },
+    image: { url: "/images/guide-hands-bw.webp", alt: "Two hands pressed together, in black and white" },
     intro:
       "Tirzepatide is a once-weekly medicine that acts on two of the body\u2019s appetite and blood sugar hormones, GIP and GLP-1. Most people notice they feel full sooner and think about food less. The first month is about letting your body adjust gently.",
     sections: [
