@@ -4,6 +4,7 @@ import { Effect, Schema } from "effect"
 import { scienceUrl, shopUrl } from "../routes.ts"
 import { Newsletter } from "../services/Newsletter.ts"
 import { Logo } from "./Logo.ts"
+import { RevealOnView } from "./RevealOnView.ts"
 import { aboutUrl } from "./SiteHeader.ts"
 
 // The footer from every frame: wordmark and line, Explore links, contact
@@ -74,7 +75,7 @@ export const SiteFooterNoDeps = Html.component({
   },
   view: (h, model) =>
     h.footer.class("site-footer").children(
-      h.div.class("site-footer-brand").children(
+      h.div.class("site-footer-brand").onMount(RevealOnView()).children(
         Logo(h),
         h.p("The body’s intelligence remembered.", h.br, "Restored. Enhanced.")
       ),
