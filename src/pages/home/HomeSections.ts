@@ -56,12 +56,10 @@ const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
 // Pins a section (the track's only child) to the top of the window while the
 // visitor scrolls through the track's extra length, and counts the thresholds
 // of that scroll passed into `data-step`; the section's CSS decides what each
-// step shows, and scrolling back up steps down again. A section taller than
-// the window shows the rest of itself once the hold ends. Once the visitor has
-// scrolled past the track, the effect retires until the next page load: the
-// pin's extra length goes (scroll compensated so nothing jumps) and the
-// section stays fully shown. Only `data-motion` pins or hides anything, so
-// without JS or with reduced motion it's a plain block.
+// step shows. Steps only go up: once shown, copy stays shown until the next
+// page load. A section taller than the window shows the rest of itself once
+// the hold ends. Only `data-motion` pins or hides anything, so without JS or
+// with reduced motion it's a plain block.
 const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {
     const section = node.firstElementChild
@@ -72,35 +70,30 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
       return Effect.void
     }
     let frame = 0
-    const stop = () => {
-      window.cancelAnimationFrame(frame)
-      window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
-    }
+    let step = 0
     const measure = () => {
       frame = 0
       const rect = node.getBoundingClientRect()
       const progress = -rect.top / (rect.height - section.offsetHeight)
-      if (progress >= 1) {
-        stop()
-        node.removeAttribute("data-motion")
-        node.removeAttribute("data-step")
-        window.scrollBy(0, node.offsetHeight - rect.height)
-        return
+      const reached = stepAt.filter((at) => progress >= at).length
+      if (reached > step) {
+        step = reached
+        node.setAttribute("data-step", String(step))
       }
-      node.setAttribute(
-        "data-step",
-        String(stepAt.filter((at) => progress >= at).length)
-      )
     }
     const schedule = () => {
       if (frame === 0) frame = window.requestAnimationFrame(measure)
     }
     node.setAttribute("data-motion", "")
+    node.setAttribute("data-step", "0")
+    measure()
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
-    measure()
-    return Effect.sync(stop)
+    return Effect.sync(() => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+    })
   })
 
 // Why Peptides: step 1 shows the title, step 2 the headline, paragraph and
