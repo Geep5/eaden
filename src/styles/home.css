@@ -255,6 +255,7 @@
 .home-why-line {
   --t: clamp(0, (var(--p) - 0.6 - var(--k) * 0.08) * 6, 1);
   display: block;
+  max-width: 100%;
   overflow: hidden;
   /* Room for descenders and the link's underline inside the mask. */
   padding-bottom: 6px;
@@ -868,6 +869,11 @@
 
   .home-why-copy {
     padding-left: 0;
+  }
+
+  .home-why-title {
+    margin-left: 0;
+    font-size: clamp(28px, 8vw, 38px);
   }
 
   .home-ghk {
