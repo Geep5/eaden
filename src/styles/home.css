@@ -179,11 +179,10 @@
 
 /* Why Peptides ------------------------------------------------------------ */
 
-/* Everything below is driven by --p, how far the section has scrolled into
-   view (0 entering, 1 in place; set by TrackScrollIn, 1 without it): the
-   photo sharpens and settles from a slight push-in, the title's letters
-   resolve out of a blur one after another, the three lines of copy rise in
-   from behind a mask in turn, and the link's underline draws itself. */
+/* The photo is driven by --p, how far the section has scrolled into view
+   (0 entering, 1 in place; set by TrackScrollIn, 1 without it): it
+   sharpens and settles from a slight push-in. The text pours in letter by
+   letter once the section is `data-in` (below). */
 .home-why {
   --p: 1;
   position: relative;
@@ -239,32 +238,10 @@
   white-space: nowrap;
 }
 
-.home-why-letter {
-  --t: clamp(0, (var(--p) - 0.3 - var(--k) * 0.03) * 7, 1);
-  display: inline-block;
-  opacity: var(--t);
-  filter: blur(calc((1 - var(--t)) * 8px));
-}
-
 .home-why-copy {
   display: grid;
   justify-items: start;
   padding-left: 5px;
-}
-
-.home-why-line {
-  --t: clamp(0, (var(--p) - 0.6 - var(--k) * 0.08) * 6, 1);
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  /* Room for descenders and the link's underline inside the mask. */
-  padding-bottom: 6px;
-}
-
-.home-why-line > * {
-  display: block;
-  opacity: var(--t);
-  transform: translateY(calc((1 - var(--t)) * 100%));
 }
 
 .home-why-subtitle {
@@ -276,17 +253,45 @@
 
 .home-why-body {
   max-width: 540px;
-  margin-top: 18px;
+  margin-top: 24px;
   font-size: 17px;
   line-height: 1.35;
 }
 
+/* The underline draws itself once the link's letters are in. */
 .home-why-link {
-  --u: clamp(0, (var(--p) - 0.86) * 8, 1);
-  margin-top: 16px;
+  margin-top: 22px;
   font-size: 20px;
-  background: linear-gradient(currentColor, currentColor) left bottom / calc(var(--u) * 100%) 1px no-repeat;
   padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+}
+
+/* The waterfall: hidden until the section is `data-in` (only with motion,
+   where TrackScrollIn marks it `data-motion`); then each letter drops in
+   out of a slight blur at its own `--d`. Leaving resets it instantly. */
+.home-why[data-motion] .home-why-letter {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(-0.35em);
+}
+
+.home-why[data-motion][data-in] .home-why-letter {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: opacity 500ms ease-out, filter 500ms ease-out,
+    transform 500ms var(--ease);
+  transition-delay: var(--d);
+}
+
+.home-why[data-motion] .home-why-link {
+  background-size: 0 1px;
+}
+
+.home-why[data-motion][data-in] .home-why-link {
+  background-size: 100% 1px;
+  transition: background-size 600ms var(--ease) var(--d);
 }
 
 .home-why-link:hover {

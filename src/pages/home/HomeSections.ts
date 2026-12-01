@@ -118,9 +118,9 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
 
 // Writes how far a section has scrolled into view to `--p` on it, from 0
 // as its top enters at the bottom of the window to 1 once its top is near
-// the top; its CSS drives everything from that, so the motion follows the
-// visitor's scrolling both ways. Not set with reduced motion, where the CSS
-// default of 1 shows everything in place.
+// the top, and marks it `data-in` once it is past halfway. Its CSS drives
+// the motion from those. With reduced motion neither is set, and the CSS
+// shows everything in place.
 const TrackScrollIn = Mount.make(
   "TrackScrollIn",
   {},
@@ -139,10 +139,15 @@ const TrackScrollIn = Mount.make(
           "--p",
           Math.min(1, Math.max(0, progress)).toFixed(3)
         )
+        // Text pours in once the section is well in view, and resets once
+        // it has left below, so it plays again on the way back down.
+        if (progress >= 0.55) node.setAttribute("data-in", "")
+        else if (progress <= 0) node.removeAttribute("data-in")
       }
       const schedule = () => {
         if (frame === 0) frame = window.requestAnimationFrame(measure)
       }
+      node.setAttribute("data-motion", "")
       measure()
       window.addEventListener("scroll", schedule, { passive: true })
       window.addEventListener("resize", schedule)
@@ -159,15 +164,40 @@ const TrackScrollIn = Mount.make(
 // shown, before the page scrolls on.
 const RevealGhk = Mount.make("RevealGhk", {}, pinSteps([-0.8, -0.5]))
 
-// Why Peptides arrives as the next shot of the hero's film, tied to the
-// scroll (see .home-why): the photo sharpens and settles, the title resolves
-// letter by letter, the copy rises in line by line and the link's underline
-// draws itself.
+// Why Peptides arrives as the next shot of the hero's film: as it scrolls
+// in, the photo sharpens and settles (tied to the scroll), and once it is
+// well in view every line of text pours in letter by letter, a quick
+// waterfall from the title through to the link, whose underline then draws
+// itself (see .home-why).
 const whyTitle = "Why Peptides?"
-const whyWords = whyTitle.split(" ").map((word, index, words) => ({
-  word,
-  start: words.slice(0, index).join(" ").length + (index > 0 ? 1 : 0)
-}))
+const whySubtitle = "Your body speaks in signals"
+const whyBody =
+  "Peptides are precise messengers that work within your body’s existing communication systems, supporting the processes behind metabolism, repair, energy, sleep, skin, and more. Eadén brings their extraordinary potential into a highly selective, personalized approach to modern health."
+const whyLink = "Explore products"
+
+// Each line's letters, as words that never break inside, each letter with
+// its entrance delay `--d` (ms): the line starts at `start` and moves on by
+// `step` per letter. Read aloud from the parent's aria-label.
+const Waterfall = <M>(h: Html.H<M>, text: string, start: number, step: number) => {
+  let index = 0
+  const words = text.split(" ")
+  return words.flatMap((word, w) => {
+    const letters = [...word].map((letter) =>
+      h.span.key(String(index)).class("home-why-letter")
+        .style({ "--d": `${start + step * index++}ms` })
+        .children(letter)
+    )
+    index++
+    const span = h.span.key(String(w)).attr("aria-hidden", "true")
+      .class("home-why-word").children(letters)
+    return w < words.length - 1 ? [span, " "] : [span]
+  })
+}
+
+// When each line starts and how fast it runs: quick for the long paragraph,
+// so the whole section has arrived in about two seconds.
+const bodyStart = 650
+const linkStart = bodyStart + whyBody.length * 4 + 150
 
 export const WhyPeptides = <M>(h: Html.H<M>) =>
   h.section.class("home-why").attr("data-header-tone", "light")
@@ -182,37 +212,16 @@ export const WhyPeptides = <M>(h: Html.H<M>) =>
       }).class("home-why-image"),
       h.div.class("home-why-content").children(
         h.h2.attrs({ id: "home-why-title", "aria-label": whyTitle })
-          .class("home-why-title").children(
-            // Words keep their letters together, so a line never breaks
-            // inside one; `--k` counts letters across the whole title.
-            whyWords.map(({ word, start }, w) =>
-              h.span.key(word).attr("aria-hidden", "true")
-                .class("home-why-word").children(
-                  [...word].map((letter, index) =>
-                    h.span.key(String(index)).class("home-why-letter")
-                      .style({ "--k": String(start + index) })
-                      .children(letter)
-                  ),
-                  w < whyWords.length - 1 && " "
-                )
-            )
-          ),
+          .class("home-why-title").children(Waterfall(h, whyTitle, 0, 35)),
         h.div.class("home-why-copy").children(
-          h.span.class("home-why-line").style({ "--k": "0" }).children(
-            h.h3.class("home-why-subtitle").children(
-              "Your body speaks in signals"
-            )
-          ),
-          h.span.class("home-why-line").style({ "--k": "1" }).children(
-            h.p.class("home-why-body").children(
-              "Peptides are precise messengers that work within your body’s existing communication systems, supporting the processes behind metabolism, repair, energy, sleep, skin, and more. Eadén brings their extraordinary potential into a highly selective, personalized approach to modern health."
-            )
-          ),
-          h.span.class("home-why-line").style({ "--k": "2" }).children(
-            h.a.attr("href", shopUrl()).class("home-why-link").children(
-              "Explore products"
-            )
-          )
+          h.h3.attr("aria-label", whySubtitle).class("home-why-subtitle")
+            .children(Waterfall(h, whySubtitle, 320, 12)),
+          h.p.attr("aria-label", whyBody).class("home-why-body")
+            .children(Waterfall(h, whyBody, bodyStart, 4)),
+          h.a.attrs({ href: shopUrl(), "aria-label": whyLink })
+            .class("home-why-link")
+            .style({ "--d": `${linkStart + whyLink.length * 15}ms` })
+            .children(Waterfall(h, whyLink, linkStart, 15))
         )
       )
     )
