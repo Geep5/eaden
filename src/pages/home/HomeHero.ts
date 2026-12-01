@@ -1,4 +1,4 @@
-import { Mount, Subscription, UiSchema } from "@effect/ui"
+import { Component, Mount, Subscription, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Effect, Queue, Schema, Stream } from "effect"
 import { scienceUrl, shopUrl } from "../../routes.ts"
@@ -31,6 +31,49 @@ export const WatchMotionPreference = Mount.makeStream(
         () => Effect.sync(() => query.removeEventListener("change", onChange))
       )
     }))
+)
+
+const scrollKeys: Readonly<Record<string, true>> = {
+  ArrowDown: true,
+  ArrowUp: true,
+  PageDown: true,
+  PageUp: true,
+  Home: true,
+  End: true,
+  " ": true
+}
+
+// Holds the page still while the title fades in on arrival at the top, so the
+// visitor sees it whole before scrolling on. Wheel, touch and scroll keys are
+// swallowed until the title's entrance animation ends; nothing is held when
+// the visitor arrives part way down or the animation has already finished.
+const HoldScrollForTitle = Mount.make(
+  "HoldScrollForTitle",
+  {},
+  (node: HTMLElement) =>
+    Effect.callback<typeof Component.noop>(() => {
+      const entrance = node.getAnimations()
+      if (window.scrollY > 0 || entrance.length === 0) return Effect.void
+      const block = (event: Event) => {
+        if (!(event instanceof KeyboardEvent) || scrollKeys[event.key]) {
+          event.preventDefault()
+        }
+      }
+      const options = { passive: false }
+      const release = () => {
+        window.removeEventListener("wheel", block)
+        window.removeEventListener("touchmove", block)
+        window.removeEventListener("keydown", block)
+      }
+      window.addEventListener("wheel", block, options)
+      window.addEventListener("touchmove", block, options)
+      window.addEventListener("keydown", block)
+      Promise.all(entrance.map((animation) => animation.finished)).then(
+        release,
+        release
+      )
+      return Effect.sync(release)
+    })
 )
 
 export const HomeHeroModel = Schema.Struct({
@@ -110,11 +153,12 @@ export const HomeHero = Html.component({
           )
         ),
         h.div.class("home-hero-veil").attr("aria-hidden", "true"),
-        h.h1.attr("id", "home-hero-title").class("home-hero-title").children(
-          "The Future of Health Working with Nature",
-          h.br,
-          "& Your Own Body's Intelligence."
-        ),
+        h.h1.attr("id", "home-hero-title").class("home-hero-title")
+          .onMount(HoldScrollForTitle()).children(
+            "The Future of Health Working with Nature",
+            h.br,
+            "& Your Own Body's Intelligence."
+          ),
         h.nav.class("home-hero-links").attr("aria-label", "Get started")
           .children(
             h.a.attr("href", shopUrl()).class("home-hero-link mono").children(
