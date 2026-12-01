@@ -50,7 +50,8 @@ const Benefits = <M>(h: Html.H<M>, product: Card) =>
   )
 
 // Home "Explore our collections": image, name, mono summary, price and a
-// grey add-to-cart button under it.
+// grey add-to-cart button under it. A product not on the storefront yet (no
+// variant) shows no price and "Coming soon" in the button.
 export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
   h.article.key(product.handle).class("product-card product-card-collection")
     .children(
@@ -62,7 +63,8 @@ export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
         ),
         product.summary !== "" &&
           h.p.class("product-card-summary mono").children(product.summary),
-        h.p.class("product-card-price").children(formatMoney(product.price))
+        product.variantId !== null &&
+          h.p.class("product-card-price").children(formatMoney(product.price))
       ),
       AddToCartButton(h, {
         key: product.handle,
@@ -73,22 +75,6 @@ export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
           tone: "quiet"
         }
       })
-    )
-
-// A collection card for a product not on the storefront yet: same layout,
-// no links or price, and a disabled "Coming soon" in place of add to cart.
-export const ComingSoonCard = <M>(h: Html.H<M>, product: Card) =>
-  h.article.key(product.handle).class("product-card product-card-collection")
-    .children(
-      h.div.class("product-card-media").children(
-        Picture(h, product),
-        Benefits(h, product)
-      ),
-      h.div.class("product-card-body").children(
-        h.h3.class("product-card-title").children(product.title)
-      ),
-      h.button.attrs({ type: "button" }).prop("disabled", true)
-        .class("button button-block button-quiet").children("Coming soon")
     )
 
 // Shop grid and "You may also like": the whole grey tile links to the
@@ -104,6 +90,7 @@ export const ProductTile = <M>(h: Html.H<M>, product: Card) =>
         product.tagline !== "" &&
           h.p.class("product-card-tagline mono").children(product.tagline)
       ),
-      h.p.class("product-card-price").children(formatMoney(product.price))
+      product.variantId !== null &&
+        h.p.class("product-card-price").children(formatMoney(product.price))
     )
   )

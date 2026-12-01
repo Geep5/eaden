@@ -138,23 +138,6 @@ export const bottleMock = (handle: string, title: string): Image | null => {
     : { url, alt: `${title} vial`, width: 498, height: 498 }
 }
 
-// Cards the home collection shows in "Shop all" until these products are
-// published to the storefront. They have no product page and can't be bought.
-export const comingSoon: ReadonlyArray<ProductCard> = [
-  ["tirzepatide", "Tirzepatide (Injectable)"],
-  ["epithalon", "Epitalon"]
-].map(([handle, title]) => ({
-  handle,
-  title,
-  tagline: "",
-  summary: "",
-  highlights: [],
-  price: { amount: "0", currencyCode: "USD" },
-  image: bottleMock(handle, title),
-  variantId: null,
-  availableForSale: false
-}))
-
 export class CatalogUnavailable
   extends Schema.TaggedError<CatalogUnavailable>()("CatalogUnavailable", {
     reason: Schema.String

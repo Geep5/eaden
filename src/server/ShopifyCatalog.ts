@@ -10,6 +10,7 @@ import {
 import { Effect, Layer, Option, Schema } from "effect"
 import { Catalog } from "../services/Catalog.ts"
 import { Storefront } from "./Storefront.ts"
+import { upcoming } from "./UpcomingProducts.ts"
 
 // Shopify's shapes, decoded and then mapped onto the domain types.
 
@@ -145,6 +146,31 @@ const unavailable = Effect.mapError((error: { readonly message: string }) =>
   new CatalogUnavailable({ reason: error.message })
 )
 
+// Appends the upcoming products (in `collection`, when given) that the
+// storefront doesn't serve itself yet.
+const withUpcoming = (
+  cards: ReadonlyArray<ProductCard>,
+  collection?: string
+): ReadonlyArray<ProductCard> => [
+  ...cards,
+  ...upcoming.flatMap(({ product, collections }) =>
+    (collection === undefined || collections.includes(collection)) &&
+      !cards.some((card) => card.handle === product.handle)
+      ? [{
+        handle: product.handle,
+        title: product.title,
+        tagline: product.tagline,
+        summary: product.summary,
+        highlights: product.highlights,
+        price: product.price,
+        image: product.image,
+        variantId: product.variantId,
+        availableForSale: product.availableForSale
+      }]
+      : []
+  )
+]
+
 export const layer = Layer.effect(
   Catalog,
   Effect.gen(function*() {
@@ -160,7 +186,9 @@ export const layer = Layer.effect(
             }),
             buyerIp
           ).pipe(
-            Effect.map(({ products }) => products.nodes.map(toCard)),
+            Effect.map(({ products }) =>
+              withUpcoming(products.nodes.map(toCard))
+            ),
             unavailable
           )
           : storefront.query(
@@ -173,8 +201,13 @@ export const layer = Layer.effect(
             }),
             buyerIp
           ).pipe(
-            Effect.map(({ collection }) =>
-              collection === null ? [] : collection.products.nodes.map(toCard)
+            Effect.map((result) =>
+              withUpcoming(
+                result.collection === null
+                  ? []
+                  : result.collection.products.nodes.map(toCard),
+                collection
+              )
             ),
             unavailable
           ),
@@ -186,7 +219,10 @@ export const layer = Layer.effect(
           buyerIp
         ).pipe(
           Effect.map(({ product }) =>
-            product === null ? null : toProduct(product)
+            product === null
+              ? upcoming.find((entry) => entry.product.handle === handle)
+                ?.product ?? null
+              : toProduct(product)
           ),
           unavailable
         ),

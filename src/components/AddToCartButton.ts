@@ -42,7 +42,10 @@ export const AddToCartButton = Html.component({
       h.reads.cart.adding !== null
     return h.button.attrs({
       type: "button",
-      "aria-label": availableForSale
+      // No variant: the product isn't on the storefront yet.
+      "aria-label": merchandiseId === null
+        ? `${productTitle} is coming soon`
+        : availableForSale
         ? `Add ${productTitle} to cart`
         : `${productTitle} is sold out`
     })
@@ -50,7 +53,13 @@ export const AddToCartButton = Html.component({
       .class("button button-block", `button-${tone}`)
       .on("click", AddToCartButtonMessage.ClickedAddToCart())
       .children(
-        !availableForSale ? "Sold out" : adding ? "Adding…" : "Add to cart"
+        merchandiseId === null
+          ? "Coming soon"
+          : !availableForSale
+          ? "Sold out"
+          : adding
+          ? "Adding…"
+          : "Add to cart"
       )
   }
 })
