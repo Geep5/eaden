@@ -26,15 +26,16 @@ import {
 } from "node:crypto"
 import { Checkout } from "./Checkout.ts"
 
-// Shopify customer accounts for the headless site (Customer Account API,
-// confidential client). Shopify hosts sign-in: Google, the other social
-// providers turned on in the admin, or an emailed code. Tokens never reach
-// the browser: they live in an encrypted, http-only session cookie.
+// Shopify customer accounts for the headless site (Customer Account API).
+// Works with a public client (client ID only) or a confidential one (ID and
+// secret); sign-in always uses PKCE. Shopify hosts sign-in: Google, the other
+// social providers turned on in the admin, or an emailed code. Tokens never
+// reach the browser: they live in an encrypted, http-only session cookie.
 
 const config = Config.all({
   storeDomain: Config.String("SHOPIFY_STORE_DOMAIN"),
   clientId: Config.String("SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID"),
-  clientSecret: Config.Redacted("SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_SECRET"),
+  clientSecret: Config.Redacted("SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_SECRET").pipe(Config.option),
   sessionSecret: Config.Redacted("SESSION_SECRET")
 }).pipe(Config.option)
 
@@ -61,6 +62,7 @@ type Session = typeof Session.Type
 const PendingLogin = Schema.Struct({
   state: Schema.String,
   nonce: Schema.String,
+  verifier: Schema.String,
   returnTo: Schema.String
 })
 
@@ -252,7 +254,11 @@ export class CustomerAccounts extends Context.Service<CustomerAccounts, {
         HttpClient.filterStatusOk
       )
       const { seal, open } = sealer(settings.sessionSecret)
-      const secret = Redacted.value(settings.clientSecret)
+      // A confidential client also proves itself with its secret.
+      const authenticate = Option.match(settings.clientSecret, {
+        onNone: () => (request: HttpClientRequest.HttpClientRequest) => request,
+        onSome: (secret) => HttpClientRequest.basicAuth(settings.clientId, Redacted.value(secret))
+      })
 
       const fetchJson = <S extends Schema.Top>(url: string, schema: S) =>
         http.get(url).pipe(
@@ -280,7 +286,7 @@ export class CustomerAccounts extends Context.Service<CustomerAccounts, {
         Effect.gen(function*() {
           const { oauth } = yield* endpoints
           return yield* HttpClientRequest.post(oauth.token_endpoint).pipe(
-            HttpClientRequest.basicAuth(settings.clientId, secret),
+            authenticate,
             HttpClientRequest.setHeaders({
               origin,
               "user-agent": "EADEN storefront"
@@ -329,6 +335,7 @@ export class CustomerAccounts extends Context.Service<CustomerAccounts, {
             const pending = {
               state: randomToken(),
               nonce: randomToken(),
+              verifier: randomBytes(32).toString("base64url"),
               returnTo
             }
             const url = new URL(oauth.authorization_endpoint)
@@ -338,7 +345,9 @@ export class CustomerAccounts extends Context.Service<CustomerAccounts, {
               response_type: "code",
               redirect_uri: originOf(request) + callbackPath,
               state: pending.state,
-              nonce: pending.nonce
+              nonce: pending.nonce,
+              code_challenge: createHash("sha256").update(pending.verifier).digest("base64url"),
+              code_challenge_method: "S256"
             }).toString()
             return HttpServerResponse.setCookieUnsafe(
               HttpServerResponse.redirect(url, { status: 303 }),
@@ -373,7 +382,8 @@ export class CustomerAccounts extends Context.Service<CustomerAccounts, {
             const tokens = yield* tokenRequest(origin, {
               grant_type: "authorization_code",
               code,
-              redirect_uri: origin + callbackPath
+              redirect_uri: origin + callbackPath,
+              code_verifier: pending.value.verifier
             })
             if (
               tokens.id_token === undefined ||
