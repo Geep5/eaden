@@ -886,6 +886,10 @@
     display: block;
   }
 
+  .home-hero-title br {
+    display: none;
+  }
+
   .home-ghk-notes {
     grid-template-columns: 1fr 1fr;
     gap: 16px;

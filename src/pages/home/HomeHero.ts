@@ -164,7 +164,9 @@ export const HomeHero = Html.component({
               "Working with Nature"
             ),
             h.br,
-            "& Your Own Body's Intelligence."
+            h.span.class("home-hero-title-part").children(
+              "& Your Own Body's Intelligence."
+            )
           ),
         h.nav.class("home-hero-links").attr("aria-label", "Get started")
           .children(
