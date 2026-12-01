@@ -106,7 +106,17 @@ export const AppNoDeps = Html.component({
       content:
         "EADÉN Wellness: peptide care from premier U.S. compounding pharmacies, guided by licensed medical providers."
     }),
-    HtmlHead.meta({ name: "theme-color", content: "#000000" })
+    HtmlHead.meta({ name: "theme-color", content: "#000000" }),
+    // The preview shown when the site is shared in messages and social apps.
+    HtmlHead.meta({ property: "og:site_name", content: "EADÉN" }),
+    HtmlHead.meta({ property: "og:type", content: "website" }),
+    HtmlHead.meta({
+      property: "og:image",
+      content: "https://eadenwellness.com/images/og-eaden.jpg"
+    }),
+    HtmlHead.meta({ property: "og:image:width", content: "1200" }),
+    HtmlHead.meta({ property: "og:image:height", content: "630" }),
+    HtmlHead.meta({ name: "twitter:card", content: "summary_large_image" })
   ],
   view: (h, { route, returnTo }) =>
     CartProvider(h, {
