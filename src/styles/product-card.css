@@ -85,7 +85,7 @@
   gap: 10px;
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 350ms var(--ease), transform 450ms var(--ease);
+  transition: opacity 600ms var(--ease), transform 700ms var(--ease);
 }
 
 .product-card-benefits svg {
@@ -104,7 +104,7 @@
   .product-card-media:is(:hover, :focus-visible) .product-card-benefits li {
     opacity: 1;
     transform: none;
-    transition-delay: calc(200ms + var(--i, 0) * 160ms);
+    transition-delay: calc(250ms + var(--i, 0) * 260ms);
   }
 
   .product-card-benefits li:nth-child(2) { --i: 1; }
