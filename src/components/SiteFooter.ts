@@ -85,22 +85,22 @@ export const SiteFooterNoDeps = Html.component({
           h.li(h.a.attr("href", shopUrl()).children("Products")),
           h.li(h.a.attr("href", scienceUrl).children("Science")),
           h.li(h.a.attr("href", aboutUrl).children("About")),
-          h.li(h.a.attr("href", "mailto:info@eaden.com").children("Contact"))
+          h.li(
+            h.a.attr("href", "mailto:hello@eadenwellness.com").children(
+              "Contact"
+            )
+          )
         )
       ),
       h.div.class("site-footer-column").children(
         h.h2.class("site-footer-heading mono").children("Find us"),
         h.address(
-          h.p("9 West 7222th Street", h.br, "46278 United States"),
+          h.p("841 Tenth Street", h.br, "Santa Monica, California 90403"),
           h.p(
             h.a.attr("href", "tel:+13176522222").children("+1 317-652-2222"),
             h.br,
-            h.a.attr("href", "mailto:info@eaden.com").children(
-              "info@eaden.com"
-            ),
-            h.br,
-            h.a.attr("href", "mailto:careers@eaden.com").children(
-              "careers@eaden.com"
+            h.a.attr("href", "mailto:hello@eadenwellness.com").children(
+              "hello@eadenwellness.com"
             )
           )
         )
