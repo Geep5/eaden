@@ -11,9 +11,9 @@ import { scienceUrl, shopUrl } from "../../routes.ts"
 const slides = [
   "portrait-hands-on-head",
   "amber-bubbles",
-  "leaf-airy",
+  "vial-tilted",
   "man-hands-on-head-bw",
-  "vial-tilted"
+  "leaf-airy"
 ] as const
 
 // Reports whether the visitor asked for reduced motion, now and on change.
