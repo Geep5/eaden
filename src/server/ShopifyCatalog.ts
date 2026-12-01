@@ -146,8 +146,18 @@ const unavailable = Effect.mapError((error: { readonly message: string }) =>
   new CatalogUnavailable({ reason: error.message })
 )
 
+// The order products are shown in everywhere (home rail, shop, menu): these
+// lead, in this order; Wolverine goes last; the rest keep the store's order.
+const leading = ["tirzepatide", "tirzepatide-oral", "bpc-157"]
+const trailing = ["wolverine"]
+
+const rank = (handle: string) => {
+  const lead = leading.indexOf(handle)
+  return lead >= 0 ? lead - leading.length : trailing.includes(handle) ? 1 : 0
+}
+
 // Appends the upcoming products (in `collection`, when given) that the
-// storefront doesn't serve itself yet.
+// storefront doesn't serve itself yet, then puts them all in display order.
 const withUpcoming = (
   cards: ReadonlyArray<ProductCard>,
   collection?: string
@@ -169,7 +179,9 @@ const withUpcoming = (
       }]
       : []
   )
-]
+].map((card, index) => ({ card, index }))
+  .sort((a, b) => rank(a.card.handle) - rank(b.card.handle) || a.index - b.index)
+  .map(({ card }) => card)
 
 export const layer = Layer.effect(
   Catalog,
