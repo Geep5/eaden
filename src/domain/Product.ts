@@ -113,11 +113,11 @@ export const collections = [
   readonly label: string
 }>
 
-// Labelled bottle renders (vials; spray bottles for the nasal sprays) for the
-// products the store sells, standing in until Shopify has photos for them.
-// Keyed by Shopify product handle.
+// Labelled bottle renders (vials; a spray bottle for each nasal spray, an
+// airless pump for the cream) for the products the store sells, standing in
+// until Shopify has photos for them. Keyed by Shopify product handle.
 const bottleMocks: Readonly<Record<string, string>> = {
-  "ghk-cu": "/images/vial-ghk-cu-card.webp",
+  "ghk-cu": "/images/cream-ghk-cu.webp",
   wolverine: "/images/vial-wolverine.webp",
   tirzepatide: "/images/vial-tirzepatide.webp",
   "tirzepatide-oral": "/images/vial-tirzepatide-oral.webp",
