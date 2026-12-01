@@ -61,10 +61,13 @@
   display: grid;
   width: 100%;
   padding: 0 var(--home-gutter);
-  font-size: clamp(40px, 7vw, 104px);
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  /* The typeface of the "Why peptides?" title, larger. */
+  font-family: var(--font-mono);
+  font-size: clamp(30px, 5vw, 76px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-align: center;
 }
 
@@ -85,7 +88,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-hero-title {
-    font-size: clamp(30px, 4.4vw, 64px);
+    font-size: clamp(24px, 3.4vw, 48px);
   }
 
   .home-hero-title-part {

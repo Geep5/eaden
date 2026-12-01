@@ -85,7 +85,7 @@ const titlePhrases = [
   "Working with Nature",
   "And",
   "Your Own Body's",
-  "Intelligence."
+  "Intelligence"
 ] as const
 
 export const HomeHeroModel = Schema.Struct({
