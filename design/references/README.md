@@ -27,3 +27,4 @@ on the site.
 | cosmos-arianna-piazzi-swimmer-dark-water.png | Swimmer gliding underwater over dark rocks, dappled light, warm film tones; Arianna Piazzi self-portrait, "Te quiero Fuerteventura" (cosmos.so/e/80266951) | Reference only (artist copyright) |
 | cosmos-woman-lily-pads-pond.png | Woman waist-deep in a dark pond among lily pads, head tilted back, deep greens (cosmos.so/e/934302668) | Reference only (photographer uncredited) |
 | cosmos-ginkgo-leaf-macro-sage.png | Ginkgo leaf close-up, fine radiating veins, deep green on pale sage (cosmos.so/e/458438990); also on Kimbele's Cosmos board "Peptides" (@kimbelfarwell) | Reference only |
+| cosmos-nacho-frias-skin-closeup.png | Abstract close-up of warm bare skin, soft light over a shoulder curve, tiny freckles; Nacho Frias (cosmos.so/e/199702850) | Reference only (photographer copyright) |
