@@ -63,7 +63,7 @@
   letter-spacing: 0.03em;
   text-align: center;
   /* Fades up as the page first opens. */
-  animation: home-hero-title-in 1600ms var(--ease) 300ms both;
+  animation: home-hero-title-in 3200ms ease-in-out 400ms both;
 }
 
 @keyframes home-hero-title-in {
