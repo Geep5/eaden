@@ -1,4 +1,5 @@
 import { HowItWorks } from "#components/HowItWorks"
+import { RevealOnView } from "#components/RevealOnView"
 import { Component, Mount } from "@effect/ui"
 import type { Html } from "@effect/ui/html"
 import { Effect } from "effect"
@@ -20,26 +21,6 @@ export const ScrollToHashTarget = Mount.make(
       }
     }).pipe(Effect.as(Component.noop))
 )
-
-// Plays the Ask EADÉN panel in like a chat opening once it scrolls into
-// view, by setting `data-revealed`: portrait first, then each prompt card pops
-// in and its text types out. Only `data-motion` hides anything, so without
-// JS, or when the visitor prefers reduced motion, the panel is simply there.
-const RevealOnView = Mount.make("RevealOnView", {}, (node: HTMLElement) =>
-  Effect.callback<typeof Component.noop>(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return Effect.void
-    }
-    node.setAttribute("data-motion", "")
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        node.setAttribute("data-revealed", "")
-        observer.disconnect()
-      }
-    }, { threshold: 0.35 })
-    observer.observe(node)
-    return Effect.sync(() => observer.disconnect())
-  }))
 
 const ArrowIcon = <M>(h: Html.H<M>, d: string) =>
   h.svg.attrs({
