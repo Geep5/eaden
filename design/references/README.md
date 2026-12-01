@@ -25,3 +25,4 @@ on the site.
 | cosmos-niki-victoria-water-bw.png | Woman floating head back in still water, soft black and white, model Niki Victoria (cosmos.so/e/757289484) | Reference only |
 | cosmos-getty-woman-floating-water-color.png | Woman floating face up in clear shallow water, eyes closed, warm natural color; Getty Images (cosmos.so/e/749538067) | Reference only (Getty: licensable) |
 | cosmos-arianna-piazzi-swimmer-dark-water.png | Swimmer gliding underwater over dark rocks, dappled light, warm film tones; Arianna Piazzi self-portrait, "Te quiero Fuerteventura" (cosmos.so/e/80266951) | Reference only (artist copyright) |
+| cosmos-woman-lily-pads-pond.png | Woman waist-deep in a dark pond among lily pads, head tilted back, deep greens (cosmos.so/e/934302668) | Reference only (photographer uncredited) |
