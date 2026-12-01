@@ -213,7 +213,7 @@ export const DoseCalculator = Html.component({
         { label: "Week 2 on", note: "Full dose", factor: 1 }
       ]
       : [{ label: "Every week", note: "Full dose", factor: 1 }]
-    return h.section.class("dose").attr("aria-labelledby", "dose-title")
+    return h.section.attr("id", "dose").class("dose").attr("aria-labelledby", "dose-title")
       .children(
         h.div.class("dose-header").children(
           h.p.class("dose-eyebrow eyebrow").children("Dosing calculator"),

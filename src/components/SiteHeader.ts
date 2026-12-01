@@ -85,12 +85,27 @@ export const SiteHeader = Html.component({
     const count = AsyncResult.isSuccess(h.queries.cart)
       ? h.queries.cart.value?.totalQuantity ?? 0
       : 0
-    // Account sits by the cart on desktop and in the menu on phones.
-    const links = [
+    // Account sits by the cart on desktop and in the menu on phones. Ask
+    // EADÉN opens a drop-down on hover (desktop) and lists its pages
+    // indented in the phone menu.
+    const links: ReadonlyArray<{
+      readonly href: string
+      readonly label: string
+      readonly menuOnly: boolean
+      readonly sub?: ReadonlyArray<{ readonly href: string; readonly label: string }>
+    }> = [
       { href: shopUrl(), label: "Shop", menuOnly: false },
       { href: scienceUrl, label: "Science", menuOnly: false },
       { href: aboutUrl, label: "About", menuOnly: false },
-      { href: askEadenUrl, label: "Ask EADÉN", menuOnly: false },
+      {
+        href: askEadenUrl,
+        label: "Ask EADÉN",
+        menuOnly: false,
+        sub: [
+          { href: askEadenUrl, label: "AI Medical Concierge" },
+          { href: `${askEadenUrl}#dose`, label: "Dosage Calculator" }
+        ]
+      },
       { href: accountUrl, label: "Account", menuOnly: true }
     ]
     return h.header.class("site-header", model.menuOpen && "is-menu-open")
@@ -110,12 +125,25 @@ export const SiteHeader = Html.component({
             .children(model.menuOpen ? "Close" : "Menu"),
           h.ul.attr("id", "site-menu").class("site-nav-links").children(
             links.map((link) =>
-              h.li.key(link.label).class(link.menuOnly && "site-nav-menu-only")
-                .children(
-                  h.a.attr("href", link.href)
-                    .on("click", SiteHeaderMessage.ClickedMenuLink())
-                    .children(link.label)
-                )
+              h.li.key(link.label).class(
+                link.menuOnly && "site-nav-menu-only",
+                link.sub !== undefined && "site-nav-has-sub"
+              ).children(
+                h.a.attr("href", link.href)
+                  .attr("aria-haspopup", link.sub !== undefined ? "true" : undefined)
+                  .on("click", SiteHeaderMessage.ClickedMenuLink())
+                  .children(link.label),
+                link.sub !== undefined &&
+                  h.ul.class("site-nav-sub").children(
+                    link.sub.map((item) =>
+                      h.li.key(item.label).children(
+                        h.a.attr("href", item.href)
+                          .on("click", SiteHeaderMessage.ClickedMenuLink())
+                          .children(item.label)
+                      )
+                    )
+                  )
+              )
             )
           )
         ),

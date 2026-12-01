@@ -433,6 +433,7 @@
 /* Dosing calculator ------------------------------------------------------- */
 
 .dose {
+  scroll-margin-top: calc(var(--nav-height) + 24px);
   max-width: 1120px;
   margin: 120px auto 0;
   padding: 0 var(--gutter);
