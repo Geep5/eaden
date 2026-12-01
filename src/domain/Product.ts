@@ -117,7 +117,7 @@ export const collections = [
 // airless pump for the cream) for the products the store sells, standing in
 // until Shopify has photos for them. Keyed by Shopify product handle.
 const bottleMocks: Readonly<Record<string, string>> = {
-  "ghk-cu": "/images/cream-ghk-cu-v2.webp",
+  "ghk-cu": "/images/cream-ghk-cu-v3.webp",
   wolverine: "/images/vial-wolverine.webp",
   tirzepatide: "/images/vial-tirzepatide.webp",
   "tirzepatide-oral": "/images/vial-tirzepatide-oral.webp",

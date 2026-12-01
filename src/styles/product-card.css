@@ -120,17 +120,15 @@
   }
 }
 
+/* Name, summary and price sit inset from both sides of the card. */
 .product-card-collection .product-card-body {
   display: grid;
   align-content: start;
   gap: 10px;
-  padding-top: 8px;
+  padding: 8px 18px 0;
 }
 
 .product-card-collection .product-card-summary {
-  /* Wraps short of the card's right edge, so the line never runs edge to
-     edge. */
-  max-width: 85%;
   line-height: 1.6;
 }
 
