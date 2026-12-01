@@ -17,6 +17,7 @@ import { NotFoundPage } from "./pages/NotFoundPage.ts"
 import { ProductPage } from "./pages/products/ProductPage.ts"
 import { SciencePage } from "./pages/science/SciencePage.ts"
 import { ShopPage } from "./pages/shop/ShopPage.ts"
+import { TermsPage } from "./pages/TermsPage.ts"
 import { AppRoute } from "./routes.ts"
 
 export const AppMessage = UiSchema.TaggedEnum({
@@ -37,6 +38,7 @@ const Page = (h: Html.H<typeof AppMessage.Type>, route: AppRoute) =>
         props: { handle: route.params.handle }
       }),
     Science: (route) => SciencePage(h, { key: AppRoute.printPath(route) }),
+    Terms: (route) => TermsPage(h, { key: AppRoute.printPath(route) }),
     Ask: (route) =>
       AskPage(h, {
         key: AppRoute.printPath(route),

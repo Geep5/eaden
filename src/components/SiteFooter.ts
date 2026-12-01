@@ -1,7 +1,7 @@
 import { Command, Component, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
-import { scienceUrl, shopUrl } from "../routes.ts"
+import { scienceUrl, shopUrl, termsUrl } from "../routes.ts"
 import { Newsletter } from "../services/Newsletter.ts"
 import { Logo } from "./Logo.ts"
 import { RevealOnView } from "./RevealOnView.ts"
@@ -89,7 +89,8 @@ export const SiteFooterNoDeps = Html.component({
             h.a.attr("href", "mailto:hello@eadenwellness.com").children(
               "Contact"
             )
-          )
+          ),
+          h.li(h.a.attr("href", termsUrl).children("Terms & Conditions"))
         )
       ),
       h.div.class("site-footer-column").children(

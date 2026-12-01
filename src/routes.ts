@@ -11,6 +11,7 @@ export const AppRoute = Route.union({
     params: { handle: Schema.String }
   }),
   Science: Route.make("/science"),
+  Terms: Route.make("/terms"),
   // `q` starts the conversation with a prompt picked elsewhere on the site.
   Ask: Route.make("/ask", { search: { q: Schema.optional(Schema.String) } }),
   // `signin=failed` after a cancelled or rejected Shopify sign-in.
@@ -23,6 +24,7 @@ export type AppRoute = typeof AppRoute.Type
 
 export const homeUrl = AppRoute.print(AppRoute.Home())
 export const scienceUrl = AppRoute.print(AppRoute.Science())
+export const termsUrl = AppRoute.print(AppRoute.Terms())
 export const shopUrl = (collection?: string | null) =>
   AppRoute.print(
     AppRoute.Shop({ search: collection == null ? {} : { collection } })
