@@ -80,6 +80,7 @@ const HoldScrollForTitle = Mount.make(
 // The promise, one phrase at a time, large and centred: each comes up out of
 // a blur, holds, and gives way to the next, on a loop (see .home-hero-title).
 const titlePhrases = [
+  "Revolutionizing",
   "The Future of Health",
   "Working with Nature",
   "And",

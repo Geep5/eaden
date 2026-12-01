@@ -53,7 +53,7 @@
 
 /* One phrase at a time, stacked in the same spot: each rises out of a blur,
    holds, and blurs away as the next arrives, on a loop of
-   --phrase-time x 5 (one slot per phrase). With reduced motion the phrases simply stack. */
+   --phrase-time x 6 (one slot per phrase). With reduced motion the phrases simply stack. */
 .home-hero-title {
   --phrase-time: 2.8s;
   position: relative;
@@ -71,15 +71,15 @@
 .home-hero-title-part {
   grid-area: 1 / 1;
   opacity: 0;
-  animation: home-hero-phrase calc(var(--phrase-time) * 5) ease-in-out
+  animation: home-hero-phrase calc(var(--phrase-time) * 6) ease-in-out
     calc(0.4s + var(--phrase-time) * var(--i)) infinite both;
 }
 
 @keyframes home-hero-phrase {
   0% { opacity: 0; filter: blur(10px); transform: translateY(14px); }
-  5.6% { opacity: 1; filter: blur(0); transform: none; }
-  16% { opacity: 1; filter: blur(0); transform: none; }
-  20% { opacity: 0; filter: blur(10px); transform: translateY(-10px); }
+  4.7% { opacity: 1; filter: blur(0); transform: none; }
+  13.3% { opacity: 1; filter: blur(0); transform: none; }
+  16.7% { opacity: 0; filter: blur(10px); transform: translateY(-10px); }
   100% { opacity: 0; filter: blur(10px); transform: translateY(-10px); }
 }
 
