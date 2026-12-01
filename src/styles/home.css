@@ -51,34 +51,46 @@
   background: rgb(0 0 0 / 0.4);
 }
 
+/* One phrase at a time, stacked in the same spot: each rises out of a blur,
+   holds, and blurs away as the next arrives, on a loop of
+   --phrase-time x 4. With reduced motion the phrases simply stack. */
 .home-hero-title {
+  --phrase-time: 2.8s;
   position: relative;
-  /* Sits a little below centre. */
-  top: 6vh;
   z-index: 4;
+  display: grid;
+  width: 100%;
   padding: 0 var(--home-gutter);
-  font-size: clamp(21px, 1.94vw, 28px);
+  font-size: clamp(40px, 7vw, 104px);
   font-weight: 300;
-  line-height: 1.6;
-  letter-spacing: 0.03em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-align: center;
-  /* Fades up as the page first opens. */
-  animation: home-hero-title-in 3200ms ease-in-out 400ms both;
 }
 
-/* Each phrase keeps its words together, so a narrow window breaks the title
-   between phrases rather than leaving a word on its own. */
 .home-hero-title-part {
-  white-space: nowrap;
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: home-hero-phrase calc(var(--phrase-time) * 4) ease-in-out
+    calc(0.4s + var(--phrase-time) * var(--i)) infinite both;
 }
 
-@keyframes home-hero-title-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+@keyframes home-hero-phrase {
+  0% { opacity: 0; filter: blur(10px); transform: translateY(14px); }
+  7% { opacity: 1; filter: blur(0); transform: none; }
+  20% { opacity: 1; filter: blur(0); transform: none; }
+  25% { opacity: 0; filter: blur(10px); transform: translateY(-10px); }
+  100% { opacity: 0; filter: blur(10px); transform: translateY(-10px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-hero-title {
+    font-size: clamp(30px, 4.4vw, 64px);
+  }
+
+  .home-hero-title-part {
+    grid-area: auto;
+    opacity: 1;
     animation: none;
   }
 }
@@ -880,14 +892,6 @@
   .home-hero-links {
     bottom: 72px;
     gap: 12px 28px;
-  }
-
-  .home-hero-title-part {
-    display: block;
-  }
-
-  .home-hero-title br {
-    display: none;
   }
 
   .home-ghk-notes {

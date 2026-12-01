@@ -4,7 +4,7 @@ import { Effect, Queue, Schema, Stream } from "effect"
 import { scienceUrl, shopUrl } from "../../routes.ts"
 
 // The full-viewport hero: a dissolving slideshow under a dark veil, the
-// two-line promise centred and two mono links bottom left. It is its own
+// promise centred one phrase at a time and two mono links bottom left. It is its own
 // component so a slide change re-renders only the hero.
 
 const slides = [
@@ -43,17 +43,20 @@ const scrollKeys: Readonly<Record<string, true>> = {
   " ": true
 }
 
-// Holds the page still while the title fades in on arrival at the top, so the
-// visitor sees it whole before scrolling on. Wheel, touch and scroll keys are
-// swallowed until the title's entrance animation ends; nothing is held when
-// the visitor arrives part way down or the animation has already finished.
+// Holds the page still while the title's first phrase comes up on arrival at
+// the top, so the visitor sees it before scrolling on. Wheel, touch and
+// scroll keys are swallowed for that long; nothing is held when the visitor
+// arrives part way down or has asked for reduced motion (no animations).
+const TITLE_HOLD_MS = 3200
+
 const HoldScrollForTitle = Mount.make(
   "HoldScrollForTitle",
   {},
   (node: HTMLElement) =>
     Effect.callback<typeof Component.noop>(() => {
-      const entrance = node.getAnimations()
-      if (window.scrollY > 0 || entrance.length === 0) return Effect.void
+      if (window.scrollY > 0 || node.getAnimations({ subtree: true }).length === 0) {
+        return Effect.void
+      }
       const block = (event: Event) => {
         if (!(event instanceof KeyboardEvent) || scrollKeys[event.key]) {
           event.preventDefault()
@@ -61,6 +64,7 @@ const HoldScrollForTitle = Mount.make(
       }
       const options = { passive: false }
       const release = () => {
+        window.clearTimeout(timer)
         window.removeEventListener("wheel", block)
         window.removeEventListener("touchmove", block)
         window.removeEventListener("keydown", block)
@@ -68,13 +72,19 @@ const HoldScrollForTitle = Mount.make(
       window.addEventListener("wheel", block, options)
       window.addEventListener("touchmove", block, options)
       window.addEventListener("keydown", block)
-      Promise.all(entrance.map((animation) => animation.finished)).then(
-        release,
-        release
-      )
+      const timer = window.setTimeout(release, TITLE_HOLD_MS)
       return Effect.sync(release)
     })
 )
+
+// The promise, one phrase at a time, large and centred: each comes up out of
+// a blur, holds, and gives way to the next, on a loop (see .home-hero-title).
+const titlePhrases = [
+  "The Future of Health",
+  "Working with Nature",
+  "& Your Own Body's",
+  "Intelligence."
+] as const
 
 export const HomeHeroModel = Schema.Struct({
   slide: Schema.Number,
@@ -155,17 +165,10 @@ export const HomeHero = Html.component({
         h.div.class("home-hero-veil").attr("aria-hidden", "true"),
         h.h1.attr("id", "home-hero-title").class("home-hero-title")
           .onMount(HoldScrollForTitle()).children(
-            // Two lines wide, three on phones (see .home-hero-title-part).
-            h.span.class("home-hero-title-part").children(
-              "The Future of Health"
-            ),
-            " ",
-            h.span.class("home-hero-title-part").children(
-              "Working with Nature"
-            ),
-            h.br,
-            h.span.class("home-hero-title-part").children(
-              "& Your Own Body's Intelligence."
+            titlePhrases.map((phrase, index) =>
+              h.span.key(phrase).class("home-hero-title-part")
+                .style({ "--i": String(index) })
+                .children(phrase, index < titlePhrases.length - 1 && " ")
             )
           ),
         h.nav.class("home-hero-links").attr("aria-label", "Get started")
