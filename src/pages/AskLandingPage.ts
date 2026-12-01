@@ -1,11 +1,12 @@
-import { AskPortrait } from "#components/AskConcierge"
 import { Head } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Schema } from "effect"
-import { askUrl } from "../routes.ts"
+import { AskEaden } from "./home/HomeSections.ts"
 
-// "Ask EADÉN": what the concierge is, what it helps with, and ways into the
-// conversation (/ask), which the top navigation leads here first.
+// "Ask EADÉN", from the top navigation: opens with the home page's "Where
+// would you like to begin?" section (its button and prompts lead into the
+// chat at /ask), then what she helps with. The floating Ask EADÉN card
+// appears once that opening section is scrolled past.
 
 const helps = [
   {
@@ -25,15 +26,6 @@ const helps = [
   }
 ] as const
 
-const examples = [
-  "Which peptides match my goals?",
-  "Compare BPC-157 and TB-500",
-  "What should I know about tirzepatide?",
-  "Help me prepare for my consultation"
-] as const
-
-const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
-
 export const AskLandingPage = Html.component({
   name: "AskLandingPage",
   model: Schema.Null,
@@ -44,36 +36,7 @@ export const AskLandingPage = Html.component({
   head: () => [Head.title("Ask EADÉN")],
   view: (h) =>
     h.main.class("page ask-landing").children(
-      h.section.class("ask-landing-hero").attr(
-        "aria-labelledby",
-        "ask-landing-title"
-      ).children(
-        h.div.class("ask-landing-copy").children(
-          h.p.class("ask-landing-eyebrow eyebrow").children(
-            h.span.class("status-dot").attr("aria-hidden", "true"),
-            "AI-powered peptide guidance"
-          ),
-          h.h1.attr("id", "ask-landing-title").class("ask-landing-title")
-            .children("Ask EADÉN"),
-          h.p.class("ask-landing-lead").children(
-            "Your personal guide to peptides, on call around the clock."
-          ),
-          h.p.class("ask-landing-body").children(
-            "Ask EADÉN is an AI concierge that helps you explore peptides in plain language. Share your goals or a question, and she'll help you understand your options and prepare for an informed conversation with your licensed provider."
-          ),
-          h.a.attr("href", askUrl()).class("ask-landing-cta").children(
-            "Start a conversation",
-            h.svg.attrs({
-              viewBox: "0 0 20 20",
-              fill: "none",
-              stroke: "currentColor",
-              "stroke-width": "1.5",
-              "aria-hidden": "true"
-            }).children(h.path.attr("d", "M3 10h13M11 4.5 16.5 10 11 15.5"))
-          )
-        ),
-        AskPortrait(h, "ask-landing-portrait")
-      ),
+      AskEaden(h, true),
       h.section.class("ask-landing-helps").attr(
         "aria-labelledby",
         "ask-landing-helps-title"
@@ -89,31 +52,6 @@ export const AskLandingPage = Html.component({
               ),
               h.h3.class("ask-landing-help-title").children(help.title),
               h.p.class("ask-landing-help-body").children(help.body)
-            )
-          )
-        )
-      ),
-      h.section.class("ask-landing-examples").attr(
-        "aria-labelledby",
-        "ask-landing-examples-title"
-      ).children(
-        h.h2.attr("id", "ask-landing-examples-title").class(
-          "ask-landing-section-title"
-        ).children("Try asking"),
-        h.ul.class("ask-landing-example-list").children(
-          examples.map((example) =>
-            h.li.key(example).children(
-              h.a.attr("href", askUrl(example)).class("ask-landing-example")
-                .children(
-                  example,
-                  h.svg.attrs({
-                    viewBox: "0 0 20 20",
-                    fill: "none",
-                    stroke: "currentColor",
-                    "stroke-width": "1.5",
-                    "aria-hidden": "true"
-                  }).children(h.path.attr("d", arrowUpRight))
-                )
             )
           )
         ),

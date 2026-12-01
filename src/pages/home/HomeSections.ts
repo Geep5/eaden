@@ -264,8 +264,10 @@ const prompts = [
   "Help me prepare for my consultation"
 ] as const
 
-export const AskEaden = <M>(h: Html.H<M>) =>
-  h.section.class("home-ask").attr("aria-labelledby", "home-ask-title")
+// `standalone`: the opening of the Ask EADÉN page, with its title as the
+// page's heading and a larger button into the chat.
+export const AskEaden = <M>(h: Html.H<M>, standalone = false) =>
+  h.section.class("home-ask", standalone && "home-ask-standalone").attr("aria-labelledby", "home-ask-title")
     .children(
       h.div.class("home-ask-inner").children(
         h.div.class("home-ask-copy").children(
@@ -276,16 +278,20 @@ export const AskEaden = <M>(h: Html.H<M>) =>
           h.p.class("home-ask-lead").children(
             "Personalized guidance, grounded in your goals."
           ),
-          h.h2.attr("id", "home-ask-title").class("home-ask-title").children(
-            "Where would you",
-            h.br,
-            "like to begin?"
-          ),
+          (standalone ? h.h1 : h.h2).attr("id", "home-ask-title")
+            .class("home-ask-title").children(
+              "Where would you",
+              h.br,
+              "like to begin?"
+            ),
           h.p.class("home-ask-body").children(
             "Choose a prompt or ask in your own words. I'll help you explore your options and prepare for an informed conversation with your provider."
           ),
-          h.a.attr("href", askUrl()).class("home-ask-cta").children(
-            "Ask Eadén anything",
+          h.a.attr("href", askUrl()).class(
+            "home-ask-cta",
+            standalone && "home-ask-cta-large"
+          ).children(
+            standalone ? "Ask EADÉN" : "Ask Eadén anything",
             ArrowIcon(h, arrowRight)
           )
         ),

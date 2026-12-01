@@ -347,83 +347,28 @@
 /* Ask EADÉN landing page --------------------------------------------------- */
 
 .ask-landing {
-  padding: calc(var(--nav-height) + 56px) var(--gutter) 120px;
+  padding: var(--nav-height) 0 120px;
+  background: #f0f0f0;
 }
 
-.ask-landing-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
-  gap: 64px;
-  align-items: center;
-  max-width: 1120px;
-  margin: 0 auto;
-}
-
-.ask-landing-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ask-landing-title {
-  margin-top: 20px;
-  font-size: clamp(44px, 6vw, 84px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.ask-landing-lead {
-  margin-top: 22px;
-  font-size: clamp(20px, 2vw, 26px);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-.ask-landing-body {
-  max-width: 480px;
-  margin-top: 16px;
-  color: #6b6b6b;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.ask-landing-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  height: 56px;
-  margin-top: 36px;
-  padding: 0 26px;
-  border-radius: 999px;
+.home-ask-cta-large {
+  gap: 32px;
+  height: 72px;
+  padding: 0 34px;
   background: var(--black);
   color: var(--white);
-  font-size: 16px;
-  transition: opacity 160ms var(--ease);
+  font-size: 22px;
+  font-weight: 500;
 }
 
-.ask-landing-cta:hover {
-  opacity: 0.85;
+.home-ask-cta-large:hover {
+  background: #2a2a2a;
 }
 
-.ask-landing-cta svg {
-  width: 18px;
-  height: 18px;
-}
-
-.ask-landing-portrait {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  border-radius: 36px;
-  background: var(--white);
-}
-
-.ask-landing-helps,
-.ask-landing-examples {
+.ask-landing-helps {
   max-width: 1120px;
-  margin: 120px auto 0;
+  margin: 40px auto 0;
+  padding: 0 var(--gutter);
 }
 
 .ask-landing-section-title {
@@ -465,37 +410,8 @@
   line-height: 1.5;
 }
 
-.ask-landing-example-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 32px;
-  padding: 0;
-  list-style: none;
-}
-
-.ask-landing-example {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 20px;
-  border-radius: 999px;
-  background: #e8e8e8;
-  font-size: 15px;
-  transition: background-color 160ms var(--ease);
-}
-
-.ask-landing-example:hover {
-  background: #dcdcdc;
-}
-
-.ask-landing-example svg {
-  width: 14px;
-  height: 14px;
-}
-
 .ask-landing-note {
-  margin-top: 40px;
+  margin-top: 56px;
   color: #8a8a8a;
   font-size: 11px;
   text-transform: uppercase;
@@ -503,22 +419,13 @@
 }
 
 @media (max-width: 800px) {
-  .ask-landing-hero {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .ask-landing-portrait {
-    max-width: 360px;
+  .home-ask-cta-large {
+    height: 64px;
+    font-size: 19px;
   }
 
   .ask-landing-help-list {
     grid-template-columns: 1fr;
     gap: 28px;
-  }
-
-  .ask-landing-helps,
-  .ask-landing-examples {
-    margin-top: 80px;
   }
 }
