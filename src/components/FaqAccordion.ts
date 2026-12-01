@@ -84,7 +84,7 @@ export const GeneralQuestions = <M>(h: Html.H<M>, options: {
     "product-questions"
   ).children(
     h.h2.attr("id", "general-questions-title").class(
-      "product-questions-title mono"
+      "product-questions-title"
     ).children("Frequently asked questions"),
     FaqAccordion(h, {
       key: "questions",

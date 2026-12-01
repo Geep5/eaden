@@ -8,7 +8,7 @@ export const HealthGuide = <M>(h: Html.H<M>) =>
   h.section.class("health-guide").attr("aria-labelledby", "health-guide-title")
     .attr("data-header-tone", "light")
     .children(
-      h.h2.attr("id", "health-guide-title").class("health-guide-title mono")
+      h.h2.attr("id", "health-guide-title").class("health-guide-title")
         .children("Health Guide"),
       h.ul.class("health-guide-cards").children(
         guideArticles.map((article) =>
