@@ -354,24 +354,30 @@ const entries = [
 export const upcoming: ReadonlyArray<{
   readonly product: Product
   readonly collections: ReadonlyArray<string>
-}> = entries.map(({ collections, ...entry }) => ({
-  product: {
-    ...entry,
-    price: { amount: "249.00", currencyCode: "USD" },
-    image: bottleMock(entry.handle, entry.title),
-    variantId: null,
-    availableForSale: false,
-    // A taller render of the same vial, sized for the page's gallery panel.
-    images: [{
-      url: `/images/vial-${entry.handle}-page.webp`,
-      alt: `${entry.title} vial`,
-      width: 996,
-      height: 1245
-    }],
-    rating: null,
-    galleryCaptions: [],
-    results: null,
-    story: null
-  },
-  collections
-}))
+}> = entries.map(({ collections, ...entry }) => {
+  const image = bottleMock(entry.handle, entry.title)
+  return {
+    product: {
+      ...entry,
+      price: { amount: "249.00", currencyCode: "USD" },
+      image,
+      variantId: null,
+      availableForSale: false,
+      // A taller render of the same bottle (its file name plus `-page`),
+      // sized for the page's gallery panel.
+      images: image === null
+        ? []
+        : [{
+          ...image,
+          url: image.url.replace(/\.webp$/, "-page.webp"),
+          width: 996,
+          height: 1245
+        }],
+      rating: null,
+      galleryCaptions: [],
+      results: null,
+      story: null
+    },
+    collections
+  }
+})

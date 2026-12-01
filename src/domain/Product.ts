@@ -127,8 +127,8 @@ const bottleMocks: Readonly<Record<string, string>> = {
   kpv: "/images/vial-kpv.webp",
   "mots-c": "/images/vial-mots-c.webp",
   "pt-141": "/images/vial-pt-141.webp",
-  "pt-141-nasal-spray": "/images/vial-pt-141-nasal-spray.webp",
-  "oxytocin-nasal-spray": "/images/vial-oxytocin-nasal-spray.webp"
+  "pt-141-nasal-spray": "/images/spray-pt-141-nasal-spray.webp",
+  "oxytocin-nasal-spray": "/images/spray-oxytocin-nasal-spray.webp"
 }
 
 export const bottleMock = (handle: string, title: string): Image | null => {
