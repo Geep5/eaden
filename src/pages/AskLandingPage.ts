@@ -1,6 +1,7 @@
 import { Head } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Schema } from "effect"
+import { DoseCalculator } from "#components/DoseCalculator"
 import { AskEaden } from "./home/HomeSections.ts"
 
 // "Ask EADÉN", from the top navigation: opens with the home page's "Where
@@ -58,6 +59,7 @@ export const AskLandingPage = Html.component({
         h.p.class("ask-landing-note mono").children(
           "Educational guidance only, not medical advice. Your licensed provider makes all treatment decisions."
         )
-      )
+      ),
+      DoseCalculator(h, {})
     )
 })
