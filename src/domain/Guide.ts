@@ -105,7 +105,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "How to store peptide vials before and after mixing, how long they last in the fridge, what to avoid, and how to travel with them.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-glass-plinth.webp", alt: "A slender glass vessel on a plinth in cool light" },
+    image: { url: "/images/guide-amber-oil-cells.webp", alt: "Amber oil droplets clustered in liquid" },
     intro:
       "Peptides are delicate molecules. Heat, light, freezing and shaking can all break them down, so how you store them matters as much as how you take them. Your pharmacy label is the final word for your prescription; these are the general rules.",
     sections: [
@@ -222,7 +222,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       "How injectable and oral tirzepatide compare: how each is taken, what the research covers, how the body absorbs them, and how to choose with your provider.",
     date: "Dec 2026",
     published: "2026-12-01",
-    image: { url: "/images/guide-collarbone-warm.webp", alt: "Neck and collarbone in warm, soft light" },
+    image: { url: "/images/guide-sunlit-face.webp", alt: "A face crossed by a band of warm sunlight" },
     intro:
       "Tirzepatide is best known as a once-weekly injection, and oral forms are now prepared by compounding pharmacies for people who\u2019d rather avoid needles. Here is how they compare.",
     sections: [
