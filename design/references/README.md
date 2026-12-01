@@ -23,3 +23,4 @@ on the site.
 | leaf-underside-yellow-veins.png | Leaf underside with yellow veins | Reference |
 | cosmos-mona-kuhn-philipp-ii-hands-bw.png | Mona Kuhn, "Philipp II" (1997): two people's arms and hands side by side, soft black and white (cosmos.so/e/1188511777) | Reference only (fine-art copyright) |
 | cosmos-niki-victoria-water-bw.png | Woman floating head back in still water, soft black and white, model Niki Victoria (cosmos.so/e/757289484) | Reference only |
+| cosmos-getty-woman-floating-water-color.png | Woman floating face up in clear shallow water, eyes closed, warm natural color; Getty Images (cosmos.so/e/749538067) | Reference only (Getty: licensable) |
