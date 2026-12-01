@@ -47,8 +47,9 @@ const FloatAskConcierge = Mount.make(
       const measure = () => {
         frame = 0
         const section = document.querySelector(".home-ask")
-        const passed = section === null ||
-          section.getBoundingClientRect().bottom < 0
+        // The Ask EADÉN landing page is all about her: no floating copy.
+        const passed = document.querySelector(".ask-landing") === null &&
+          (section === null || section.getBoundingClientRect().bottom < 0)
         node.setAttribute(
           "data-state",
           passed && state !== "gone" ? state : "hidden"
