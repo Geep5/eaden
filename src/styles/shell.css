@@ -99,14 +99,17 @@
   position: relative;
 }
 
-/* Styled like the phone menu: a black panel, white links, left aligned. */
+/* Styled like the phone menu: a black panel, white links, left aligned.
+   Links run four down, then across into further columns. */
 .site-nav-sub {
   position: absolute;
   top: calc(100% + 14px);
   left: -24px;
   display: grid;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
   justify-items: start;
-  gap: 20px;
+  gap: 20px 56px;
   min-width: 270px;
   padding: 24px 24px 28px;
   background: var(--black);
@@ -177,6 +180,8 @@
     position: static;
     min-width: 0;
     margin-top: 12px;
+    grid-template-rows: none;
+    grid-auto-flow: row;
     padding: 0 0 0 16px;
     background: none;
     opacity: 1;
