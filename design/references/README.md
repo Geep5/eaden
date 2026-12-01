@@ -28,3 +28,7 @@ on the site.
 | cosmos-woman-lily-pads-pond.png | Woman waist-deep in a dark pond among lily pads, head tilted back, deep greens (cosmos.so/e/934302668) | Reference only (photographer uncredited) |
 | cosmos-ginkgo-leaf-macro-sage.png | Ginkgo leaf close-up, fine radiating veins, deep green on pale sage (cosmos.so/e/458438990); also on Kimbele's Cosmos board "Peptides" (@kimbelfarwell) | Reference only |
 | cosmos-nacho-frias-skin-closeup.png | Abstract close-up of warm bare skin, soft light over a shoulder curve, tiny freckles; Nacho Frias (cosmos.so/e/199702850) | Reference only (photographer copyright) |
+| skin-nose-neck-dewy-closeup.png | Extreme close-up under the nose and down the neck, dewy glowing skin on white | Reference |
+| skin-shoulder-dewy-bronze.png | Dewy bronze shoulder and neck against pale grey, crisp skin texture | Reference |
+| armra-revival-of-health-skin-droplets.png | ARMRA ad: water droplets on warm skin, spaced serif "YOUR REVIVAL OF HEALTH" in pale yellow | Reference only (competitor ad) |
+| cosmos-glass-water-hand-campaign.png | Campaign carousel: water dropping into a glass on an open palm, words spaced across the frame, deep green film tones (cosmos.so/e/435455087, on Kimbele's "Peptides" board) | Reference only |
