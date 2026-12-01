@@ -11,8 +11,8 @@ import { scienceUrl, shopUrl } from "../../routes.ts"
 const slides = [
   "portrait-hands-on-head",
   "amber-bubbles",
-  "man-hands-on-head-bw",
   "vial-tilted",
+  "man-hands-on-head-bw",
   "leaf-airy"
 ] as const
 
