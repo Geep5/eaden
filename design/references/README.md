@@ -21,3 +21,5 @@ on the site.
 | leaf-skeleton-pale.png | Translucent skeleton leaf | Direction for the hero "Intelligence" frame (now a crisp licensed Unsplash leaf, public/images/leaf-skeleton-crisp.webp) |
 | leaf-round-deep-green.png | Round deep green leaf on cream | Tried in the hero, replaced |
 | leaf-underside-yellow-veins.png | Leaf underside with yellow veins | Reference |
+| cosmos-mona-kuhn-philipp-ii-hands-bw.png | Mona Kuhn, "Philipp II" (1997): two people's arms and hands side by side, soft black and white (cosmos.so/e/1188511777) | Reference only (fine-art copyright) |
+| cosmos-niki-victoria-water-bw.png | Woman floating head back in still water, soft black and white, model Niki Victoria (cosmos.so/e/757289484) | Reference only |
