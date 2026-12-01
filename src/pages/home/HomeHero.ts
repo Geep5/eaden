@@ -13,7 +13,7 @@ const slides = [
   "man-hands-on-head-bw",
   "hero-spine-light",
   "vial-tilted",
-  "leaf-round"
+  "leaf-skeleton"
 ] as const
 
 // Reports whether the visitor asked for reduced motion, now and on change.
