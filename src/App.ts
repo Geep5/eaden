@@ -1,4 +1,5 @@
 import { GetCart } from "#queries/GetCart"
+import { ListProducts } from "#queries/ListProducts"
 import { Component, Head, Router, UiSchema } from "@effect/ui"
 import { Html, HtmlHead } from "@effect/ui/html"
 import { Schema } from "effect"
@@ -132,5 +133,10 @@ export const AppNoDeps = Html.component({
 
 // The root owns the visitor's cart for the life of the page.
 export const App = AppNoDeps.pipe(
-  Component.provide([AddToCart.layer, UpdateCartLine.layer, GetCart.layer])
+  Component.provide([
+    AddToCart.layer,
+    UpdateCartLine.layer,
+    GetCart.layer,
+    ListProducts.layer
+  ])
 )

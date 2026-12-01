@@ -1,9 +1,17 @@
 import { GetCart } from "#queries/GetCart"
+import { ListProducts } from "#queries/ListProducts"
 import { Component, Mount, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
-import { accountUrl, askEadenUrl, homeUrl, scienceUrl, shopUrl } from "../routes.ts"
+import {
+  accountUrl,
+  askEadenUrl,
+  homeUrl,
+  productUrl,
+  scienceUrl,
+  shopUrl
+} from "../routes.ts"
 import { CartProvider, CartProviderMessage } from "./CartProvider.ts"
 import { Logo } from "./Logo.ts"
 
@@ -63,6 +71,8 @@ export const SiteHeader = Html.component({
   model: Schema.Struct({ menuOpen: Schema.Boolean }),
   message: SiteHeaderMessage,
   queries: {
+    // Every product, for the Shop drop-down.
+    products: { query: ListProducts, args: () => ({ collection: null }) },
     cart: {
       query: GetCart,
       args: ({ props }) =>
@@ -85,16 +95,27 @@ export const SiteHeader = Html.component({
     const count = AsyncResult.isSuccess(h.queries.cart)
       ? h.queries.cart.value?.totalQuantity ?? 0
       : 0
-    // Account sits by the cart on desktop and in the menu on phones. Ask
-    // EADÉN opens a drop-down on hover (desktop) and lists its pages
-    // indented in the phone menu.
+    const products = AsyncResult.isSuccess(h.queries.products)
+      ? h.queries.products.value.map((product) => ({
+        href: productUrl(product.handle),
+        label: product.title
+      }))
+      : []
+    // Account sits by the cart on desktop and in the menu on phones. Shop
+    // (every product) and Ask EADÉN (its pages) open a drop-down on hover
+    // on desktop and list their links indented in the phone menu.
     const links: ReadonlyArray<{
       readonly href: string
       readonly label: string
       readonly menuOnly: boolean
       readonly sub?: ReadonlyArray<{ readonly href: string; readonly label: string }>
     }> = [
-      { href: shopUrl(), label: "Shop", menuOnly: false },
+      {
+        href: shopUrl(),
+        label: "Shop",
+        menuOnly: false,
+        ...(products.length > 0 ? { sub: products } : {})
+      },
       { href: scienceUrl, label: "Science", menuOnly: false },
       { href: aboutUrl, label: "About", menuOnly: false },
       {
