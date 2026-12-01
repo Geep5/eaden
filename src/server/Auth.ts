@@ -72,7 +72,7 @@ const signInEmail = (url: string) => `<!doctype html>
     </td></tr>
     <tr><td style="padding:40px 40px 8px;font-family:Helvetica,Arial,sans-serif;color:#111111;">
       <p style="margin:0 0 14px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#707070;">Sign in</p>
-      <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;font-weight:400;letter-spacing:-0.3px;">Welcome back.</h1>
+      <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;font-weight:400;letter-spacing:-0.3px;">Your sign-in link</h1>
       <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#444444;">Tap the button below to sign in to your EADÉN account. The link works once and expires in 10 minutes.</p>
     </td></tr>
     <tr><td style="padding:0 40px;">
