@@ -57,24 +57,81 @@
 .account-email-form {
   display: grid;
   gap: 10px;
-  max-width: 440px;
-  margin-top: 8px;
 }
 
-.account-email-row {
-  display: flex;
-  gap: 8px;
-}
-
-.account-email-row input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px 14px;
+.account-email-form input[type="email"] {
+  width: 100%;
+  padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 0;
   font: inherit;
   font-size: 15px;
+  text-align: center;
   background: transparent;
+}
+
+.account-email-form input[type="email"]:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+/* Signed out: one centered column, like a hosted sign-in, in the site's
+   own type and black/hairline language. */
+.account-page:has(.account-signin) {
+  max-width: none;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+}
+
+.account-signin {
+  width: 100%;
+  max-width: 400px;
+  justify-items: stretch;
+}
+
+.account-signin .account-lede {
+  margin-inline: auto;
+}
+
+.account-signin .account-notice,
+.account-signin .account-sent,
+.account-signin .account-passkey {
+  justify-self: center;
+}
+
+.account-signin-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+}
+
+.account-signin-button svg {
+  flex: none;
+  padding: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-sizing: content-box;
+}
+
+.account-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.account-divider::before,
+.account-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
 }
 
 .account-passkey {

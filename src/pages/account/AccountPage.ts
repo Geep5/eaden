@@ -96,7 +96,7 @@ const SignIn = (
   notice: typeof Notice.Type,
   passkey: typeof PasskeyStatus.Type
 ) =>
-  h.div.class("account-panel").children(
+  h.div.class("account-panel account-signin").children(
     h.h1.class("account-title").children("Sign in"),
     h.p.class("account-lede").children(
       "Sign in to see your orders and check out faster."
@@ -116,30 +116,40 @@ const SignIn = (
     methods.google &&
       // A full page load: Google hosts its own sign-in.
       h.a.attrs({ href: googleLoginUrl(accountUrl), target: "_top" })
-        .class("button button-primary account-action")
-        .children("Continue with Google"),
+        .class("button button-primary account-signin-button")
+        .children(
+          h.svg.attrs({ viewBox: "0 0 18 18", width: "16", height: "16", "aria-hidden": "true" })
+            .children(
+              h.path.attrs({ fill: "#4285F4", d: "M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" }),
+              h.path.attrs({ fill: "#34A853", d: "M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z" }),
+              h.path.attrs({ fill: "#FBBC05", d: "M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z" }),
+              h.path.attrs({ fill: "#EA4335", d: "M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z" })
+            ),
+          "Continue with Google"
+        ),
+    methods.google && methods.email &&
+      h.p.class("account-divider").attr("aria-hidden", "true").children(
+        h.span("or")
+      ),
     methods.email &&
       // A plain POST form: the router leaves it to the browser.
       h.form.attrs({ method: "post", action: emailLoginPath }).class(
         "account-email-form"
       ).children(
         h.input.attrs({ type: "hidden", name: "return_to", value: accountUrl }),
-        h.label.attr("for", "account-email").class("eyebrow").children(
-          "Or get a sign-in link"
+        h.label.attr("for", "account-email").class("sr-only").children(
+          "Email address"
         ),
-        h.div.class("account-email-row").children(
-          h.input.attrs({
-            id: "account-email",
-            type: "email",
-            name: "email",
-            autocomplete: "email webauthn",
-            placeholder: "Email address",
-            required: ""
-          }),
-          h.button.attr("type", "submit").class("button button-quiet").children(
-            "Email me a link"
-          )
-        )
+        h.input.attrs({
+          id: "account-email",
+          type: "email",
+          name: "email",
+          autocomplete: "email webauthn",
+          placeholder: "Email address",
+          required: ""
+        }),
+        h.button.attr("type", "submit").class("button button-quiet account-signin-button")
+          .children("Email me a sign-in link")
       ),
     h.button.attr("type", "button").class("account-passkey link-underline")
       .prop("disabled", passkey === "Working")
