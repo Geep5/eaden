@@ -22,7 +22,7 @@ import { Logo } from "./Logo.ts"
 export const aboutUrl = `${homeUrl}#about`
 
 // Sets `data-tone` on the header from the section under its middle, on
-// scroll, resize and page changes. Before it runs (server render, no JS) the
+// scroll, resize, page changes and when a section changes its tone. Before it runs (server render, no JS) the
 // header falls back to `mix-blend-mode: difference` in CSS.
 const TrackHeaderTone = Mount.make(
   "TrackHeaderTone",
@@ -45,7 +45,8 @@ const TrackHeaderTone = Mount.make(
       const pages = new MutationObserver(schedule)
       pages.observe(document.getElementById("main") ?? document.body, {
         childList: true,
-        subtree: true
+        subtree: true,
+        attributeFilter: ["data-header-tone"]
       })
       window.addEventListener("scroll", schedule, { passive: true })
       window.addEventListener("resize", schedule)

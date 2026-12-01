@@ -139,7 +139,10 @@ export const HomeHero = Html.component({
     const shown = moving
       ? [...new Set([previous, model.slide, next])].sort((a, b) => a - b)
       : [model.slide]
-    return h.section.class("home-hero").attr("data-header-tone", "light")
+    // The pale leaf takes dark type: title, links and the header over it.
+    const pale = slides[model.slide] === "leaf-skeleton"
+    return h.section.class("home-hero")
+      .attr("data-header-tone", pale ? "dark" : "light")
       .attr("data-slide", slides[model.slide])
       .attr("aria-labelledby", "home-hero-title")
       .onMount(
