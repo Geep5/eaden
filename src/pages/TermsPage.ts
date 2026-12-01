@@ -88,8 +88,7 @@ const sections: ReadonlyArray<{
   {
     "title": "11. Website content and intellectual property",
     "paragraphs": [
-      "EADÉN and its licensors own the site content, including our name, logos, photographs, design, and educational materials. Rimo and other technology providers retain their rights in their software. You may use the site for personal, lawful purposes and save materials provided for your own care. Other copying, publication, resale, or commercial use requires the rights holder’s written permission, except as permitted by law.",
-      "Photo credit: the backlit leaf on our home page is “Dodonaea viscosa leaf backlit veins” by Forest and Kim Starr, used under the Creative Commons Attribution 3.0 United States license (creativecommons.org/licenses/by/3.0/us)."
+      "EADÉN and its licensors own the site content, including our name, logos, photographs, design, and educational materials. Rimo and other technology providers retain their rights in their software. You may use the site for personal, lawful purposes and save materials provided for your own care. Other copying, publication, resale, or commercial use requires the rights holder’s written permission, except as permitted by law."
     ]
   },
   {

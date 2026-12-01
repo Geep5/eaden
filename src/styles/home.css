@@ -51,11 +51,11 @@
   background: rgb(0 0 0 / 0.4);
 }
 
-/* One phrase at a time, stacked in the same spot: each rises out of a blur,
-   holds, and blurs away as the next arrives, on a loop of
-   --phrase-time x 5 (one slot per phrase). With reduced motion the phrases simply stack. */
+/* One phrase at a time, stacked in the same spot and changing with the
+   slides: the active phrase rises out of a blur, the previous one blurs away
+   upwards. The title fades up as the page first opens. With reduced motion
+   the phrases simply stack. */
 .home-hero-title {
-  --phrase-time: 2.8s;
   position: relative;
   z-index: 4;
   display: grid;
@@ -69,32 +69,45 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
+  animation: home-hero-title-in 1200ms ease-out 200ms both;
 }
 
 .home-hero-title-part {
   grid-area: 1 / 1;
   opacity: 0;
-  animation: home-hero-phrase calc(var(--phrase-time) * 5) ease-in-out
-    calc(0.4s + var(--phrase-time) * var(--i)) infinite both;
+  filter: blur(10px);
+  transform: translateY(14px);
+  transition: opacity 700ms ease-in-out, filter 700ms ease-in-out,
+    transform 700ms ease-in-out;
 }
 
-@keyframes home-hero-phrase {
-  0% { opacity: 0; filter: blur(10px); transform: translateY(14px); }
-  5.6% { opacity: 1; filter: blur(0); transform: none; }
-  16% { opacity: 1; filter: blur(0); transform: none; }
-  20% { opacity: 0; filter: blur(10px); transform: translateY(-10px); }
-  100% { opacity: 0; filter: blur(10px); transform: translateY(-10px); }
+.home-hero-title-part.is-previous {
+  transform: translateY(-10px);
+}
+
+.home-hero-title-part.is-active {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition-delay: 150ms;
+}
+
+@keyframes home-hero-title-in {
+  from { opacity: 0; filter: blur(10px); }
+  to { opacity: 1; filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-hero-title {
     font-size: clamp(24px, 3.4vw, 48px);
+    animation: none;
   }
 
   .home-hero-title-part {
     grid-area: auto;
     opacity: 1;
-    animation: none;
+    filter: none;
+    transform: none;
   }
 }
 

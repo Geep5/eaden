@@ -7,13 +7,13 @@ import { scienceUrl, shopUrl } from "../../routes.ts"
 // promise centred one phrase at a time and two mono links bottom left. It is its own
 // component so a slide change re-renders only the hero.
 
+// One photograph per title phrase: each phrase arrives with its own image.
 const slides = [
   "portrait-hands-on-head",
   "man-hands-on-head-bw",
   "hero-spine-light",
   "vial-tilted",
-  "leaf-veins",
-  "bubbles"
+  "leaf-round"
 ] as const
 
 // Reports whether the visitor asked for reduced motion, now and on change.
@@ -77,8 +77,9 @@ const HoldScrollForTitle = Mount.make(
     })
 )
 
-// The promise, one phrase at a time, large and centred: each comes up out of
-// a blur, holds, and gives way to the next, on a loop (see .home-hero-title).
+// The promise, one phrase at a time, large and centred, each with its slide:
+// it comes up out of a blur, holds, and gives way to the next, on a loop
+// (see .home-hero-title). Same length as `slides`.
 const titlePhrases = [
   "Revolutionizing",
   "Health",
@@ -100,7 +101,7 @@ export const HomeHeroMessage = UiSchema.TaggedEnum({
   ChangedMotionPreference: { reduced: Schema.Boolean }
 })
 
-const SLIDE_DURATION = "4 seconds"
+const SLIDE_DURATION = "2800 millis"
 
 export const HomeHero = Html.component({
   name: "HomeHero",
@@ -167,9 +168,11 @@ export const HomeHero = Html.component({
         h.h1.attr("id", "home-hero-title").class("home-hero-title")
           .onMount(HoldScrollForTitle()).children(
             titlePhrases.map((phrase, index) =>
-              h.span.key(phrase).class("home-hero-title-part")
-                .style({ "--i": String(index) })
-                .children(phrase, index < titlePhrases.length - 1 && " ")
+              h.span.key(phrase).class(
+                "home-hero-title-part",
+                index === model.slide && "is-active",
+                index === previous && moving && "is-previous"
+              ).children(phrase, index < titlePhrases.length - 1 && " ")
             )
           ),
         h.nav.class("home-hero-links").attr("aria-label", "Get started")
