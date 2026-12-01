@@ -12,6 +12,7 @@ import { Checkout } from "./Checkout.ts"
 import * as SampleStore from "./SampleStore.ts"
 import * as ShopifyCarts from "./ShopifyCarts.ts"
 import * as ShopifyCatalog from "./ShopifyCatalog.ts"
+import { ShopifyAdmin } from "./ShopifyAdmin.ts"
 import { Storefront, storefrontConfig } from "./Storefront.ts"
 
 // Catalog and Carts read Shopify when SHOPIFY_STORE_DOMAIN and
@@ -34,7 +35,8 @@ export const ShopServices = Layer.unwrap(Effect.gen(function*() {
     Checkout.layerShopify
   ).pipe(Layer.provide(Storefront.layer(config.value)))
 })).pipe(
-  Layer.provideMerge(Layer.mergeAll(ConciergeLive.layer, NewsletterLive.layer))
+  Layer.provideMerge(Layer.mergeAll(ConciergeLive.layer, NewsletterLive.layer)),
+  Layer.provideMerge(ShopifyAdmin.layer)
 )
 
 const CatalogHandlers = HttpApiBuilder.group(

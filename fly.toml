@@ -5,6 +5,15 @@ primary_region = "iad"
 
 [build]
 
+# Site accounts (Better Auth) keep their SQLite database here. One machine:
+# a volume belongs to one machine, and the database to one volume.
+[mounts]
+  source = "eaden_data"
+  destination = "/data"
+
+[env]
+  AUTH_DATABASE = "/data/auth.db"
+
 [http_service]
   internal_port = 3000
   force_https = true

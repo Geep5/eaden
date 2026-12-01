@@ -4,19 +4,16 @@ import { Layer } from "effect"
 import { document } from "virtual:@effect/ui/document"
 import { App } from "./App.ts"
 import { AppRoute } from "./routes.ts"
-import {
-  CustomerAccountRoutes,
-  CustomerAccounts
-} from "./server/CustomerAccounts.ts"
+import { AuthRoutes, SiteAuth } from "./server/Auth.ts"
 import { ShopApiLive, ShopServices } from "./server/ShopLive.ts"
 
-// Pages, `/api` and the sign-in routes from one handler: `vite dev` serves
+// Pages, `/api` and the account routes from one handler: `vite dev` serves
 // it per request, and `vite build` writes it to `dist-server/` for
 // `server.mjs`. Pages render with the same services the API uses, so a
 // server render reads Shopify directly instead of calling its own API.
 export default Layer.mergeAll(
   ShopApiLive,
-  CustomerAccountRoutes.pipe(Layer.provide(CustomerAccounts.layer)),
+  AuthRoutes.pipe(Layer.provide(SiteAuth.layer)),
   layerHttp(App, { routes: AppRoute, budget: "1500 millis", document })
 ).pipe(Layer.provide(ShopServices))
 

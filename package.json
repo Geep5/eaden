@@ -21,8 +21,10 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.29",
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@94271bb",
     "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@94271bb",
+    "better-auth": "1.7.29",
     "effect": "^4.1.7"
   }
 }

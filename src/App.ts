@@ -66,7 +66,11 @@ const Page = (
     Account: (route) =>
       AccountPage(h, {
         key: AppRoute.printPath(route),
-        props: { signinFailed: route.search.signin === "failed" }
+        props: {
+          notice: route.search.signin === "failed" || route.search.signin === "sent"
+            ? route.search.signin
+            : null
+        }
       }),
     NotFound: () => NotFoundPage(h)
   })

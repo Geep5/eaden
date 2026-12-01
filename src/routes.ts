@@ -18,7 +18,8 @@ export const AppRoute = Route.union({
   AskEaden: Route.make("/ask-eaden"),
   // `q` starts the conversation with a prompt picked elsewhere on the site.
   Ask: Route.make("/ask", { search: { q: Schema.optional(Schema.String) } }),
-  // `signin=failed` after a cancelled or rejected Shopify sign-in.
+  // `signin=sent` after a sign-in link is emailed, `signin=failed` after a
+  // cancelled or rejected sign-in.
   Account: Route.make("/account", {
     search: { signin: Schema.optional(Schema.String) }
   }),

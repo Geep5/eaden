@@ -2,13 +2,13 @@ import { CartUnavailable } from "#domain/Cart"
 import { Context, Effect, Layer, Schema } from "effect"
 import { Storefront } from "./Storefront.ts"
 
-// The URL a cart checks out at. With a signed-in customer's Customer
-// Account API token, the cart's buyer identity is set first, so Shopify's
-// checkout opens signed in, with their saved details.
+// The URL a cart checks out at. With a signed-in customer's verified email,
+// the cart's buyer identity is set first, so Shopify's checkout opens with
+// that email filled in.
 export class Checkout extends Context.Service<Checkout, {
   url(request: {
     readonly cartId: string
-    readonly customerAccessToken: string | null
+    readonly buyerEmail: string | null
     readonly buyerIp: string | undefined
   }): Effect.Effect<string | null, CartUnavailable>
 }>()("eaden/Checkout") {
@@ -20,8 +20,8 @@ export class Checkout extends Context.Service<Checkout, {
         new CartUnavailable({ reason: error.message })
       )
       return Checkout.of({
-        url: ({ cartId, customerAccessToken, buyerIp }) =>
-          customerAccessToken === null
+        url: ({ cartId, buyerEmail, buyerIp }) =>
+          buyerEmail === null
             ? storefront.query(
               `query CheckoutUrl($id: ID!) { cart(id: $id) { checkoutUrl } }`,
               { id: cartId },
@@ -34,13 +34,13 @@ export class Checkout extends Context.Service<Checkout, {
               unavailable
             )
             : storefront.query(
-              `mutation SignedInCheckout($id: ID!, $token: String!) {
-  cartBuyerIdentityUpdate(cartId: $id, buyerIdentity: { customerAccessToken: $token }) {
+              `mutation SignedInCheckout($id: ID!, $email: String!) {
+  cartBuyerIdentityUpdate(cartId: $id, buyerIdentity: { email: $email }) {
     cart { checkoutUrl }
     userErrors { message }
   }
 }`,
-              { id: cartId, token: customerAccessToken },
+              { id: cartId, email: buyerEmail },
               Schema.Struct({
                 cartBuyerIdentityUpdate: Schema.Struct({
                   cart: Schema.NullOr(

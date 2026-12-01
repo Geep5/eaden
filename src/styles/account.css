@@ -46,6 +46,59 @@
   font-size: 13px;
 }
 
+.account-sent {
+  justify-self: start;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--product-bg);
+  font-size: 13px;
+}
+
+.account-email-form {
+  display: grid;
+  gap: 10px;
+  max-width: 440px;
+  margin-top: 8px;
+}
+
+.account-email-row {
+  display: flex;
+  gap: 8px;
+}
+
+.account-email-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font: inherit;
+  font-size: 15px;
+  background: transparent;
+}
+
+.account-passkey {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.account-hint {
+  max-width: 440px;
+  font-size: 13px;
+  color: var(--muted-strong);
+}
+
+.account-passkeys {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
 .account-loading {
   color: var(--muted);
 }

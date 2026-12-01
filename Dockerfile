@@ -19,6 +19,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod --frozen-l
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server ./dist-server
 COPY server.mjs ./
-USER node
 EXPOSE 3000
-CMD ["node", "server.mjs"]
+# Fly mounts the accounts volume at /data owned by root: hand it to `node`,
+# then run the server as `node`.
+CMD ["sh", "-c", "mkdir -p /data && chown node:node /data && exec setpriv --reuid=node --regid=node --init-groups node server.mjs"]
