@@ -26,3 +26,4 @@ on the site.
 | cosmos-getty-woman-floating-water-color.png | Woman floating face up in clear shallow water, eyes closed, warm natural color; Getty Images (cosmos.so/e/749538067) | Reference only (Getty: licensable) |
 | cosmos-arianna-piazzi-swimmer-dark-water.png | Swimmer gliding underwater over dark rocks, dappled light, warm film tones; Arianna Piazzi self-portrait, "Te quiero Fuerteventura" (cosmos.so/e/80266951) | Reference only (artist copyright) |
 | cosmos-woman-lily-pads-pond.png | Woman waist-deep in a dark pond among lily pads, head tilted back, deep greens (cosmos.so/e/934302668) | Reference only (photographer uncredited) |
+| cosmos-ginkgo-leaf-macro-sage.png | Ginkgo leaf close-up, fine radiating veins, deep green on pale sage (cosmos.so/e/458438990); also on Kimbele's Cosmos board "Peptides" (@kimbelfarwell) | Reference only |
