@@ -41,6 +41,16 @@ const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
 // page load. A section taller than the window shows the rest of itself once
 // the hold ends. Only `data-motion` pins or hides anything, so without JS or
 // with reduced motion it's a plain block.
+//
+// Once the whole track has scrolled above the window and scrolling has
+// settled, the effect retires for the rest of the visit: the pin and its
+// extra length go, so scrolling back up passes the section without a hold.
+// The page is shortened above the window, so the scroll position moves up by
+// the same amount in one instant step (not the page's smooth scrolling, and
+// with the browser's own scroll anchoring off for that step so it isn't
+// applied twice); what's on screen doesn't move.
+const settleDelay = 200
+
 const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {
     const section = node.firstElementChild
@@ -50,8 +60,31 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
     ) {
       return Effect.void
     }
+    const root = document.documentElement
     let frame = 0
+    let settle = 0
     let step = 0
+    const stop = () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(settle)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", schedule)
+    }
+    const retire = () => {
+      if (node.getBoundingClientRect().bottom > 0) return
+      stop()
+      const before = node.offsetHeight
+      root.style.overflowAnchor = "none"
+      node.removeAttribute("data-motion")
+      node.removeAttribute("data-step")
+      window.scrollTo({
+        top: window.scrollY + node.offsetHeight - before,
+        behavior: "instant"
+      })
+      window.requestAnimationFrame(() =>
+        root.style.removeProperty("overflow-anchor")
+      )
+    }
     const measure = () => {
       frame = 0
       const rect = node.getBoundingClientRect()
@@ -65,16 +98,18 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
     const schedule = () => {
       if (frame === 0) frame = window.requestAnimationFrame(measure)
     }
+    const onScroll = () => {
+      schedule()
+      window.clearTimeout(settle)
+      settle = window.setTimeout(retire, settleDelay)
+    }
     node.setAttribute("data-motion", "")
     node.setAttribute("data-step", "0")
     measure()
-    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", schedule)
-    return Effect.sync(() => {
-      window.cancelAnimationFrame(frame)
-      window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
-    })
+    settle = window.setTimeout(retire, settleDelay)
+    return Effect.sync(stop)
   })
 
 // Why Peptides: like GHK - CU, step 1 brings the title in and step 2 the
