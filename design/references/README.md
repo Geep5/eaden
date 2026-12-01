@@ -32,3 +32,17 @@ on the site.
 | skin-shoulder-dewy-bronze.png | Dewy bronze shoulder and neck against pale grey, crisp skin texture | Reference |
 | armra-revival-of-health-skin-droplets.png | ARMRA ad: water droplets on warm skin, spaced serif "YOUR REVIVAL OF HEALTH" in pale yellow | Reference only (competitor ad) |
 | cosmos-glass-water-hand-campaign.png | Campaign carousel: water dropping into a glass on an open palm, words spaced across the frame, deep green film tones (cosmos.so/e/435455087, on Kimbele's "Peptides" board) | Reference only |
+
+## Kimbele's Cosmos board "Peptides"
+
+https://www.cosmos.so/kimbelfarwell/peptides (158 images, 7 videos, read
+December 1, 2026). Contact sheets and the image list are in
+`kimbele-peptides-board/` (local only). Themes, by count:
+
+- Water and the body at rest, about 70: floating, face at the waterline, sunlit
+  ripples, lily ponds, swimmers over rocks. Warm golden-hour and deep green film tones.
+- Eyes and faces, about 30: tight crops, green and hazel eyes, sun and leaf shadows on skin, freckles, dewy.
+- Skin texture, about 15: dewy shoulders, collarbones, droplets.
+- Gold oil and serum bubbles, about 12: pale gold on white, amber cells, molecule-like clusters.
+- Leaves, about 12: lotus and ginkgo, translucent backlit, deep green on sage.
+- Campaign references: ARMRA "Your revival of health", Gush, glass of water on a palm with spaced words.
