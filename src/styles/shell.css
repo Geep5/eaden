@@ -100,14 +100,12 @@
 }
 
 /* Styled like the phone menu: a black panel, white links, left aligned.
-   Links run four down, then across into further columns. */
+   Longer lists (Shop) run four down, then across into further columns. */
 .site-nav-sub {
   position: absolute;
   top: calc(100% + 14px);
   left: -24px;
   display: grid;
-  grid-template-rows: repeat(4, auto);
-  grid-auto-flow: column;
   justify-items: start;
   gap: 20px 56px;
   min-width: 270px;
@@ -120,6 +118,11 @@
   transform: translateY(6px);
   transition: opacity 200ms var(--ease), transform 200ms var(--ease),
     visibility 0s linear 200ms;
+}
+
+.site-nav-sub:has(> li:nth-child(5)) {
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
 }
 
 .site-nav-has-sub::after {
