@@ -51,13 +51,51 @@ const config = Config.all({
 
 type Settings = Option.Option.Value<Config.Success<typeof config>>
 
-const signInEmail = (url: string) => `
-<div style="font-family: Helvetica, Arial, sans-serif; color: #111; max-width: 480px; margin: 0 auto; padding: 32px 24px;">
-  <p style="font-size: 20px; letter-spacing: 0.2em; margin: 0 0 32px;">EADÉN</p>
-  <p style="font-size: 16px; line-height: 1.5; margin: 0 0 24px;">Tap the button to sign in to your EADÉN account. The link works once and expires in 10 minutes.</p>
-  <a href="${url}" style="display: inline-block; background: #111; color: #fff; text-decoration: none; padding: 14px 28px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;">Sign in</a>
-  <p style="font-size: 13px; line-height: 1.5; color: #666; margin: 32px 0 0;">If you didn't ask to sign in, you can ignore this email.</p>
-</div>`
+// The sign-in email, in the site's look: logo, one black button, hairlines,
+// mono labels. Tables and inline styles, so Gmail, Outlook and Apple Mail
+// all render it; the logo is a PNG because mail clients don't show SVG.
+const signInEmail = (url: string) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Sign in to EADÉN</title>
+</head>
+<body style="margin:0;padding:0;background:#f2f2f2;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your one-time sign-in link. It expires in 10 minutes.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;">
+<tr><td align="center" style="padding:40px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;">
+    <tr><td align="center" style="padding:44px 40px 36px;border-bottom:1px solid #e6e6e6;">
+      <a href="https://eadenwellness.com" style="text-decoration:none;"><img src="https://eadenwellness.com/images/email-logo.png" width="160" height="48" alt="EADÉN" style="display:block;border:0;width:160px;height:48px;"></a>
+    </td></tr>
+    <tr><td style="padding:40px 40px 8px;font-family:Helvetica,Arial,sans-serif;color:#111111;">
+      <p style="margin:0 0 14px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#707070;">Sign in</p>
+      <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;font-weight:400;letter-spacing:-0.3px;">Welcome back.</h1>
+      <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#444444;">Tap the button below to sign in to your EADÉN account. The link works once and expires in 10 minutes.</p>
+    </td></tr>
+    <tr><td style="padding:0 40px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        <td align="center" bgcolor="#111111" style="background:#111111;">
+          <a href="${url}" style="display:block;padding:17px 24px;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffffff;text-decoration:none;">Sign in to EADÉN</a>
+        </td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="padding:28px 40px 40px;font-family:Helvetica,Arial,sans-serif;">
+      <p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:#707070;">Button not working? Paste this link into your browser:</p>
+      <p style="margin:0;font-size:12px;line-height:1.5;word-break:break-all;"><a href="${url}" style="color:#111111;">${url}</a></p>
+    </td></tr>
+    <tr><td style="padding:24px 40px 32px;border-top:1px solid #e6e6e6;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8a8a8a;">
+      If you didn’t ask to sign in, you can ignore this email; no one can sign in without this link.<br><br>
+      EADÉN Wellness · 841 Tenth Street, Santa Monica, CA 90403<br>
+      <a href="mailto:hello@eadenwellness.com" style="color:#8a8a8a;">hello@eadenwellness.com</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>`
 
 const sendWithResend = (
   resend: Option.Option.Value<Settings["resend"]>,
@@ -73,9 +111,9 @@ const sendWithResend = (
     body: JSON.stringify({
       from: resend.from,
       to,
-      subject: "Your EADÉN sign-in link",
+      subject: "Sign in to EADÉN",
       html: signInEmail(url),
-      text: `Sign in to EADÉN: ${url}\n\nThe link works once and expires in 10 minutes.`
+      text: `Sign in to EADÉN\n\nUse this link to sign in to your account. It works once and expires in 10 minutes:\n${url}\n\nIf you didn't ask to sign in, you can ignore this email.\n\nEADÉN Wellness · hello@eadenwellness.com`
     })
   }).then(async (response) => {
     if (!response.ok) {
