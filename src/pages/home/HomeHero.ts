@@ -140,6 +140,7 @@ export const HomeHero = Html.component({
       ? [...new Set([previous, model.slide, next])].sort((a, b) => a - b)
       : [model.slide]
     return h.section.class("home-hero").attr("data-header-tone", "light")
+      .attr("data-slide", slides[model.slide])
       .attr("aria-labelledby", "home-hero-title")
       .onMount(
         WatchMotionPreference().pipe(

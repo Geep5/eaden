@@ -49,6 +49,17 @@
 .home-hero-veil {
   z-index: 3;
   background: rgb(0 0 0 / 0.4);
+  transition: background-color 1s ease-in-out;
+}
+
+/* The pale leaf keeps its light green: a lighter veil, and a soft shadow so
+   the white title still reads. */
+.home-hero[data-slide="leaf-skeleton"] .home-hero-veil {
+  background: rgb(0 0 0 / 0.14);
+}
+
+.home-hero[data-slide="leaf-skeleton"] .home-hero-title {
+  text-shadow: 0 0 24px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.25);
 }
 
 /* One phrase at a time, stacked in the same spot and changing with the
