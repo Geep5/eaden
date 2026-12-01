@@ -113,8 +113,9 @@ export const collections = [
   readonly label: string
 }>
 
-// Labelled vial renders for the products the store sells, standing in until
-// Shopify has photos for them. Keyed by Shopify product handle.
+// Labelled bottle renders (vials; spray bottles for the nasal sprays) for the
+// products the store sells, standing in until Shopify has photos for them.
+// Keyed by Shopify product handle.
 const bottleMocks: Readonly<Record<string, string>> = {
   "ghk-cu": "/images/vial-ghk-cu-card.webp",
   wolverine: "/images/vial-wolverine.webp",
@@ -135,7 +136,7 @@ export const bottleMock = (handle: string, title: string): Image | null => {
   const url = bottleMocks[handle]
   return url === undefined
     ? null
-    : { url, alt: `${title} vial`, width: 498, height: 498 }
+    : { url, alt: `${title} bottle`, width: 498, height: 498 }
 }
 
 export class CatalogUnavailable
