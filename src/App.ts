@@ -19,6 +19,7 @@ import { NotFoundPage } from "./pages/NotFoundPage.ts"
 import { ProductPage } from "./pages/products/ProductPage.ts"
 import { SciencePage } from "./pages/science/SciencePage.ts"
 import { ShopPage } from "./pages/shop/ShopPage.ts"
+import { RefundPolicyPage } from "./pages/RefundPolicyPage.ts"
 import { TermsPage } from "./pages/TermsPage.ts"
 import { GuidePage } from "./pages/GuidePage.ts"
 import { AppRoute, homeUrl } from "./routes.ts"
@@ -46,6 +47,8 @@ const Page = (
       }),
     Science: (route) => SciencePage(h, { key: AppRoute.printPath(route) }),
     Terms: (route) => TermsPage(h, { key: AppRoute.printPath(route) }),
+    RefundPolicy: (route) =>
+      RefundPolicyPage(h, { key: AppRoute.printPath(route) }),
     Guide: (route) =>
       GuidePage(h, {
         key: AppRoute.printPath(route),

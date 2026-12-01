@@ -1,7 +1,7 @@
 import { Command, Component, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
-import { scienceUrl, shopUrl, termsUrl } from "../routes.ts"
+import { refundPolicyUrl, scienceUrl, shopUrl, termsUrl } from "../routes.ts"
 import { Newsletter } from "../services/Newsletter.ts"
 import { Logo } from "./Logo.ts"
 import { RevealOnView } from "./RevealOnView.ts"
@@ -90,7 +90,12 @@ export const SiteFooterNoDeps = Html.component({
               "Contact"
             )
           ),
-          h.li(h.a.attr("href", termsUrl).children("Terms & Conditions"))
+          h.li(h.a.attr("href", termsUrl).children("Terms & Conditions")),
+          h.li(
+            h.a.attr("href", refundPolicyUrl).children(
+              "Subscription & Refund Policy"
+            )
+          )
         )
       ),
       h.div.class("site-footer-column").children(

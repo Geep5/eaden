@@ -12,6 +12,7 @@ export const AppRoute = Route.union({
   }),
   Science: Route.make("/science"),
   Terms: Route.make("/terms"),
+  RefundPolicy: Route.make("/subscription-refund-policy"),
   Guide: Route.make("/guide/:slug", { params: { slug: Schema.String } }),
   AskEaden: Route.make("/ask-eaden"),
   // `q` starts the conversation with a prompt picked elsewhere on the site.
@@ -27,6 +28,7 @@ export type AppRoute = typeof AppRoute.Type
 export const homeUrl = AppRoute.print(AppRoute.Home())
 export const scienceUrl = AppRoute.print(AppRoute.Science())
 export const termsUrl = AppRoute.print(AppRoute.Terms())
+export const refundPolicyUrl = AppRoute.print(AppRoute.RefundPolicy())
 export const guideUrl = (slug: string) =>
   AppRoute.print(AppRoute.Guide({ params: { slug } }))
 export const shopUrl = (collection?: string | null) =>
