@@ -361,9 +361,13 @@ export const upcoming: ReadonlyArray<{
     image: bottleMock(entry.handle, entry.title),
     variantId: null,
     availableForSale: false,
-    images: [bottleMock(entry.handle, entry.title)].flatMap((image) =>
-      image === null ? [] : [image]
-    ),
+    // A taller render of the same vial, sized for the page's gallery panel.
+    images: [{
+      url: `/images/vial-${entry.handle}-page.webp`,
+      alt: `${entry.title} vial`,
+      width: 996,
+      height: 1245
+    }],
     rating: null,
     galleryCaptions: [],
     results: null,
