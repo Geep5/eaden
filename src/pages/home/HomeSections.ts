@@ -164,6 +164,10 @@ const RevealGhk = Mount.make("RevealGhk", {}, pinSteps([-0.8, -0.5]))
 // letter by letter, the copy rises in line by line and the link's underline
 // draws itself.
 const whyTitle = "Why Peptides?"
+const whyWords = whyTitle.split(" ").map((word, index, words) => ({
+  word,
+  start: words.slice(0, index).join(" ").length + (index > 0 ? 1 : 0)
+}))
 
 export const WhyPeptides = <M>(h: Html.H<M>) =>
   h.section.class("home-why").attr("data-header-tone", "light")
@@ -179,10 +183,18 @@ export const WhyPeptides = <M>(h: Html.H<M>) =>
       h.div.class("home-why-content").children(
         h.h2.attrs({ id: "home-why-title", "aria-label": whyTitle })
           .class("home-why-title").children(
-            [...whyTitle].map((letter, index) =>
-              h.span.key(String(index)).attr("aria-hidden", "true")
-                .class("home-why-letter").style({ "--k": String(index) })
-                .children(letter)
+            // Words keep their letters together, so a line never breaks
+            // inside one; `--k` counts letters across the whole title.
+            whyWords.map(({ word, start }, w) =>
+              h.span.key(word).attr("aria-hidden", "true")
+                .class("home-why-word").children(
+                  [...word].map((letter, index) =>
+                    h.span.key(String(index)).class("home-why-letter")
+                      .style({ "--k": String(start + index) })
+                      .children(letter)
+                  ),
+                  w < whyWords.length - 1 && " "
+                )
             )
           ),
         h.div.class("home-why-copy").children(

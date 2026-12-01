@@ -235,10 +235,13 @@
   text-transform: uppercase;
 }
 
+.home-why-word {
+  white-space: nowrap;
+}
+
 .home-why-letter {
   --t: clamp(0, (var(--p) - 0.3 - var(--k) * 0.03) * 7, 1);
   display: inline-block;
-  white-space: pre;
   opacity: var(--t);
   filter: blur(calc((1 - var(--t)) * 8px));
 }
