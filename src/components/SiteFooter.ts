@@ -3,6 +3,7 @@ import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
 import {
   guideIndexUrl,
+  privacyUrl,
   refundPolicyUrl,
   scienceUrl,
   shopUrl,
@@ -102,7 +103,8 @@ export const SiteFooterNoDeps = Html.component({
             h.a.attr("href", refundPolicyUrl).children(
               "Subscription & Refund Policy"
             )
-          )
+          ),
+          h.li(h.a.attr("href", privacyUrl).children("Privacy Policy"))
         )
       ),
       h.div.class("site-footer-column").children(
