@@ -179,7 +179,13 @@
 
 /* Why Peptides ------------------------------------------------------------ */
 
+/* Everything below is driven by --p, how far the section has scrolled into
+   view (0 entering, 1 in place; set by TrackScrollIn, 1 without it): the
+   photo sharpens and settles from a slight push-in, the title's letters
+   resolve out of a blur one after another, the three lines of copy rise in
+   from behind a mask in turn, and the link's underline draws itself. */
 .home-why {
+  --p: 1;
   position: relative;
   display: grid;
   align-items: center;
@@ -187,21 +193,6 @@
   overflow: hidden;
   background: var(--black);
   color: var(--white);
-}
-
-/* Pinned scroll reveal, driven by RevealWhyCopy on the track: one window of
-   section plus a short hold, timed like the GHK - CU section's. */
-.home-why-track[data-motion] {
-  height: 160vh;
-  height: 160svh;
-}
-
-.home-why-track[data-motion] .home-why {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  min-height: 0;
 }
 
 .home-why::before {
@@ -218,6 +209,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(calc(1.1 - 0.1 * var(--p)));
+  filter: blur(calc((1 - var(--p)) * 10px));
 }
 
 .home-why-content {
@@ -242,10 +235,32 @@
   text-transform: uppercase;
 }
 
+.home-why-letter {
+  --t: clamp(0, (var(--p) - 0.3 - var(--k) * 0.03) * 7, 1);
+  display: inline-block;
+  white-space: pre;
+  opacity: var(--t);
+  filter: blur(calc((1 - var(--t)) * 8px));
+}
+
 .home-why-copy {
   display: grid;
   justify-items: start;
   padding-left: 5px;
+}
+
+.home-why-line {
+  --t: clamp(0, (var(--p) - 0.6 - var(--k) * 0.08) * 6, 1);
+  display: block;
+  overflow: hidden;
+  /* Room for descenders and the link's underline inside the mask. */
+  padding-bottom: 6px;
+}
+
+.home-why-line > * {
+  display: block;
+  opacity: var(--t);
+  transform: translateY(calc((1 - var(--t)) * 100%));
 }
 
 .home-why-subtitle {
@@ -257,60 +272,21 @@
 
 .home-why-body {
   max-width: 540px;
-  margin-top: 24px;
+  margin-top: 18px;
   font-size: 17px;
   line-height: 1.35;
 }
 
 .home-why-link {
-  margin-top: 22px;
+  --u: clamp(0, (var(--p) - 0.86) * 8, 1);
+  margin-top: 16px;
   font-size: 20px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
+  background: linear-gradient(currentColor, currentColor) left bottom / calc(var(--u) * 100%) 1px no-repeat;
+  padding-bottom: 2px;
 }
 
 .home-why-link:hover {
   opacity: 0.75;
-}
-
-.home-why-track[data-motion] :is(
-  .home-why-title,
-  .home-why-subtitle,
-  .home-why-body,
-  .home-why-link
-) {
-  opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 1200ms var(--ease), transform 1200ms var(--ease);
-}
-
-/* The second scroll's three pieces fade in place, one after another. */
-.home-why-track[data-motion] :is(
-  .home-why-subtitle,
-  .home-why-body,
-  .home-why-link
-) {
-  transform: none;
-  transition: opacity 900ms ease-in-out;
-}
-
-.home-why-track:is([data-step="1"], [data-step="2"]) .home-why-title,
-.home-why-track[data-step="2"] :is(
-  .home-why-subtitle,
-  .home-why-body,
-  .home-why-link
-) {
-  opacity: 1;
-  transform: none;
-}
-
-.home-why-track[data-step="2"] .home-why-body {
-  transition-delay: 400ms;
-}
-
-.home-why-track[data-step="2"] .home-why-link {
-  transition-delay: 800ms;
 }
 
 /* GHK-CU ------------------------------------------------------------------ */

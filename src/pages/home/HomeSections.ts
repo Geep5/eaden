@@ -116,45 +116,94 @@ const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
     return Effect.sync(stop)
   })
 
-// Why Peptides: like GHK - CU, step 1 brings the title in and step 2 the
-// headline, paragraph and link in quick succession, both as the section
-// scrolls up into place; it then holds briefly, fully shown.
-const RevealWhyCopy = Mount.make("RevealWhyCopy", {}, pinSteps([-0.8, -0.5]))
+// Writes how far a section has scrolled into view to `--p` on it, from 0
+// as its top enters at the bottom of the window to 1 once its top is near
+// the top; its CSS drives everything from that, so the motion follows the
+// visitor's scrolling both ways. Not set with reduced motion, where the CSS
+// default of 1 shows everything in place.
+const TrackScrollIn = Mount.make(
+  "TrackScrollIn",
+  {},
+  (node: HTMLElement) =>
+    Effect.callback<typeof Component.noop>(() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return Effect.void
+      }
+      let frame = 0
+      const measure = () => {
+        frame = 0
+        const height = window.innerHeight
+        const progress = (height - node.getBoundingClientRect().top) /
+          (height * 0.85)
+        node.style.setProperty(
+          "--p",
+          Math.min(1, Math.max(0, progress)).toFixed(3)
+        )
+      }
+      const schedule = () => {
+        if (frame === 0) frame = window.requestAnimationFrame(measure)
+      }
+      measure()
+      window.addEventListener("scroll", schedule, { passive: true })
+      window.addEventListener("resize", schedule)
+      return Effect.sync(() => {
+        window.cancelAnimationFrame(frame)
+        window.removeEventListener("scroll", schedule)
+        window.removeEventListener("resize", schedule)
+      })
+    })
+)
 
 // GHK - CU: as the section scrolls up into place, step 1 brings the vial in
 // and step 2 its copy right after; the section then holds briefly, fully
 // shown, before the page scrolls on.
 const RevealGhk = Mount.make("RevealGhk", {}, pinSteps([-0.8, -0.5]))
 
+// Why Peptides arrives as the next shot of the hero's film, tied to the
+// scroll (see .home-why): the photo sharpens and settles, the title resolves
+// letter by letter, the copy rises in line by line and the link's underline
+// draws itself.
+const whyTitle = "Why Peptides?"
+
 export const WhyPeptides = <M>(h: Html.H<M>) =>
-  h.div.class("home-why-track").onMount(RevealWhyCopy()).children(
-    h.section.class("home-why").attr("data-header-tone", "light")
-      .attr("aria-labelledby", "home-why-title")
-      .children(
-        h.img.attrs({
-          src: "/images/woman-neck-up.webp",
-          alt: "",
-          loading: "lazy",
-          decoding: "async"
-        }).class("home-why-image"),
-        h.div.class("home-why-content").children(
-          h.h2.attr("id", "home-why-title").class("home-why-title").children(
-            "Why Peptides?"
+  h.section.class("home-why").attr("data-header-tone", "light")
+    .attr("aria-labelledby", "home-why-title")
+    .onMount(TrackScrollIn())
+    .children(
+      h.img.attrs({
+        src: "/images/woman-neck-up.webp",
+        alt: "",
+        loading: "lazy",
+        decoding: "async"
+      }).class("home-why-image"),
+      h.div.class("home-why-content").children(
+        h.h2.attrs({ id: "home-why-title", "aria-label": whyTitle })
+          .class("home-why-title").children(
+            [...whyTitle].map((letter, index) =>
+              h.span.key(String(index)).attr("aria-hidden", "true")
+                .class("home-why-letter").style({ "--k": String(index) })
+                .children(letter)
+            )
           ),
-          h.div.class("home-why-copy").children(
+        h.div.class("home-why-copy").children(
+          h.span.class("home-why-line").style({ "--k": "0" }).children(
             h.h3.class("home-why-subtitle").children(
               "Your body speaks in signals"
-            ),
+            )
+          ),
+          h.span.class("home-why-line").style({ "--k": "1" }).children(
             h.p.class("home-why-body").children(
               "Peptides are precise messengers that work within your body’s existing communication systems, supporting the processes behind metabolism, repair, energy, sleep, skin, and more. Eadén brings their extraordinary potential into a highly selective, personalized approach to modern health."
-            ),
+            )
+          ),
+          h.span.class("home-why-line").style({ "--k": "2" }).children(
             h.a.attr("href", shopUrl()).class("home-why-link").children(
               "Explore products"
             )
           )
         )
       )
-  )
+    )
 
 export const GhkFeature = <M>(h: Html.H<M>) =>
   h.div.class("home-ghk-track").onMount(RevealGhk()).children(
