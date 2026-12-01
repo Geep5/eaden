@@ -155,7 +155,14 @@ export const HomeHero = Html.component({
         h.div.class("home-hero-veil").attr("aria-hidden", "true"),
         h.h1.attr("id", "home-hero-title").class("home-hero-title")
           .onMount(HoldScrollForTitle()).children(
-            "The Future of Health Working with Nature",
+            // Two lines wide, three on phones (see .home-hero-title-part).
+            h.span.class("home-hero-title-part").children(
+              "The Future of Health"
+            ),
+            " ",
+            h.span.class("home-hero-title-part").children(
+              "Working with Nature"
+            ),
             h.br,
             "& Your Own Body's Intelligence."
           ),

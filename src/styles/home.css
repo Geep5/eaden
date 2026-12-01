@@ -66,6 +66,12 @@
   animation: home-hero-title-in 3200ms ease-in-out 400ms both;
 }
 
+/* Each phrase keeps its words together, so a narrow window breaks the title
+   between phrases rather than leaving a word on its own. */
+.home-hero-title-part {
+  white-space: nowrap;
+}
+
 @keyframes home-hero-title-in {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
@@ -874,6 +880,10 @@
   .home-hero-links {
     bottom: 72px;
     gap: 12px 28px;
+  }
+
+  .home-hero-title-part {
+    display: block;
   }
 
   .home-ghk-notes {
