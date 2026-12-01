@@ -511,25 +511,120 @@
   color: var(--muted-strong);
 }
 
-/* Ask EADÉN pill ------------------------------------------------------------ */
+/* Ask EADÉN concierge: floating card, then small pill --------------------- */
 
+.ask-card,
 .ask-pill {
   position: fixed;
-  top: calc(var(--nav-height) + 14px);
-  right: var(--gutter);
   z-index: 60;
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(12px);
   visibility: hidden;
-  transition: opacity 400ms var(--ease), transform 400ms var(--ease),
-    visibility 0s linear 400ms;
+  transition: opacity 450ms var(--ease), transform 450ms var(--ease),
+    visibility 0s linear 450ms;
 }
 
-.ask-pill[data-visible] {
+.ask-concierge[data-state="card"] .ask-card,
+.ask-concierge[data-state="pill"] .ask-pill {
   opacity: 1;
   transform: none;
   visibility: visible;
-  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+  transition: opacity 450ms var(--ease), transform 450ms var(--ease);
+}
+
+.ask-card {
+  right: var(--gutter);
+  bottom: 24px;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  width: 300px;
+}
+
+.ask-card-portrait-wrap {
+  position: relative;
+  width: 230px;
+}
+
+.ask-card-portrait {
+  display: block;
+  width: 100%;
+  aspect-ratio: 394 / 470;
+  object-fit: cover;
+  border-radius: 28px;
+  background: var(--white);
+}
+
+.ask-card-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e2e2e2;
+  color: var(--black);
+}
+
+.ask-card-close svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ask-card-prompts {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.ask-card-prompt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px 9px 16px;
+  border-radius: 999px;
+  background: #e4e4e4;
+  color: var(--black);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease);
+}
+
+.ask-card-prompt:hover {
+  background: #f2f2f2;
+}
+
+.ask-card-prompt svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.ask-card-ask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 230px;
+  margin-top: 2px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #141414;
+  color: var(--white);
+  font-size: 14px;
+}
+
+.ask-card-ask svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ask-pill {
+  top: calc(var(--nav-height) + 14px);
+  right: var(--gutter);
+  transform: translateY(-8px);
 }
 
 .ask-pill-link {
@@ -588,5 +683,21 @@
     top: auto;
     bottom: 16px;
     right: 16px;
+  }
+
+  .ask-card {
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+
+  .ask-card-portrait-wrap,
+  .ask-card-ask {
+    width: 170px;
+  }
+
+  .ask-card-prompt {
+    padding: 7px 12px;
+    font-size: 11.5px;
   }
 }

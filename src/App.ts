@@ -2,7 +2,7 @@ import { GetCart } from "#queries/GetCart"
 import { Component, Head, Router, UiSchema } from "@effect/ui"
 import { Html, HtmlHead } from "@effect/ui/html"
 import { Schema } from "effect"
-import { AskPill } from "./components/AskPill.ts"
+import { AskConcierge } from "./components/AskConcierge.ts"
 import { CartDrawer } from "./components/CartDrawer.ts"
 import {
   AddToCart,
@@ -103,7 +103,7 @@ export const AppNoDeps = Html.component({
             h.div.attrs({ id: "main", tabindex: "-1" }).class("site-main")
               .children(Page(h, route)),
             SiteFooter(h, {}),
-            AskPill(h),
+            AskConcierge(h),
             CartDrawer(h, { props: { cartId: cart.cartId, open: cart.open } })
           )
     })
