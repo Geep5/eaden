@@ -21,13 +21,17 @@ import { SciencePage } from "./pages/science/SciencePage.ts"
 import { ShopPage } from "./pages/shop/ShopPage.ts"
 import { TermsPage } from "./pages/TermsPage.ts"
 import { GuidePage } from "./pages/GuidePage.ts"
-import { AppRoute } from "./routes.ts"
+import { AppRoute, homeUrl } from "./routes.ts"
 
 export const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute }
 })
 
-const Page = (h: Html.H<typeof AppMessage.Type>, route: AppRoute) =>
+const Page = (
+  h: Html.H<typeof AppMessage.Type>,
+  route: AppRoute,
+  returnTo: string
+) =>
   AppRoute.match(route, {
     Home: (route) => HomePage(h, { key: AppRoute.printPath(route) }),
     Shop: (route) =>
@@ -52,7 +56,7 @@ const Page = (h: Html.H<typeof AppMessage.Type>, route: AppRoute) =>
     Ask: (route) =>
       AskPage(h, {
         key: AppRoute.printPath(route),
-        props: { initialPrompt: route.search.q ?? null }
+        props: { initialPrompt: route.search.q ?? null, closeHref: returnTo }
       }),
     Account: (route) =>
       AccountPage(h, {
@@ -62,15 +66,26 @@ const Page = (h: Html.H<typeof AppMessage.Type>, route: AppRoute) =>
     NotFound: () => NotFoundPage(h)
   })
 
+const returnPath = (route: AppRoute, previous: string) =>
+  route._tag === "Ask" ? previous : AppRoute.print(route)
+
 export const AppNoDeps = Html.component({
   name: "App",
   props: Schema.Struct({ route: AppRoute }),
-  model: Schema.Struct({ route: AppRoute }),
+  // `returnTo`: the last page visited outside Ask EADÉN's chat, where its
+  // close button leads (home when the visit started in the chat).
+  model: Schema.Struct({ route: AppRoute, returnTo: Schema.String }),
   message: AppMessage
 }).make({
-  init: ($) => ({ route: $.props.route }),
+  init: ($) => ({
+    route: $.props.route,
+    returnTo: returnPath($.props.route, homeUrl)
+  }),
   update: {
-    ChangedRoute: (_, { route }) => ({ route })
+    ChangedRoute: ({ model }, { route }) => ({
+      route,
+      returnTo: returnPath(route, model.returnTo)
+    })
   },
   subscriptions: ({ model }) => [
     Router.subscription(
@@ -89,13 +104,13 @@ export const AppNoDeps = Html.component({
     }),
     HtmlHead.meta({ name: "theme-color", content: "#000000" })
   ],
-  view: (h, { route }) =>
+  view: (h, { route, returnTo }) =>
     CartProvider(h, {
       view: (cart) =>
         // Ask EADÉN is a full-screen conversation with its own close button.
         route._tag === "Ask"
           ? h.div.class("site site-bare").children(
-            Page(h, route),
+            Page(h, route, returnTo),
             CartDrawer(h, { props: { cartId: cart.cartId, open: cart.open } })
           )
           : h.div.class("site").children(
@@ -104,7 +119,7 @@ export const AppNoDeps = Html.component({
             ),
             SiteHeader(h, { props: { cartId: cart.cartId } }),
             h.div.attrs({ id: "main", tabindex: "-1" }).class("site-main")
-              .children(Page(h, route)),
+              .children(Page(h, route, returnTo)),
             SiteFooter(h, {}),
             AskConcierge(h),
             CartDrawer(h, { props: { cartId: cart.cartId, open: cart.open } })

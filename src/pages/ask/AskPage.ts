@@ -9,7 +9,7 @@ import {
 } from "@effect/ui"
 import { Html, HtmlCommand } from "@effect/ui/html"
 import { Effect, Schema, Stream } from "effect"
-import { askUrl, homeUrl } from "../../routes.ts"
+import { askUrl } from "../../routes.ts"
 import { Concierge } from "../../services/Concierge.ts"
 
 // Ask EADÉN: a full-screen conversation with the concierge. The greeting and
@@ -148,7 +148,11 @@ const iconAttrs = {
 
 const AskPageNoDeps = Html.component({
   name: "AskPage",
-  props: Schema.Struct({ initialPrompt: Schema.NullOr(Schema.String) }),
+  // `closeHref`: the page the visitor came from.
+  props: Schema.Struct({
+    initialPrompt: Schema.NullOr(Schema.String),
+    closeHref: Schema.String
+  }),
   model: AskPageModel,
   message: AskPageMessage,
   // A reply in flight isn't running after Back, so offer to ask again.
@@ -215,7 +219,7 @@ const AskPageNoDeps = Html.component({
   head: () => [Head.title("Ask EADÉN")],
   view: (h, model) =>
     h.main.class("ask-page").children(
-      h.a.attrs({ href: homeUrl, "aria-label": "Close Ask EADÉN" })
+      h.a.attrs({ href: h.props.closeHref, "aria-label": "Close Ask EADÉN" })
         .class("ask-close")
         .children(
           h.svg.attrs(iconAttrs).children(
