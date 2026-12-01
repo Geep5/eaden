@@ -34,7 +34,8 @@ const sections: ReadonlyArray<{
         "Order details: what you buy, your shipping and billing information, and your order history, handled through our store platform",
         "Ask EADÉN conversations: the questions you ask our AI concierge and its answers",
         "Newsletter signups: your email address and your marketing preference",
-        "Basic technical information: your IP address, browser and device, used to keep the site secure and working"
+        "Basic technical information: your IP address, browser and device, used to keep the site secure and working",
+        "Site analytics: the pages you visit, where you came from, and your approximate location (city), which we derive from your IP address without storing the address itself"
       ),
       p(
         "We don’t ask for, and you shouldn’t share, medical records, insurance details or government ID numbers on this site."
@@ -103,7 +104,7 @@ const sections: ReadonlyArray<{
     title: "Cookies",
     blocks: [
       p(
-        "We use essential cookies to keep you signed in, remember your cart and protect sign-in. We don’t use advertising cookies. Your browser settings let you clear or block cookies, but parts of the site, such as your account, won’t work without them."
+        "We use essential cookies to keep you signed in, remember your cart and protect sign-in. We don’t use advertising or analytics cookies: our own visit counts don’t use cookies and can’t follow you from one day to the next. Your browser settings let you clear or block cookies, but parts of the site, such as your account, won’t work without them."
       )
     ]
   },

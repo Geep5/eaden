@@ -23,6 +23,11 @@ const page = `<!doctype html>
   body { margin: 0; font: 14px/1.45 Helvetica, Arial, sans-serif; color: #111; height: 100vh; display: grid; grid-template-rows: auto 1fr; }
   header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); }
   header h1 { margin: 0; font-size: 13px; letter-spacing: .2em; font-weight: 500; }
+  header { gap: 24px; justify-content: flex-start; }
+  header nav { display: flex; gap: 16px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  header nav a { color: var(--muted); text-decoration: none; }
+  header nav a[aria-current] { color: #111; }
+  #live { margin-left: auto; }
   #live { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
   #live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #bbb; }
   #live.on::before { background: #22a35a; }
@@ -48,7 +53,7 @@ const page = `<!doctype html>
 </style>
 </head>
 <body>
-<header><h1>EADÉN · ASK CHATS</h1><span id="live">connecting</span></header>
+<header><h1>EADÉN · ADMIN</h1><nav><a href="/admin/chats" aria-current="page">Chats</a><a href="/admin/analytics">Analytics</a><a href="/account">Account</a></nav><span id="live">connecting</span></header>
 <main>
   <ul id="list"></ul>
   <section id="chat"><p class="empty">Select a conversation.</p></section>

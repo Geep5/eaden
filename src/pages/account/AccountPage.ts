@@ -197,6 +197,26 @@ const SignedIn = (
       ),
       h.p.class("account-email mono").children(account.email)
     ),
+    account.isAdmin &&
+      h.section.class("account-section account-admin").attr("aria-labelledby", "account-admin")
+        .children(
+          h.h2.attr("id", "account-admin").class("account-section-title mono")
+            .children("Admin"),
+          h.div.class("account-section-body").children(
+            h.p.class("account-hint").children(
+              "Ask EADÉN conversations as they happen, and who's visiting the site."
+            ),
+            // Server pages outside the app router.
+            h.div.class("account-admin-actions").children(
+              h.a.attrs({ href: "/admin/chats", target: "_top" })
+                .class("button button-primary account-section-action")
+                .children("Live chats"),
+              h.a.attrs({ href: "/admin/analytics", target: "_top" })
+                .class("button button-primary account-section-action")
+                .children("Analytics")
+            )
+          )
+        ),
     h.section.class("account-section").attr("aria-labelledby", "account-orders")
       .children(
         h.h2.attr("id", "account-orders").class("account-section-title mono")
@@ -225,21 +245,6 @@ const SignedIn = (
             .children("Add a passkey")
         )
       ),
-    account.isAdmin &&
-      h.section.class("account-section").attr("aria-labelledby", "account-admin")
-        .children(
-          h.h2.attr("id", "account-admin").class("account-section-title mono")
-            .children("Admin"),
-          h.div.class("account-section-body").children(
-            h.p.class("account-hint").children(
-              "Read Ask EADÉN conversations as they happen."
-            ),
-            // A server page outside the app router.
-            h.a.attrs({ href: "/admin/chats", target: "_top" })
-              .class("button button-quiet account-section-action")
-              .children("Open live chats")
-          )
-        ),
     // Sign-out is a POST, so a prefetch or a stray link can't sign anyone
     // out; the router leaves POST forms to the browser.
     h.form.attrs({ method: "post", action: logoutPath }).class(

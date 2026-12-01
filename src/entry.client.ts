@@ -3,6 +3,7 @@ import { BrowserRouter, HtmlHydrate } from "@effect/ui/html"
 import { Effect, Layer } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { App } from "./App.ts"
+import { trackPageViews } from "./pageViews.ts"
 import { AppRoute } from "./routes.ts"
 import { Carts } from "./services/Carts.ts"
 import { Catalog } from "./services/Catalog.ts"
@@ -38,4 +39,5 @@ const hydrate = Effect.gen(function*() {
 // A stale chunk after a deploy fails to load; a reload fetches the new one.
 window.addEventListener("vite:preloadError", () => location.reload())
 
+trackPageViews()
 Effect.runFork(hydrate)

@@ -16,6 +16,7 @@ import { magicLink } from "better-auth/plugins/magic-link"
 import { Config, Context, Effect, Layer, Option, Redacted, Schema } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse, UrlParams } from "effect/http"
 import type { DatabaseSync } from "node:sqlite"
+import { Analytics } from "./Analytics.ts"
 import { Checkout } from "./Checkout.ts"
 import { ShopifyAdmin } from "./ShopifyAdmin.ts"
 import { SiteDatabase } from "./SiteDatabase.ts"
@@ -146,7 +147,8 @@ export class SiteAuth extends Context.Service<SiteAuth, {
   currentUser(
     request: HttpServerRequest.HttpServerRequest
   ): Effect.Effect<SessionUser | null>
-  // The user when their verified email is in ADMIN_EMAILS.
+  // The user when their verified email is in ADMIN_EMAILS or at
+  // @eadenwellness.com.
   isAdmin(user: SessionUser): boolean
   currentAdmin(
     request: HttpServerRequest.HttpServerRequest
@@ -199,8 +201,11 @@ export class SiteAuth extends Context.Service<SiteAuth, {
               )
             )
           )
-      const isAdmin = (user: SessionUser) =>
-        user.emailVerified && admins.has(user.email.toLowerCase())
+      const isAdmin = (user: SessionUser) => {
+        const email = user.email.toLowerCase()
+        return user.emailVerified &&
+          (admins.has(email) || email.endsWith("@eadenwellness.com"))
+      }
       return SiteAuth.of({
         methods,
         auth,
@@ -301,6 +306,7 @@ export const AuthRoutes = HttpRouter.use((router) =>
     const { auth, methods, currentUser: sessionUser, isAdmin } = yield* SiteAuth
     const admin = yield* ShopifyAdmin
     const checkout = yield* Checkout
+    const analytics = yield* Analytics
 
     // The Shopify customer for a verified email, and their orders.
     const shopifyAccount = (user: SessionUser) =>
@@ -458,6 +464,7 @@ export const AuthRoutes = HttpRouter.use((router) =>
       Effect.gen(function*() {
         const cartId = searchParams(request).get("cart")
         if (cartId === null) return redirect("/")
+        yield* analytics.record(request, "checkout", checkoutPath, null)
         const user = yield* sessionUser(request)
         const url = yield* checkout.url({
           cartId,
