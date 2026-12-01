@@ -158,7 +158,7 @@
 }
 
 .site-footer-brand[data-revealed] > p {
-  transition-delay: 1800ms;
+  transition-delay: 400ms;
 }
 
 .site-footer-heading {
