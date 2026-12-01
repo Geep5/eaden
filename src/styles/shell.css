@@ -150,7 +150,7 @@
 /* Entrance, driven by RevealOnView: the wordmark fades in, then the line. */
 .site-footer-brand[data-motion] > * {
   opacity: 0;
-  transition: opacity 1400ms ease-in-out;
+  transition: opacity 2400ms ease-in-out;
 }
 
 .site-footer-brand[data-revealed] > * {
@@ -158,7 +158,7 @@
 }
 
 .site-footer-brand[data-revealed] > p {
-  transition-delay: 900ms;
+  transition-delay: 1800ms;
 }
 
 .site-footer-heading {
