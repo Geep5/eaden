@@ -338,7 +338,7 @@
 /* The big name's first letter carries more side bearing than the small form
    line's, so the name is nudged left to line their edges up. */
 .home-ghk-slide.is-upright .home-ghk-title {
-  text-indent: -0.06em;
+  text-indent: -0.03em;
 }
 
 .home-ghk-form {
