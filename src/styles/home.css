@@ -324,7 +324,7 @@
 }
 
 /* The other peptides' upright labelled bottles, smaller and centred; the
-   edges of their lighter backdrop fade into the section's grey. */
+   edges of their backdrop (a shade off the section's grey) fade out. */
 .home-ghk-slide.is-upright .home-ghk-media {
   left: 34%;
   top: 6%;
@@ -332,7 +332,6 @@
 }
 
 .home-ghk-slide.is-upright .home-ghk-media img {
-  mix-blend-mode: multiply;
   mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
 }
 
