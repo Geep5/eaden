@@ -109,6 +109,7 @@ const toCard = (product: Product) => ({
   handle: product.handle,
   title: product.title,
   tagline: product.tagline,
+  headline: product.headline,
   summary: product.summary,
   highlights: product.highlights,
   price: product.price,

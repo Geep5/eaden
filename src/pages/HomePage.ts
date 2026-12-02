@@ -51,7 +51,7 @@ export const HomePageNoDeps = Html.component({
     h.main.class("page home").children(
       HomeHero(h, {}),
       WhyPeptides(h),
-      GhkFeature(h),
+      GhkFeature(h, {}),
       FocusAreas(h),
       AskEaden(h),
       h.section.class("home-collections").attr(

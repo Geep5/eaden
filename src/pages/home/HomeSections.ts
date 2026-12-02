@@ -1,9 +1,12 @@
 import { HowItWorks } from "#components/HowItWorks"
 import { AskPortrait } from "#components/AskConcierge"
 import { RevealOnView } from "#components/RevealOnView"
+import type { ProductCard } from "#domain/Product"
+import { ListProducts } from "#queries/ListProducts"
 import { Component, Mount } from "@effect/ui"
-import type { Html } from "@effect/ui/html"
-import { Effect } from "effect"
+import { Html } from "@effect/ui/html"
+import { Effect, Schema } from "effect"
+import { AsyncResult } from "effect/reactivity"
 import { askUrl, productUrl, shopUrl } from "../../routes.ts"
 
 // The home page's static sections, top to bottom after the hero. The
@@ -117,9 +120,61 @@ const TrackScrollIn = Mount.make(
     })
 )
 
-// GHK - CU: as the section scrolls up into view, step 1 brings the vial in
-// and step 2 its copy right after, without holding the page.
+// The peptide carousel: as the section scrolls up into view, step 1 brings
+// the bottles in and step 2 the copy right after, without holding the page.
 const RevealGhk = Mount.make("RevealGhk", {}, revealSteps([0.6, 0.35]))
+
+// Wires the carousel's arrows and dots to its scroll-snapped track: they
+// scroll it a slide at a time, and the dot for the slide in view is marked
+// current as the visitor swipes or scrolls.
+const DriveCarousel = Mount.make(
+  "DriveCarousel",
+  {},
+  (node: HTMLElement) =>
+    Effect.callback<typeof Component.noop>(() => {
+      const track = node.querySelector<HTMLElement>(".home-ghk-slides")
+      if (track === null) return Effect.void
+      let frame = 0
+      const current = () => Math.round(track.scrollLeft / track.clientWidth)
+      const go = (index: number) =>
+        track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" })
+      // Looked up on each pass: the controls render once the catalog loads.
+      const sync = () => {
+        frame = 0
+        const index = current()
+        const dots = node.querySelectorAll(".home-ghk-dot")
+        dots.forEach((dot, at) =>
+          dot.setAttribute("aria-current", String(at === index))
+        )
+        const prev = node.querySelector<HTMLButtonElement>("[data-dir='-1']")
+        const next = node.querySelector<HTMLButtonElement>("[data-dir='1']")
+        if (prev !== null) prev.disabled = index === 0
+        if (next !== null) next.disabled = index === dots.length - 1
+      }
+      const schedule = () => {
+        if (frame === 0) frame = window.requestAnimationFrame(sync)
+      }
+      const onClick = (event: MouseEvent) => {
+        const target = (event.target as Element).closest<HTMLElement>(
+          "[data-dir], [data-slide]"
+        )
+        if (target === null) return
+        go(
+          target.dataset.dir === undefined
+            ? Number(target.dataset.slide)
+            : current() + Number(target.dataset.dir)
+        )
+      }
+      sync()
+      track.addEventListener("scroll", schedule, { passive: true })
+      node.addEventListener("click", onClick)
+      return Effect.sync(() => {
+        window.cancelAnimationFrame(frame)
+        track.removeEventListener("scroll", schedule)
+        node.removeEventListener("click", onClick)
+      })
+    })
+)
 
 // Why Peptides arrives as the next shot of the hero's film: as it scrolls
 // in, the photo sharpens and settles (tied to the scroll), and once it is
@@ -183,39 +238,130 @@ export const WhyPeptides = <M>(h: Html.H<M>) =>
       )
     )
 
-export const GhkFeature = <M>(h: Html.H<M>) =>
-  h.div.class("home-ghk-track").onMount(RevealGhk()).children(
-    h.section.class("home-ghk").attr("aria-labelledby", "home-ghk-title")
-      .children(
+// "BPC-157 (Injectable)" as "BPC - 157" over "Injectable", spaced like the
+// GHK - CU title.
+const nameOf = (title: string) => {
+  const [, name = title, form = null] = /^(.*?)\s*(?:\((.*)\))?$/.exec(title) ??
+    []
+  return { name: name.replaceAll("-", " - "), form }
+}
+
+// The upright labelled bottle, in its taller render where there is one.
+const bottleOf = (product: ProductCard) =>
+  product.image === null
+    ? null
+    : product.image.url.startsWith("/images/")
+    ? product.image.url.replace(/\.webp$/, "-page.webp")
+    : product.image.url
+
+const ProductSlide = <M>(h: Html.H<M>, product: ProductCard) => {
+  const { name, form } = nameOf(product.title)
+  const bottle = bottleOf(product)
+  return h.article.key(product.handle).class("home-ghk-slide is-upright")
+    .attr("aria-label", product.title).children(
+      bottle !== null &&
         h.a.attrs({
-          href: productUrl("ghk-cu"),
+          href: productUrl(product.handle),
           tabindex: "-1",
           "aria-hidden": "true"
         }).class("home-ghk-media").children(
-          // Desktop gets a copy with the floor shadow 80px (on screen) closer to the bottle.
-          h.picture.children(
-            h.source.attrs({ media: "(min-width: 961px)", srcset: "/images/vial-tilted-shadow-up.webp" }),
-            h.img.attrs({
-              src: "/images/vial-tilted.webp",
-              alt: "",
-              loading: "lazy",
-              decoding: "async"
-            })
-          )
+          h.img.attrs({ src: bottle, alt: "", loading: "lazy", decoding: "async" })
         ),
-        h.h2.attr("id", "home-ghk-title").class("home-ghk-title mono").children(
-          h.a.attrs({ href: productUrl("ghk-cu"), "aria-label": "GHK-CU" })
-            .children("GHK - CU")
-        ),
-        h.p.class("home-ghk-lead").children(
-          "A regenerative peptide designed to support how your skin rebuilds and restores."
-        ),
-        h.div.class("home-ghk-notes mono").children(
-          h.p("Gold standard", h.br, "of skincare"),
-          h.p("Your reset for skin repair, collagen, and quiet regeneration.")
-        )
+      h.h2.class("home-ghk-title mono").children(
+        h.a.attrs({ href: productUrl(product.handle), "aria-label": product.title })
+          .children(name, form !== null && h.span.class("home-ghk-form").children(form))
+      ),
+      h.p.class("home-ghk-lead").children(product.summary),
+      h.div.class("home-ghk-notes mono").children(
+        h.p(product.tagline),
+        h.p(product.headline)
       )
-  )
+    )
+}
+
+const GhkSlide = <M>(h: Html.H<M>) =>
+  h.article.key("ghk-cu").class("home-ghk-slide").attr("aria-label", "GHK-CU")
+    .children(
+      h.a.attrs({
+        href: productUrl("ghk-cu"),
+        tabindex: "-1",
+        "aria-hidden": "true"
+      }).class("home-ghk-media").children(
+        // Desktop gets a copy with the floor shadow 80px (on screen) closer to the bottle.
+        h.picture.children(
+          h.source.attrs({ media: "(min-width: 961px)", srcset: "/images/vial-tilted-shadow-up.webp" }),
+          h.img.attrs({
+            src: "/images/vial-tilted.webp",
+            alt: "",
+            loading: "lazy",
+            decoding: "async"
+          })
+        )
+      ),
+      h.h2.class("home-ghk-title mono").children(
+        h.a.attrs({ href: productUrl("ghk-cu"), "aria-label": "GHK-CU" })
+          .children("GHK - CU")
+      ),
+      h.p.class("home-ghk-lead").children(
+        "A regenerative peptide designed to support how your skin rebuilds and restores."
+      ),
+      h.div.class("home-ghk-notes mono").children(
+        h.p("Gold standard", h.br, "of skincare"),
+        h.p("Your reset for skin repair, collagen, and quiet regeneration.")
+      )
+    )
+
+// GHK - CU leads, then every other product from the catalog, a slide each:
+// swiped on phones, arrows on larger screens, dots on both.
+export const GhkFeature = Html.component({
+  name: "GhkFeature",
+  model: Schema.Null,
+  message: Schema.Never,
+  queries: {
+    products: { query: ListProducts, args: () => ({ collection: null }) }
+  }
+}).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) => {
+    const others = AsyncResult.isSuccess(h.queries.products)
+      ? h.queries.products.value.filter((product) => product.handle !== "ghk-cu")
+      : []
+    const titles = ["GHK-CU", ...others.map((product) => product.title)]
+    return h.div.class("home-ghk-track").onMount(RevealGhk()).children(
+      h.section.class("home-ghk").attr("aria-label", "Featured peptides")
+        .onMount(DriveCarousel()).children(
+          h.div.class("home-ghk-slides").attr("tabindex", "0").children(
+            GhkSlide(h),
+            others.map((product) => ProductSlide(h, product))
+          ),
+          others.length > 0 &&
+            h.div.class("home-ghk-controls").children(
+              h.button.attrs({
+                type: "button",
+                "data-dir": "-1",
+                "aria-label": "Previous peptide"
+              }).class("home-ghk-arrow").children("←"),
+              h.div.class("home-ghk-dots").children(
+                titles.map((title, index) =>
+                  h.button.key(title).attrs({
+                    type: "button",
+                    "data-slide": String(index),
+                    "aria-label": title,
+                    "aria-current": String(index === 0)
+                  }).class("home-ghk-dot")
+                )
+              ),
+              h.button.attrs({
+                type: "button",
+                "data-dir": "1",
+                "aria-label": "Next peptide"
+              }).class("home-ghk-arrow").children("→")
+            )
+        )
+    )
+  }
+})
 
 // Each tile opens the shop on its collection (handles from `collections`).
 const focusAreas = [

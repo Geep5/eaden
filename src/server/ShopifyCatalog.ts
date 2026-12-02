@@ -107,6 +107,7 @@ const toCard = (product: typeof ShopifyCard.Type): ProductCard => {
     handle: product.handle,
     title: product.title,
     tagline: page.tagline ?? "",
+    headline: page.headline ?? "",
     summary: page.summary ?? "",
     highlights: page.highlights ?? [],
     price: product.priceRange.minVariantPrice,
@@ -125,7 +126,6 @@ const toProduct = (product: typeof ShopifyProduct.Type): Product => {
   const page = pageContent(product.page)
   return {
     ...toCard(product),
-    headline: page.headline ?? "",
     description: product.description,
     images: product.images.nodes.length === 0
       ? [bottleMock(product.handle, product.title)].filter((
@@ -170,6 +170,7 @@ const withUpcoming = (
         handle: product.handle,
         title: product.title,
         tagline: product.tagline,
+        headline: product.headline,
         summary: product.summary,
         highlights: product.highlights,
         price: product.price,

@@ -27,6 +27,7 @@ export const ProductCard = Schema.Struct({
   handle: Schema.String,
   title: Schema.String,
   tagline: Schema.String,
+  headline: Schema.String,
   summary: Schema.String,
   highlights: Schema.Array(Schema.String),
   price: Money,
@@ -81,7 +82,6 @@ export type ProductPageContent = typeof ProductPageContent.Type
 
 export const Product = Schema.Struct({
   ...ProductCard.fields,
-  headline: Schema.String,
   description: Schema.String,
   images: Schema.Array(Image),
   rating: Schema.NullOr(Schema.Number),
