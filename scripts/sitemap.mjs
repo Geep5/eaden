@@ -27,6 +27,7 @@ const pages = [
   "/",
   "/shop",
   "/science",
+  "/about",
   "/ask-eaden",
   "/guide",
   "/terms",

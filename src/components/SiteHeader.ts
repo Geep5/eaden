@@ -5,6 +5,7 @@ import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import {
+  aboutUrl,
   accountUrl,
   askEadenUrl,
   homeUrl,
@@ -18,8 +19,6 @@ import { Logo } from "./Logo.ts"
 // The fixed header from every frame: links left, wordmark centred, cart
 // right. It is black by default and white over any section marked
 // `data-header-tone="light"` (dark photography, black bands).
-
-export const aboutUrl = `${homeUrl}#about`
 
 // Sets `data-tone` on the header from the section under its middle, on
 // scroll, resize, page changes and when a section changes its tone. Before it runs (server render, no JS) the

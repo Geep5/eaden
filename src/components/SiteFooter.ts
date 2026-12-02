@@ -2,6 +2,7 @@ import { Command, Component, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
 import {
+  aboutUrl,
   guideIndexUrl,
   privacyUrl,
   refundPolicyUrl,
@@ -12,7 +13,6 @@ import {
 import { Newsletter } from "../services/Newsletter.ts"
 import { Logo } from "./Logo.ts"
 import { RevealOnView } from "./RevealOnView.ts"
-import { aboutUrl } from "./SiteHeader.ts"
 
 // The footer from every frame: wordmark and line, Explore links, contact
 // details and the newsletter field.

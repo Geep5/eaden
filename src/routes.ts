@@ -10,6 +10,7 @@ export const AppRoute = Route.union({
   Product: Route.make("/products/:handle", {
     params: { handle: Schema.String }
   }),
+  About: Route.make("/about"),
   Science: Route.make("/science"),
   Terms: Route.make("/terms"),
   RefundPolicy: Route.make("/subscription-refund-policy"),
@@ -30,6 +31,7 @@ export type AppRoute = typeof AppRoute.Type
 
 export const homeUrl = AppRoute.print(AppRoute.Home())
 export const scienceUrl = AppRoute.print(AppRoute.Science())
+export const aboutUrl = AppRoute.print(AppRoute.About())
 export const termsUrl = AppRoute.print(AppRoute.Terms())
 export const refundPolicyUrl = AppRoute.print(AppRoute.RefundPolicy())
 export const privacyUrl = AppRoute.print(AppRoute.Privacy())

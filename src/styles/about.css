@@ -1,0 +1,368 @@
+/* About: alternating white and black bands, each fading up as it scrolls into
+   view (RevealOnView sets data-motion, then data-revealed). Without JS or with
+   reduced motion everything is simply shown. */
+
+.about {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.about-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  opacity: 0.7;
+}
+
+.about-heading {
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.about-statement {
+  max-width: 18ch;
+  font-size: clamp(36px, 5.2vw, 80px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* Hero ---------------------------------------------------------------------- */
+
+.about-hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--nav-height) + 40px) var(--gutter-wide) 72px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--black);
+  color: var(--white);
+}
+
+.about-hero-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  animation: about-drift 18s var(--ease) both;
+}
+
+.about-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.7) 100%);
+}
+
+.about-hero-copy {
+  display: grid;
+  gap: 20px;
+  animation: about-rise 1.6s var(--ease) 300ms both;
+}
+
+.about-hero-title {
+  max-width: 14ch;
+  font-size: clamp(44px, 7vw, 112px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.about-hero-lead {
+  font-size: clamp(18px, 1.8vw, 26px);
+  line-height: 1.3;
+  opacity: 0.85;
+}
+
+@keyframes about-drift {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+@keyframes about-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Image and copy side by side ----------------------------------------------- */
+
+.about-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 120px);
+  padding: clamp(72px, 10vw, 160px) var(--gutter-wide);
+}
+
+.about-split-reverse .about-media {
+  order: 2;
+}
+
+.about-split-dark {
+  background: var(--black);
+  color: var(--white);
+}
+
+.about-media {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+
+.about-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-copy {
+  display: grid;
+  gap: 20px;
+  max-width: 520px;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.55;
+}
+
+.about-copy .about-heading {
+  margin-bottom: 8px;
+}
+
+.about-promises {
+  display: grid;
+  margin-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.about-promises li {
+  padding: 16px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.25);
+}
+
+/* Purity -------------------------------------------------------------------- */
+
+.about-purity {
+  display: grid;
+  gap: 28px;
+  padding: clamp(96px, 12vw, 200px) var(--gutter-wide);
+  background: var(--black);
+  color: var(--white);
+}
+
+.about-purity-lead {
+  max-width: 640px;
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.about-proofs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: clamp(32px, 5vw, 72px);
+}
+
+.about-proof {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.35);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.about-proof-number {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.about-proof-title {
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.about-proof p {
+  opacity: 0.8;
+}
+
+.about-purity-note {
+  margin-top: 16px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+/* Nothing hidden ------------------------------------------------------------ */
+
+.about-clear {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  padding: clamp(96px, 12vw, 200px) var(--gutter-wide);
+  text-align: center;
+}
+
+.about-clear .about-statement {
+  max-width: 20ch;
+}
+
+.about-clear-lead {
+  max-width: 520px;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.5;
+  color: var(--muted-strong);
+}
+
+/* Close --------------------------------------------------------------------- */
+
+.about-close {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 90vh;
+  padding: 120px var(--gutter-wide);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--black);
+  color: var(--white);
+}
+
+.about-close-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-close::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.about-close-copy {
+  display: grid;
+  gap: 24px;
+}
+
+.about-close-lead {
+  max-width: 480px;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  margin-top: 12px;
+}
+
+.about-button {
+  background: var(--white);
+  color: var(--black);
+}
+
+.about-button:hover {
+  opacity: 0.85;
+}
+
+.about-link {
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Scroll reveal ------------------------------------------------------------- */
+
+.about-split[data-motion] :is(.about-media, .about-copy > *),
+.about-purity[data-motion] > :not(.about-proofs),
+.about-purity[data-motion] .about-proof,
+.about-clear[data-motion] > *,
+.about-close[data-motion] .about-close-copy > * {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1.2s var(--ease), transform 1.4s var(--ease);
+}
+
+.about-split[data-revealed] :is(.about-media, .about-copy > *),
+.about-purity[data-revealed] > :not(.about-proofs),
+.about-purity[data-revealed] .about-proof,
+.about-clear[data-revealed] > *,
+.about-close[data-revealed] .about-close-copy > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Each line lands a beat after the one before. */
+:is(.about-copy, .about-close-copy, .about-purity, .about-clear) > :nth-child(2) {
+  transition-delay: 150ms;
+}
+
+:is(.about-copy, .about-close-copy, .about-purity, .about-clear) > :nth-child(3) {
+  transition-delay: 300ms;
+}
+
+:is(.about-copy, .about-close-copy, .about-purity, .about-clear) > :nth-child(n + 4) {
+  transition-delay: 450ms;
+}
+
+.about-proof:nth-child(1) {
+  transition-delay: 450ms;
+}
+
+.about-proof:nth-child(2) {
+  transition-delay: 600ms;
+}
+
+.about-proof:nth-child(3) {
+  transition-delay: 750ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-hero-image,
+  .about-hero-copy {
+    animation: none;
+  }
+}
+
+/* Narrow screens ------------------------------------------------------------ */
+
+@media (max-width: 760px) {
+  .about-split {
+    grid-template-columns: 1fr;
+  }
+
+  .about-split-reverse .about-media {
+    order: 0;
+  }
+
+  .about-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .about-proofs {
+    grid-template-columns: 1fr;
+  }
+
+  .about-close {
+    min-height: 80vh;
+  }
+}

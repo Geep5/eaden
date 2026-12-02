@@ -18,6 +18,7 @@ import { AskLandingPage } from "./pages/AskLandingPage.ts"
 import { HomePage } from "./pages/HomePage.ts"
 import { NotFoundPage } from "./pages/NotFoundPage.ts"
 import { ProductPage } from "./pages/products/ProductPage.ts"
+import { AboutPage } from "./pages/about/AboutPage.ts"
 import { SciencePage } from "./pages/science/SciencePage.ts"
 import { ShopPage } from "./pages/shop/ShopPage.ts"
 import { PrivacyPolicyPage } from "./pages/PrivacyPolicyPage.ts"
@@ -47,6 +48,7 @@ const Page = (
         key: AppRoute.printPath(route),
         props: { handle: route.params.handle }
       }),
+    About: (route) => AboutPage(h, { key: AppRoute.printPath(route) }),
     Science: (route) => SciencePage(h, { key: AppRoute.printPath(route) }),
     Terms: (route) => TermsPage(h, { key: AppRoute.printPath(route) }),
     RefundPolicy: (route) =>
