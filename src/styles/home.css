@@ -298,7 +298,7 @@
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto 1fr auto;
   aspect-ratio: 1440 / 960;
-  /* Clears the fixed header (64px) when the section is pinned at the top. */
+  /* Clears the fixed header (64px). */
   padding: 124px var(--home-gutter) 46px;
   overflow: hidden;
   background: #f0f0f0;
@@ -382,20 +382,7 @@
 }
 
 /* Entrance, driven by RevealGhk on the track: step 1 drifts the vial in,
-   step 2 fades in all the copy, both while the section scrolls up. The spacer
-   is the scroll the section then holds for (sticky needs it in the track's
-   content box, not its padding). */
-.home-ghk-track[data-motion]::after {
-  content: "";
-  display: block;
-  height: 60vh;
-}
-
-.home-ghk-track[data-motion] .home-ghk {
-  position: sticky;
-  top: 0;
-}
-
+   step 2 fades in all the copy, both as the section scrolls up into view. */
 .home-ghk-track[data-motion] .home-ghk-media {
   opacity: 0;
   transform: translateY(40px) rotate(-3deg);

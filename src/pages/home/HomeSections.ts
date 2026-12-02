@@ -35,84 +35,42 @@ const ArrowIcon = <M>(h: Html.H<M>, d: string) =>
 const arrowRight = "M3 10h13M11 4.5 16.5 10 11 15.5"
 const arrowUpRight = "M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
 
-// Pins a section (the track's only child) to the top of the window while the
-// visitor scrolls through the track's extra length, and counts the thresholds
-// of that scroll passed into `data-step`; the section's CSS decides what each
-// step shows. Steps only go up: once shown, copy stays shown until the next
-// page load. A section taller than the window shows the rest of itself once
-// the hold ends. Only `data-motion` pins or hides anything, so without JS or
-// with reduced motion it's a plain block.
-//
-// Once the whole track has scrolled above the window and scrolling has
-// settled, the effect retires for the rest of the visit: the pin and its
-// extra length go, so scrolling back up passes the section without a hold.
-// The page is shortened above the window, so the scroll position moves up by
-// the same amount in one instant step (not the page's smooth scrolling, and
-// with the browser's own scroll anchoring off for that step so it isn't
-// applied twice); what's on screen doesn't move.
-const settleDelay = 200
-
-const pinSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
+// Counts how far a section's top has risen into the window (fractions of
+// the window's height from its top) into `data-step`; the section's CSS
+// decides what each step shows. Steps only go up: once shown, copy stays
+// shown until the next page load. Nothing pins, so the page scrolls freely.
+// Only `data-motion` hides anything, so without JS or with reduced motion
+// it's a plain block.
+const revealSteps = (stepAt: ReadonlyArray<number>) => (node: HTMLElement) =>
   Effect.callback<typeof Component.noop>(() => {
-    const section = node.firstElementChild
-    if (
-      !(section instanceof HTMLElement) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return Effect.void
     }
-    const root = document.documentElement
     let frame = 0
-    let settle = 0
     let step = 0
     const stop = () => {
       window.cancelAnimationFrame(frame)
-      window.clearTimeout(settle)
-      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
-    }
-    const retire = () => {
-      if (node.getBoundingClientRect().bottom > 0) return
-      stop()
-      // Read before the page shortens: near the bottom of the page the
-      // browser clamps the scroll position as soon as it does.
-      const before = node.offsetHeight
-      const scrolled = window.scrollY
-      root.style.overflowAnchor = "none"
-      node.removeAttribute("data-motion")
-      node.removeAttribute("data-step")
-      window.scrollTo({
-        top: scrolled + node.offsetHeight - before,
-        behavior: "instant"
-      })
-      window.requestAnimationFrame(() =>
-        root.style.removeProperty("overflow-anchor")
-      )
     }
     const measure = () => {
       frame = 0
-      const rect = node.getBoundingClientRect()
-      const progress = -rect.top / (rect.height - section.offsetHeight)
-      const reached = stepAt.filter((at) => progress >= at).length
+      const top = node.getBoundingClientRect().top / window.innerHeight
+      const reached = stepAt.filter((at) => top <= at).length
       if (reached > step) {
         step = reached
         node.setAttribute("data-step", String(step))
+        if (step === stepAt.length) stop()
       }
     }
     const schedule = () => {
       if (frame === 0) frame = window.requestAnimationFrame(measure)
     }
-    const onScroll = () => {
-      schedule()
-      window.clearTimeout(settle)
-      settle = window.setTimeout(retire, settleDelay)
-    }
     node.setAttribute("data-motion", "")
     node.setAttribute("data-step", "0")
     measure()
-    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
-    settle = window.setTimeout(retire, settleDelay)
     return Effect.sync(stop)
   })
 
@@ -159,10 +117,9 @@ const TrackScrollIn = Mount.make(
     })
 )
 
-// GHK - CU: as the section scrolls up into place, step 1 brings the vial in
-// and step 2 its copy right after; the section then holds briefly, fully
-// shown, before the page scrolls on.
-const RevealGhk = Mount.make("RevealGhk", {}, pinSteps([-0.8, -0.5]))
+// GHK - CU: as the section scrolls up into view, step 1 brings the vial in
+// and step 2 its copy right after, without holding the page.
+const RevealGhk = Mount.make("RevealGhk", {}, revealSteps([0.6, 0.35]))
 
 // Why Peptides arrives as the next shot of the hero's film: as it scrolls
 // in, the photo sharpens and settles (tied to the scroll), and once it is
