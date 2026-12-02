@@ -69,7 +69,7 @@
 }
 
 .health-guide-card-title {
-  align-self: end;
+  align-self: start;
   margin-top: 28px;
   font-size: clamp(18px, 1.5vw, 22px);
   line-height: 1.2;
