@@ -243,6 +243,116 @@ export const AnalyticsRoutes = HttpRouter.use((router) =>
         }, { headers: noStore })
       }))
 
+    // Cohorts: people grouped by the period they first appeared, and how
+    // many came back in each later period. Accounts come back by signing in
+    // (Better Auth sessions); customers by ordering again (Shopify).
+    // Anonymous visitors can't be followed: their id resets daily.
+    const periodsFor = { day: 14, week: 12, month: 12 } as const
+    type Grain = keyof typeof periodsFor
+    const bucket = (grain: Grain, iso: string) => {
+      const d = new Date(iso)
+      if (grain === "day") return d.toISOString().slice(0, 10)
+      if (grain === "month") return d.toISOString().slice(0, 7)
+      const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
+      monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7))
+      return monday.toISOString().slice(0, 10)
+    }
+    const offset = (grain: Grain, from: string, to: string) =>
+      grain === "month"
+        ? (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 +
+          Number(to.slice(5, 7)) - Number(from.slice(5, 7))
+        : Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000 / (grain === "week" ? 7 : 1))
+    const windowStart = (grain: Grain) => {
+      const d = new Date()
+      if (grain === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 11, 1)
+      return Date.parse(bucket(grain, d.toISOString())) -
+        (periodsFor[grain] - 1) * (grain === "week" ? 7 : 1) * 86_400_000
+    }
+    // First appearance and later activity per person -> cohort rows.
+    const cohortRows = (
+      grain: Grain,
+      events: ReadonlyArray<{ readonly who: string; readonly at: string; readonly first: boolean }>
+    ) => {
+      const starts = new Map<string, string>()
+      for (const e of events) {
+        if (!e.first) continue
+        const period = bucket(grain, e.at)
+        const known = starts.get(e.who)
+        if (known === undefined || period < known) starts.set(e.who, period)
+      }
+      const cohorts = new Map<string, { size: number; back: Array<Set<string>> }>()
+      for (const period of starts.values()) {
+        const c = cohorts.get(period) ?? { size: 0, back: [] }
+        c.size++
+        cohorts.set(period, c)
+      }
+      for (const e of events) {
+        const start = starts.get(e.who)
+        const c = start === undefined ? undefined : cohorts.get(start)
+        if (start === undefined || c === undefined) continue
+        const n = offset(grain, start, bucket(grain, e.at))
+        if (n >= 1) (c.back[n] ??= new Set()).add(e.who)
+      }
+      return [...cohorts.entries()].sort(([a], [b]) => b.localeCompare(a)).map((
+        [cohort, c]
+      ) => ({
+        cohort,
+        size: c.size,
+        returned: Array.from(
+          { length: periodsFor[grain] },
+          (_, i) => (i === 0 ? c.size : c.back[i]?.size ?? 0)
+        )
+      }))
+    }
+    const accountEvents = db.prepare(`
+      SELECT id AS who, createdAt AS at, 1 AS first FROM user WHERE createdAt >= ?
+      UNION ALL SELECT userId, createdAt, 0 FROM session WHERE createdAt >= ?
+      UNION ALL SELECT userId, updatedAt, 0 FROM session WHERE updatedAt >= ?`)
+
+    yield* router.add("GET", "/api/admin/cohorts", (request) =>
+      Effect.gen(function*() {
+        if ((yield* currentAdmin(request)) === null) {
+          return HttpServerResponse.text("Admins only", { status: 403, headers: noStore })
+        }
+        const asked = new URL(request.url, "http://x").searchParams.get("grain")
+        const grain: Grain = asked === "day" || asked === "month" ? asked : "week"
+        const since = new Date(windowStart(grain)).toISOString()
+        const accounts = (accountEvents.all(since, since, since) as Array<
+          { who: string; at: string; first: number }
+        >).map((e) => ({ who: e.who, at: e.at, first: e.first === 1 }))
+        const orders = yield* admin.query(
+          `query CohortOrders($query: String!) {
+            orders(first: 250, sortKey: CREATED_AT, query: $query) {
+              nodes { createdAt customer { id } }
+            }
+          }`,
+          { query: `created_at:>=${since.slice(0, 10)}` },
+          Schema.Struct({
+            orders: Schema.Struct({
+              nodes: Schema.Array(Schema.Struct({
+                createdAt: Schema.String,
+                customer: Schema.NullOr(Schema.Struct({ id: Schema.String }))
+              }))
+            })
+          })
+        ).pipe(
+          Effect.map(({ orders }) =>
+            orders.nodes.flatMap((o) =>
+              o.customer === null ? [] : [{ who: o.customer.id, at: o.createdAt, first: true }]
+            )
+          ),
+          Effect.catch((error) =>
+            Effect.logWarning("Cohorts: Shopify orders unavailable", error).pipe(Effect.as(null))
+          )
+        )
+        return HttpServerResponse.jsonUnsafe({
+          grain,
+          periods: periodsFor[grain],
+          accounts: cohortRows(grain, accounts),
+          customers: orders === null ? null : cohortRows(grain, orders)
+        }, { headers: noStore })
+      }))
+
     yield* router.add("GET", "/admin/analytics", (request) =>
       currentAdmin(request).pipe(
         Effect.map((user) =>
@@ -300,6 +410,21 @@ const page = (mapsKey: string) => `<!doctype html>
   .stage:nth-child(n+5) .bar { background: #6d5a3c; }
   .stage .rate { font-size: 12px; color: var(--muted); text-align: right; }
   .empty { color: var(--muted); }
+  .cohort-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .cohort-head h2 { margin: 0; }
+  .grain { display: flex; border: 1px solid var(--line); }
+  .grain button { font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 6px 12px; border: 0; background: #fff; color: var(--muted); cursor: pointer; }
+  .grain button[aria-pressed="true"] { background: #111; color: #fff; }
+  .cohorts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cohorts h3 { margin: 0 0 4px; font-size: 13px; font-weight: 500; }
+  .cohorts p.note { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+  .cohort-table { overflow-x: auto; }
+  .cohort-table table { font-size: 12px; min-width: 100%; }
+  .cohort-table th { font-weight: 400; color: var(--muted); text-align: center; padding: 4px 3px; white-space: nowrap; }
+  .cohort-table td { text-align: center; padding: 0; border: 1px solid #fff; height: 30px; min-width: 38px; white-space: nowrap; }
+  .cohort-table td.label { text-align: left; padding: 0 8px 0 0; color: #111; border: 0; border-bottom: 1px solid var(--line); }
+  .cohort-table td.size { color: var(--muted); padding: 0 8px; border: 0; border-bottom: 1px solid var(--line); }
+  @media (max-width: 900px) { .cohorts { grid-template-columns: 1fr; } }
   @media (max-width: 900px) { .grid, .kpis { grid-template-columns: 1fr; } .stage { grid-template-columns: 110px 1fr 70px; } }
 </style>
 </head>
@@ -328,6 +453,17 @@ const page = (mapsKey: string) => `<!doctype html>
     <div class="card"><h2>Countries</h2><table id="countries"></table></div>
   </section>
   <section class="card"><h2>Visitors per day</h2><div class="bars" id="days"></div></section>
+  <section class="card">
+    <div class="cohort-head"><h2>Cohorts</h2>
+      <div class="grain" role="group" aria-label="Cohort period">
+        <button type="button" data-grain="day">Day</button><button type="button" data-grain="week" aria-pressed="true">Week</button><button type="button" data-grain="month">Month</button>
+      </div>
+    </div>
+    <div class="cohorts">
+      <div><h3>Accounts</h3><p class="note">By signup period: share who signed in again in each later period.</p><div class="cohort-table" id="c-accounts"></div></div>
+      <div><h3>Customers</h3><p class="note">By first-order period: share who ordered again in each later period.</p><div class="cohort-table" id="c-customers"></div></div>
+    </div>
+  </section>
   <section class="grid">
     <div class="card"><h2>Top pages</h2><table id="pages"></table></div>
     <div class="card"><h2>Landing pages</h2><table id="landing"></table></div>
@@ -440,8 +576,61 @@ async function load() {
   drawMap()
 }
 
+let grain = "week"
+const short = (key) => grain === "month"
+  ? new Date(key + "-01T00:00:00Z").toLocaleDateString([], { month: "short", year: "2-digit", timeZone: "UTC" })
+  : new Date(key + "T00:00:00Z").toLocaleDateString([], { month: "short", day: "numeric", timeZone: "UTC" })
+
+function cohortTable(id, rows, periods) {
+  const box = $(id)
+  if (rows === null) { box.replaceChildren(el("p", "empty", "Shopify orders unavailable")); return }
+  if (!rows.length) { box.replaceChildren(el("p", "empty", "No one yet in this window")); return }
+  const unit = grain === "day" ? "D" : grain === "week" ? "W" : "M"
+  const table = el("table")
+  const head = el("tr")
+  head.append(el("th", "", ""), el("th", "", "People"))
+  for (let i = 0; i < periods; i++) head.append(el("th", "", unit + i))
+  table.append(head)
+  for (const row of rows) {
+    const tr = el("tr")
+    tr.append(el("td", "label", short(row.cohort)), el("td", "size", row.size))
+    const elapsed = grain === "month"
+      ? (new Date().getUTCFullYear() - Number(row.cohort.slice(0, 4))) * 12 + new Date().getUTCMonth() + 1 - Number(row.cohort.slice(5, 7))
+      : Math.floor((Date.now() - Date.parse(row.cohort + "T00:00:00Z")) / 86400000 / (grain === "week" ? 7 : 1))
+    row.returned.forEach((n, i) => {
+      const td = el("td")
+      if (i > elapsed) { tr.append(td); return }
+      const share = row.size ? n / row.size : 0
+      td.textContent = i === 0 ? "100%" : Math.round(share * 100) + "%"
+      td.title = n + " of " + row.size
+      td.style.background = "rgba(17,17,17," + (i === 0 ? 0.85 : Math.max(0.04, share * 0.85)) + ")"
+      td.style.color = (i === 0 || share > 0.45) ? "#fff" : "#111"
+      tr.append(td)
+    })
+    table.append(tr)
+  }
+  box.replaceChildren(table)
+}
+
+async function loadCohorts() {
+  const response = await fetch("/api/admin/cohorts?grain=" + grain)
+  if (!response.ok) return
+  const c = await response.json()
+  cohortTable("c-accounts", c.accounts, c.periods)
+  cohortTable("c-customers", c.customers, c.periods)
+}
+
+for (const button of document.querySelectorAll(".grain button")) {
+  button.onclick = () => {
+    grain = button.dataset.grain
+    for (const b of document.querySelectorAll(".grain button")) b.setAttribute("aria-pressed", String(b === button))
+    loadCohorts()
+  }
+}
+
 $("range").onchange = load
 load()
+loadCohorts()
 setInterval(load, 30000)
 </script>
 ${mapsKey === "" ? "" : `<script async src="https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(mapsKey)}&loading=async&callback=initMap"></script>`}
