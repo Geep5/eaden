@@ -329,7 +329,7 @@
 
 .home-ghk-title {
   margin-left: 24px;
-  font-size: clamp(38px, 3.75vw, 54px);
+  font-size: clamp(52px, 5.5vw, 80px);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.05em;
@@ -343,7 +343,7 @@
 .home-ghk-lead {
   max-width: 480px;
   padding-top: 6px;
-  font-size: clamp(19px, 1.67vw, 24px);
+  font-size: clamp(22px, 2.1vw, 30px);
   line-height: 1.2;
   letter-spacing: -0.005em;
 }
