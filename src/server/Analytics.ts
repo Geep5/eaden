@@ -431,7 +431,7 @@ const page = (mapsKey: string) => `<!doctype html>
 <body>
 <header>
   <h1>EADÉN · ADMIN</h1>
-  <nav><a href="/admin/chats">Chats</a><a href="/admin/analytics" aria-current="page">Analytics</a><a href="/account">Account</a></nav>
+  <nav><a href="/admin/chats">Chats</a><a href="/admin/analytics" aria-current="page">Analytics</a><a href="/admin/subscribers">Subscribers</a><a href="/account">Account</a></nav>
   <select id="range" aria-label="Range">
     <option value="1">Last 24 hours</option>
     <option value="7" selected>Last 7 days</option>

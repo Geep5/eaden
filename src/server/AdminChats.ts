@@ -53,7 +53,7 @@ const page = `<!doctype html>
 </style>
 </head>
 <body>
-<header><h1>EADÉN · ADMIN</h1><nav><a href="/admin/chats" aria-current="page">Chats</a><a href="/admin/analytics">Analytics</a><a href="/account">Account</a></nav><span id="live">connecting</span></header>
+<header><h1>EADÉN · ADMIN</h1><nav><a href="/admin/chats" aria-current="page">Chats</a><a href="/admin/analytics">Analytics</a><a href="/admin/subscribers">Subscribers</a><a href="/account">Account</a></nav><span id="live">connecting</span></header>
 <main>
   <ul id="list"></ul>
   <section id="chat"><p class="empty">Select a conversation.</p></section>

@@ -204,7 +204,7 @@ const SignedIn = (
             .children("Admin"),
           h.div.class("account-section-body").children(
             h.p.class("account-hint").children(
-              "Ask EADÉN conversations as they happen, and who's visiting the site."
+              "Ask EADÉN conversations as they happen, who's visiting the site, and newsletter subscribers."
             ),
             // Server pages outside the app router.
             h.div.class("account-admin-actions").children(
@@ -213,7 +213,10 @@ const SignedIn = (
                 .children("Live chats"),
               h.a.attrs({ href: "/admin/analytics", target: "_top" })
                 .class("button button-primary account-section-action")
-                .children("Analytics")
+                .children("Analytics"),
+              h.a.attrs({ href: "/admin/subscribers", target: "_top" })
+                .class("button button-primary account-section-action")
+                .children("Subscribers")
             )
           )
         ),
