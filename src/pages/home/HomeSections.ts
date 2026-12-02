@@ -146,10 +146,12 @@ const DriveCarousel = Mount.make(
         dots.forEach((dot, at) =>
           dot.setAttribute("aria-current", String(at === index))
         )
-        const prev = node.querySelector<HTMLButtonElement>("[data-dir='-1']")
-        const next = node.querySelector<HTMLButtonElement>("[data-dir='1']")
+        const prev = node.querySelector<HTMLButtonElement>(".home-ghk-arrow[data-dir='-1']")
+        const next = node.querySelector<HTMLButtonElement>(".home-ghk-arrow[data-dir='1']")
         if (prev !== null) prev.disabled = index === 0
         if (next !== null) next.disabled = index === dots.length - 1
+        // The pulsing hint has done its job once the visitor moves on.
+        if (index > 0) node.setAttribute("data-moved", "")
       }
       const schedule = () => {
         if (frame === 0) frame = window.requestAnimationFrame(sync)
@@ -335,6 +337,20 @@ export const GhkFeature = Html.component({
             GhkSlide(h),
             others.map((product) => ProductSlide(h, product))
           ),
+          others.length > 0 &&
+            h.button.attrs({
+              type: "button",
+              "data-dir": "1",
+              "aria-label": "Next peptide"
+            }).class("home-ghk-hint").children(
+              h.svg.attrs({
+                viewBox: "0 0 20 40",
+                fill: "none",
+                stroke: "currentColor",
+                "stroke-width": "1.4",
+                "aria-hidden": "true"
+              }).children(h.path.attr("d", "M4 4 16 20 4 36"))
+            ),
           others.length > 0 &&
             h.div.class("home-ghk-controls").children(
               h.button.attrs({

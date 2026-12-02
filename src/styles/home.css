@@ -389,6 +389,57 @@
   }
 }
 
+/* A thin chevron at the right edge, pulsing toward the next slide, so it's
+   clear the section swipes. Gone once the visitor has moved on. */
+.home-ghk-hint {
+  position: absolute;
+  z-index: 2;
+  top: 42%;
+  right: max(4px, calc(var(--home-gutter) - 12px));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 72px;
+  color: var(--black);
+  transition: opacity 600ms var(--ease);
+}
+
+.home-ghk-hint svg {
+  width: 18px;
+  height: 36px;
+  animation: home-ghk-nudge 1.6s ease-in-out infinite;
+}
+
+.home-ghk[data-moved] .home-ghk-hint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes home-ghk-nudge {
+  0%, 100% { transform: translateX(0); opacity: 0.45; }
+  50% { transform: translateX(8px); opacity: 1; }
+}
+
+/* The dots and hint arrive once the bottle and its copy have played in. */
+.home-ghk-track[data-motion] :is(.home-ghk-hint, .home-ghk-controls) {
+  opacity: 0;
+  transition: opacity 800ms ease-in-out 1200ms;
+}
+
+.home-ghk-track[data-step="2"] :is(.home-ghk-hint, .home-ghk-controls) {
+  opacity: 1;
+}
+
+.home-ghk-track[data-step="2"] .home-ghk[data-moved] .home-ghk-hint {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-ghk-hint svg {
+    animation: none;
+  }
+}
+
 .home-ghk-media {
   position: absolute;
   left: 19.8%;
