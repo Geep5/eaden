@@ -335,12 +335,19 @@
   mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
 }
 
+/* The big name's first letter carries more side bearing than the small form
+   line's, so the name is nudged left to line their edges up. */
+.home-ghk-slide.is-upright .home-ghk-title {
+  text-indent: -0.06em;
+}
+
 .home-ghk-form {
   display: block;
   margin-top: 10px;
   font-size: 14px;
   letter-spacing: 0.08em;
   word-spacing: normal;
+  text-indent: 0;
 }
 
 .home-ghk-controls {
@@ -517,6 +524,12 @@
 
   .home-ghk-lead {
     margin-left: 120px;
+  }
+
+  /* Beside an upright bottle the copy sits further right, clear of it. */
+  .home-ghk-slide.is-upright .home-ghk-lead {
+    margin-left: 300px;
+    max-width: 380px;
   }
 }
 
