@@ -19,7 +19,7 @@ export const GuideCard = <M>(h: Html.H<M>, article: GuideArticle) =>
       )
   )
 
-// "Health Guide": the four newest article cards on a dark, warm gradient,
+// "Peptide Wisdom": the four newest article cards on a dark, warm gradient,
 // shown on the home page, the product pages and under each article, with a
 // link to every article. `exclude` leaves out the article being read.
 export const HealthGuide = <M>(h: Html.H<M>, exclude?: string) =>
@@ -28,7 +28,7 @@ export const HealthGuide = <M>(h: Html.H<M>, exclude?: string) =>
     .children(
       h.div.class("health-guide-head").children(
         h.h2.attr("id", "health-guide-title").class("health-guide-title")
-          .children("Health Guide"),
+          .children("Peptide Wisdom"),
         h.a.attr("href", guideIndexUrl).class("health-guide-all mono")
           .children(`All articles (${guideArticles.length})`)
       ),

@@ -92,7 +92,7 @@ export const SiteFooterNoDeps = Html.component({
           h.li(h.a.attr("href", shopUrl()).children("Products")),
           h.li(h.a.attr("href", scienceUrl).children("Science")),
           h.li(h.a.attr("href", aboutUrl).children("About")),
-          h.li(h.a.attr("href", guideIndexUrl).children("Health Guide")),
+          h.li(h.a.attr("href", guideIndexUrl).children("Peptide Wisdom")),
           h.li(
             h.a.attr("href", "mailto:hello@eadenwellness.com").children(
               "Contact"

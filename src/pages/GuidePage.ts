@@ -65,7 +65,7 @@ export const GuidePage = Html.component({
   head: ({ props }) => {
     const article = guideArticles.find((entry) => entry.slug === props.slug)
     return article === undefined
-      ? [Head.title("Health Guide")]
+      ? [Head.title("Peptide Wisdom")]
       : [
         Head.title(article.title),
         ...pageMeta(
@@ -86,7 +86,7 @@ export const GuidePage = Html.component({
     return h.main.class("page guide-article").children(
       h.header.class("guide-article-header").children(
         h.p.class("guide-article-eyebrow mono").children(
-          h.a.attr("href", guideIndexUrl).children("Health Guide"),
+          h.a.attr("href", guideIndexUrl).children("Peptide Wisdom"),
           ` · ${article.date}`
         ),
         h.h1.class("guide-article-title").children(article.title)
@@ -145,10 +145,10 @@ export const GuideIndexPage = Html.component({
   init: () => null,
   update: ($) => $.model,
   head: () => [
-    Head.title("Health Guide"),
+    Head.title("Peptide Wisdom"),
     ...pageMeta(
       guideIndexUrl,
-      "Health Guide | EADÉN",
+      "Peptide Wisdom | EADÉN",
       indexDescription,
       guideArticles[0]?.image.url ?? "/images/og-eaden.jpg",
       "website"
@@ -160,7 +160,7 @@ export const GuideIndexPage = Html.component({
         .attr("data-header-tone", "light")
         .attr("aria-labelledby", "guide-index-title").children(
           h.h1.attr("id", "guide-index-title").class("health-guide-title")
-            .children("Health Guide"),
+            .children("Peptide Wisdom"),
           h.p.class("guide-index-intro").children(
             "Clear, practical answers to the questions we hear most, from your first injection to how each peptide works."
           ),
