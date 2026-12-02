@@ -328,7 +328,6 @@
 }
 
 .home-ghk-title {
-  margin-left: 24px;
   font-size: clamp(52px, 5.5vw, 80px);
   font-weight: 400;
   line-height: 1.1;
@@ -363,6 +362,10 @@
     grid-template-rows: auto auto 1fr;
     /* Trimmed below the vial's floor shadow. */
     aspect-ratio: 1440 / 900;
+  }
+
+  .home-ghk-title {
+    margin-left: 24px;
   }
 
   .home-ghk-media {
