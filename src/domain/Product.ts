@@ -118,7 +118,6 @@ export const collections = [
 // until Shopify has photos for them. Keyed by Shopify product handle.
 const bottleMocks: Readonly<Record<string, string>> = {
   "ghk-cu": "/images/cream-ghk-cu-v6.webp",
-  wolverine: "/images/vial-wolverine-v2.webp",
   tirzepatide: "/images/vial-tirzepatide-v2.webp",
   "tirzepatide-oral": "/images/vial-tirzepatide-oral-v2.webp",
   epithalon: "/images/vial-epithalon-v2.webp",

@@ -147,13 +147,12 @@ const unavailable = Effect.mapError((error: { readonly message: string }) =>
 )
 
 // The order products are shown in everywhere (home rail, shop, menu): these
-// lead, in this order; Wolverine goes last; the rest keep the store's order.
+// lead, in this order; the rest keep the store's order.
 const leading = ["tirzepatide", "tirzepatide-oral", "bpc-157"]
-const trailing = ["wolverine"]
 
 const rank = (handle: string) => {
   const lead = leading.indexOf(handle)
-  return lead >= 0 ? lead - leading.length : trailing.includes(handle) ? 1 : 0
+  return lead >= 0 ? lead - leading.length : 0
 }
 
 // Appends the upcoming products (in `collection`, when given) that the

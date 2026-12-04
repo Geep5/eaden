@@ -19,8 +19,7 @@ const products = [
   "epithalon",
   "pt-141",
   "pt-141-nasal-spray",
-  "oxytocin-nasal-spray",
-  "wolverine"
+  "oxytocin-nasal-spray"
 ]
 
 const pages = [
