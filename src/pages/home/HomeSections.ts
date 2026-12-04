@@ -448,7 +448,7 @@ export const FocusAreas = <M>(h: Html.H<M>) =>
 
 const prompts = [
   "Which peptides match my goals?",
-  "Compare BPC-157 and KLow",
+  "Compare BPC-157 and TB-500",
   "What should I know about tirzepatide?",
   "Help me prepare for my consultation"
 ] as const
