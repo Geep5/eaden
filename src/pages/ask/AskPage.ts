@@ -11,6 +11,7 @@ import { Html, HtmlCommand } from "@effect/ui/html"
 import { Effect, Schema, Stream } from "effect"
 import { askUrl } from "../../routes.ts"
 import { Concierge } from "../../services/Concierge.ts"
+import { startVoice, voiceSupported } from "./voice.ts"
 
 // Ask EADÉN: a full-screen conversation with the concierge. The greeting and
 // the starting points are part of the page; the Model holds only what the
@@ -109,6 +110,31 @@ const KeepAboveKeyboard = Mount.make(
         return () => {
           viewport.removeEventListener("resize", place)
           viewport.removeEventListener("scroll", place)
+        }
+      }),
+      (stop) => Effect.sync(stop)
+    ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop))
+)
+
+// The microphone button starts voice mode (./voice.ts). It stays hidden
+// where the browser can't do WebRTC or before the page hydrates.
+const VoiceButton = Mount.make(
+  "VoiceButton",
+  {},
+  (node: HTMLElement) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        if (!voiceSupported()) return () => {}
+        let end: (() => void) | null = null
+        const open = (event: Event) => {
+          event.preventDefault()
+          end = startVoice()
+        }
+        node.hidden = false
+        node.addEventListener("click", open)
+        return () => {
+          node.removeEventListener("click", open)
+          end?.()
         }
       }),
       (stop) => Effect.sync(stop)
@@ -307,6 +333,14 @@ const AskPageNoDeps = Html.component({
               .class("ask-input")
               .value(model.draft)
               .on("input", ({ value }) => AskPageMessage.UpdatedDraft({ value })),
+            h.button.attrs({ type: "button", "aria-label": "Talk to Ask EADÉN", hidden: "" })
+              .class("ask-mic")
+              .onMount(VoiceButton())
+              .children(
+                h.svg.attrs(iconAttrs).children(
+                  h.path.attr("d", "M10 2.75a2.5 2.5 0 0 0-2.5 2.5v4.5a2.5 2.5 0 0 0 5 0v-4.5a2.5 2.5 0 0 0-2.5-2.5ZM4.75 9.5a5.25 5.25 0 0 0 10.5 0M10 14.75v2.5")
+                )
+              ),
             h.button.attrs({ type: "submit", "aria-label": "Send" })
               .class("ask-send")
               .prop("disabled", model.status === "Thinking")

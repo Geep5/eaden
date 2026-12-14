@@ -8,6 +8,7 @@ import { AdminChatRoutes } from "./server/AdminChats.ts"
 import { AdminSubscriberRoutes } from "./server/AdminSubscribers.ts"
 import { Analytics, AnalyticsRoutes } from "./server/Analytics.ts"
 import { AuthRoutes, SiteAuth } from "./server/Auth.ts"
+import { AskVoiceRoutes } from "./server/AskVoice.ts"
 import { ShopApiLive, ShopServices } from "./server/ShopLive.ts"
 
 // Pages, `/api` and the account routes from one handler: `vite dev` serves
@@ -16,6 +17,7 @@ import { ShopApiLive, ShopServices } from "./server/ShopLive.ts"
 // server render reads Shopify directly instead of calling its own API.
 export default Layer.mergeAll(
   ShopApiLive,
+  AskVoiceRoutes,
   Layer.mergeAll(AuthRoutes, AdminChatRoutes, AdminSubscriberRoutes, AnalyticsRoutes).pipe(
     Layer.provide(Layer.mergeAll(SiteAuth.layer, Analytics.layer))
   ),
