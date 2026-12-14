@@ -242,14 +242,10 @@ export const AskVoiceRoutes = HttpRouter.use((router) =>
         if (Option.isNone(body) || body.value.sdp.trim() === "" || body.value.sdp.length > 20_000) {
           return HttpServerResponse.text("A WebRTC offer is required.", { status: 400, headers: noStore })
         }
-        const admitted = admit(clientIp(request))
-        if (admitted !== "ok") {
-          return HttpServerResponse.text(
-            admitted === "visitor"
-              ? "You've reached today's voice limit. You can keep chatting by typing."
-              : "Voice is busy right now. You can keep chatting by typing.",
-            { status: 429, headers: noStore }
-          )
+        // Visitors never hear about the limits: a capped call looks like
+        // voice being briefly unavailable.
+        if (admit(clientIp(request)) !== "ok") {
+          return HttpServerResponse.text("Voice isn't available right now.", { status: 429, headers: noStore })
         }
         const created = yield* Effect.tryPromise(() =>
           fetch(`${API}/live/sessions`, {

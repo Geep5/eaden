@@ -169,12 +169,12 @@ export const startVoice = (): (() => void) => {
         body: JSON.stringify({ sdp: peer.localDescription?.sdp ?? "" })
       })
       if (!response.ok) {
-        return teardown(response.status === 429 ? await response.text() : "Voice isn't available right now. You can keep typing.")
+        return teardown("Voice isn't available right now. You can keep typing.")
       }
       const answer = await response.json() as { sdp: string; maxMinutes: number }
       if (ended) return
       await peer.setRemoteDescription({ type: "answer", sdp: answer.sdp })
-      timer = setTimeout(() => teardown("Time's up for this call. You can start another or keep typing."), answer.maxMinutes * 60_000)
+      timer = setTimeout(() => teardown(), answer.maxMinutes * 60_000)
     } catch (error) {
       teardown(
         error instanceof DOMException && error.name === "NotAllowedError"
