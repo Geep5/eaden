@@ -119,7 +119,7 @@ export const collections = [
 const bottleMocks: Readonly<Record<string, string>> = {
   "ghk-cu": "/images/cream-ghk-cu-v6.webp",
   tirzepatide: "/images/vial-tirzepatide-v2.webp",
-  "tirzepatide-oral": "/images/vial-tirzepatide-oral-v2.webp",
+  "tirzepatide-oral": "/images/bottle-tirzepatide-oral.webp",
   epithalon: "/images/vial-epithalon-v2.webp",
   nad: "/images/vial-nad-v2.webp",
   "bpc-157": "/images/vial-bpc-157-v2.webp",
