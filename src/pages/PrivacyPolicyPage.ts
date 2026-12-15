@@ -68,7 +68,7 @@ const sections: ReadonlyArray<{
         "Conversations are saved without your name or account, and are deleted automatically after 90 days",
         "Our team may read conversations to check the quality and safety of answers",
         "Messages are processed by our AI provider to generate replies, under terms that don’t allow them to train their models on your conversations",
-        "If you talk to Ask EADÉN by voice, your microphone audio goes straight to our AI provider to be transcribed and answered. We don’t record or keep the audio; the written transcript of your questions and its answers is treated like a typed chat"
+        "If you hold the microphone to talk, the recording is sent to our AI provider to be turned into text, which is then handled like a typed message. Replies are read aloud using our AI provider’s voice. We don’t keep the recordings or the audio"
       ),
       p(
         "If you describe an emergency, Ask EADÉN will direct you to emergency services. Please don’t rely on it for urgent medical needs."
@@ -94,7 +94,7 @@ const sections: ReadonlyArray<{
         "Our hosting provider, which runs the site and stores its data",
         "Our email provider, which delivers sign-in links and other email",
         "Google, if you choose to sign in with Google",
-        "Our AI provider, which generates Ask EADÉN’s replies and handles voice conversations",
+        "Our AI provider, which generates Ask EADÉN’s replies, transcribes voice messages and reads replies aloud",
         "Our telehealth provider, for care you request"
       ),
       p("We may also disclose information when the law requires it, or to protect our customers and our business.")

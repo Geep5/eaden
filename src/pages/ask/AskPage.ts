@@ -11,7 +11,7 @@ import { Html, HtmlCommand } from "@effect/ui/html"
 import { Effect, Schema, Stream } from "effect"
 import { askUrl } from "../../routes.ts"
 import { Concierge } from "../../services/Concierge.ts"
-import { startVoice, voiceSupported } from "./voice.ts"
+import { holdToTalk, speakReply, voiceSupported } from "./voice.ts"
 
 // Ask EADÉN: a full-screen conversation with the concierge. The greeting and
 // the starting points are part of the page; the Model holds only what the
@@ -116,8 +116,8 @@ const KeepAboveKeyboard = Mount.make(
     ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop))
 )
 
-// The microphone button starts voice mode (./voice.ts). It stays hidden
-// where the browser can't do WebRTC or before the page hydrates.
+// The microphone button: hold to talk, release to send (./voice.ts). It
+// stays hidden where the browser can't record, and before the page hydrates.
 const VoiceButton = Mount.make(
   "VoiceButton",
   {},
@@ -125,20 +125,19 @@ const VoiceButton = Mount.make(
     Effect.acquireRelease(
       Effect.sync(() => {
         if (!voiceSupported()) return () => {}
-        let end: (() => void) | null = null
-        const open = (event: Event) => {
-          event.preventDefault()
-          end = startVoice()
-        }
         node.hidden = false
-        node.addEventListener("click", open)
-        return () => {
-          node.removeEventListener("click", open)
-          end?.()
-        }
+        return holdToTalk(node)
       }),
       (stop) => Effect.sync(stop)
     ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop))
+)
+
+// Every reply is also spoken aloud.
+const SpeakReply = Command.make(
+  "ask/SpeakReply",
+  { args: { conversationId: Schema.String } },
+  ({ conversationId }) =>
+    Effect.sync(() => speakReply(conversationId)).pipe(Effect.as(Component.noop))
 )
 
 // The greeting, every reply and the notices share one bubble.
@@ -240,7 +239,7 @@ const AskPageNoDeps = Html.component({
           ],
           conversationId,
           status: "Idle"
-        }).run(showNewest),
+        }).run(showNewest).run(SpeakReply.make({ conversationId })),
       FailedAskConcierge: ({ reason }) =>
         $.evolve({ status: reason }).run(showNewest)
     })
@@ -333,7 +332,7 @@ const AskPageNoDeps = Html.component({
               .class("ask-input")
               .value(model.draft)
               .on("input", ({ value }) => AskPageMessage.UpdatedDraft({ value })),
-            h.button.attrs({ type: "button", "aria-label": "Talk to Ask EADÉN", hidden: "" })
+            h.button.attrs({ type: "button", "aria-label": "Hold to talk to Ask EADÉN", hidden: "" })
               .class("ask-mic")
               .onMount(VoiceButton())
               .children(

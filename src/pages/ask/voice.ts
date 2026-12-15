@@ -1,188 +1,185 @@
-// Ask EADÉN voice mode: a full-screen call over WebRTC with OpenAI's live
-// voice model, started through /api/ask/voice/session (src/server/AskVoice.ts,
-// which keeps the API key and hands questions to the concierge). The overlay
-// lives on <body>, outside the page's rendered tree, and removes itself when
-// the call ends.
+// Ask EADÉN voice in the browser: hold the microphone to talk, and hear every
+// reply. Recording uses MediaRecorder; the recording is transcribed by
+// /api/ask/transcribe and the text is sent through the chat form, as if
+// typed. Replies are spoken from /api/ask/speech (src/server/AskVoice.ts).
+
+const MIN_HOLD_MS = 350 // a tap, not a hold: nothing to transcribe
+const MAX_HOLD_MS = 60_000
 
 export const voiceSupported = () =>
-  typeof RTCPeerConnection !== "undefined" &&
+  typeof MediaRecorder !== "undefined" &&
   typeof navigator !== "undefined" &&
   navigator.mediaDevices?.getUserMedia !== undefined
 
-type Phase = "connecting" | "listening" | "checking" | "speaking" | "ended"
+// --- speaking replies --------------------------------------------------------
 
-const phaseLabel: Readonly<Record<Phase, string>> = {
-  connecting: "Connecting…",
-  listening: "Listening",
-  checking: "Checking…",
-  speaking: "Speaking",
-  ended: "Call ended"
+// One audio element for the page. iOS only lets a page play sound it was
+// allowed to by a tap, so the first tap anywhere plays a moment of silence on
+// it; after that, replies can play on it when they arrive.
+const silence = "/audio/silence.mp3"
+let player: HTMLAudioElement | null = null
+let unlocked = false
+
+const audio = () => {
+  player ??= new Audio()
+  return player
 }
 
-const element = <K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text?: string
-) => {
-  const node = document.createElement(tag)
-  node.className = className
-  if (text !== undefined) node.textContent = text
-  return node
-}
-
-// Plain `new Promise`: the site's TypeScript target predates
-// Promise.withResolvers, and so do some Safari versions it supports.
-const waitForIce = (connection: RTCPeerConnection) =>
-  new Promise<void>((resolve) => {
-    const timeout = setTimeout(resolve, 4000)
-    const check = () => {
-      if (connection.iceGatheringState !== "complete") return
-      clearTimeout(timeout)
-      connection.removeEventListener("icegatheringstatechange", check)
-      resolve()
-    }
-    connection.addEventListener("icegatheringstatechange", check)
-    check()
+export const unlockAudio = () => {
+  if (unlocked) return
+  unlocked = true
+  const element = audio()
+  element.src = silence
+  void element.play().catch(() => {
+    unlocked = false
   })
+}
 
-// Opens voice mode and starts the call. Returns a function that ends it.
-export const startVoice = (): (() => void) => {
-  const overlay = element("div", "ask-voice")
-  overlay.setAttribute("role", "dialog")
-  overlay.setAttribute("aria-modal", "true")
-  overlay.setAttribute("aria-label", "Ask EADÉN voice")
-  const orb = element("div", "ask-voice-orb")
-  orb.setAttribute("aria-hidden", "true")
-  const status = element("p", "ask-voice-status", phaseLabel.connecting)
-  status.setAttribute("aria-live", "polite")
-  const you = element("p", "ask-voice-caption ask-voice-caption-you")
-  const assistant = element("p", "ask-voice-caption ask-voice-caption-assistant")
-  const note = element(
-    "p",
-    "ask-voice-note",
-    "Voice is transcribed and kept with chats for 90 days. Educational guidance only, not medical advice."
-  )
-  const end = element("button", "ask-voice-end", "End")
-  end.type = "button"
-  overlay.append(orb, status, you, assistant, note, end)
-  document.body.append(overlay)
-  document.documentElement.classList.add("ask-voice-open")
-  end.focus()
+export const stopSpeaking = () => {
+  if (player !== null && !player.paused) player.pause()
+}
 
-  const audio = new Audio()
-  audio.autoplay = true
-  let connection: RTCPeerConnection | null = null
-  let channel: RTCDataChannel | null = null
+// Speaks the conversation's latest reply.
+export const speakReply = (conversationId: string) => {
+  const element = audio()
+  element.src = `/api/ask/speech?conversation=${encodeURIComponent(conversationId)}&t=${Date.now()}`
+  void element.play().catch(() => {})
+}
+
+// --- hold to talk --------------------------------------------------------------
+
+const recorderType = () =>
+  ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((type) => MediaRecorder.isTypeSupported(type)) ?? ""
+
+// Wires the microphone button: hold to record, release to send. The text goes
+// into the form's input and the form is submitted, so the page's own chat
+// flow sends it. Answers a function that unwires it.
+export const holdToTalk = (button: HTMLElement): (() => void) => {
+  const form = button.closest("form")
+  const input = form?.querySelector("input")
+  if (!form || !input) return () => {}
+  const placeholder = input.placeholder
   let microphone: MediaStream | null = null
-  let timer: ReturnType<typeof setTimeout> | undefined
-  let ended = false
-  let lastSpeaker: "you" | "assistant" | null = null
+  let recorder: MediaRecorder | null = null
+  let chunks: Array<Blob> = []
+  let startedAt = 0
+  let holding = false
+  let limit: ReturnType<typeof setTimeout> | undefined
 
-  const setPhase = (phase: Phase, detail?: string) => {
-    overlay.dataset.phase = phase
-    status.textContent = detail ?? phaseLabel[phase]
+  const setState = (state: "idle" | "recording" | "sending", hint?: string) => {
+    button.dataset.state = state
+    button.setAttribute("aria-pressed", String(state === "recording"))
+    input.placeholder = hint ?? (state === "recording"
+      ? "Listening… release to send"
+      : state === "sending"
+      ? "Transcribing…"
+      : placeholder)
   }
 
-  const teardown = (detail?: string) => {
-    if (ended) return
-    ended = true
-    clearTimeout(timer)
+  const release = () => {
     microphone?.getTracks().forEach((track) => track.stop())
-    channel?.close()
-    connection?.close()
-    audio.srcObject = null
-    setPhase("ended", detail)
-    end.textContent = "Close"
+    microphone = null
   }
 
-  const close = () => {
-    if (!ended && channel?.readyState === "open") {
-      channel.send(JSON.stringify({ type: "session.close" }))
-    }
-    teardown()
-    overlay.remove()
-    document.documentElement.classList.remove("ask-voice-open")
-    document.removeEventListener("keydown", onKey)
-  }
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape") close()
-  }
-  end.addEventListener("click", close)
-  document.addEventListener("keydown", onKey)
-
-  const caption = (who: "you" | "assistant", delta: string) => {
-    const node = who === "you" ? you : assistant
-    if (lastSpeaker !== who) node.textContent = ""
-    lastSpeaker = who
-    node.textContent += delta
-  }
-
-  const onEvent = (event: { type: string; delta?: string; error?: { message?: string } }) => {
-    switch (event.type) {
-      case "session.started":
-        setPhase("listening")
-        break
-      case "session.input_transcript.delta":
-        caption("you", event.delta ?? "")
-        setPhase("listening")
-        break
-      case "session.output_transcript.delta":
-        caption("assistant", event.delta ?? "")
-        setPhase("speaking")
-        break
-      case "session.delegation.created":
-        setPhase("checking")
-        break
-      case "error":
-        if (event.error?.message !== undefined) console.warn("Ask EADÉN voice:", event.error.message)
-        break
-      case "session.closed":
-        teardown()
-        break
-    }
-  }
-
-  void (async () => {
+  const send = async (blob: Blob) => {
+    setState("sending")
     try {
-      const peer = new RTCPeerConnection()
-      connection = peer
-      peer.addEventListener("connectionstatechange", () => {
-        if (peer.connectionState === "failed") teardown("The call dropped. Tap Close and try again.")
+      const response = await fetch("/api/ask/transcribe", {
+        method: "POST",
+        headers: { "Content-Type": blob.type || "audio/webm" },
+        body: blob
       })
-      peer.addEventListener("track", (event) => {
-        audio.srcObject = new MediaStream([event.track])
-        void audio.play().catch(() => {})
-      })
+      const text = response.ok ? ((await response.json()) as { text: string }).text : ""
+      if (text === "") {
+        setState("idle", response.ok ? "Didn't catch that. Hold the mic to talk." : "Voice isn't available right now.")
+        return
+      }
+      setState("idle")
+      // As if typed: the page's input handler takes the text, then the form sends it.
+      input.value = text
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+      form.requestSubmit()
+    } catch {
+      setState("idle", "Voice isn't available right now.")
+    }
+  }
+
+  const start = async (event: Event) => {
+    event.preventDefault()
+    if (button.dataset.state === "sending" || holding) return
+    holding = true
+    unlockAudio()
+    stopSpeaking()
+    try {
       microphone = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       })
-      if (ended) return teardown()
-      for (const track of microphone.getAudioTracks()) peer.addTrack(track, microphone)
-      channel = peer.createDataChannel("oai-events")
-      channel.addEventListener("message", ({ data }) => onEvent(JSON.parse(String(data))))
-      channel.addEventListener("close", () => teardown())
-      await peer.setLocalDescription(await peer.createOffer())
-      await waitForIce(peer)
-      const response = await fetch("/api/ask/voice/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sdp: peer.localDescription?.sdp ?? "" })
-      })
-      if (!response.ok) {
-        return teardown("Voice isn't available right now. You can keep typing.")
-      }
-      const answer = await response.json() as { sdp: string; maxMinutes: number }
-      if (ended) return
-      await peer.setRemoteDescription({ type: "answer", sdp: answer.sdp })
-      timer = setTimeout(() => teardown(), answer.maxMinutes * 60_000)
-    } catch (error) {
-      teardown(
-        error instanceof DOMException && error.name === "NotAllowedError"
-          ? "Microphone access is off. Allow it in your browser settings to talk."
-          : "Voice couldn't start. You can keep typing."
-      )
+    } catch {
+      holding = false
+      setState("idle", "Allow the microphone to talk to Ask EADÉN.")
+      return
     }
-  })()
+    // Let go while the browser was asking for the microphone: don't record.
+    if (!holding) return release()
+    const type = recorderType()
+    recorder = new MediaRecorder(microphone, type === "" ? undefined : { mimeType: type })
+    chunks = []
+    recorder.addEventListener("dataavailable", ({ data }) => {
+      if (data.size > 0) chunks.push(data)
+    })
+    recorder.addEventListener("stop", () => {
+      const held = Date.now() - startedAt
+      const blob = new Blob(chunks, { type: recorder?.mimeType || type || "audio/webm" })
+      release()
+      recorder = null
+      if (held < MIN_HOLD_MS || blob.size === 0) setState("idle", "Hold the mic while you talk.")
+      else void send(blob)
+    })
+    startedAt = Date.now()
+    recorder.start()
+    setState("recording")
+    limit = setTimeout(stop, MAX_HOLD_MS)
+  }
 
-  return close
+  function stop() {
+    holding = false
+    clearTimeout(limit)
+    if (recorder?.state === "recording") recorder.stop()
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if ((event.key === " " || event.key === "Enter") && !event.repeat) void start(event)
+  }
+  const onKeyUp = (event: KeyboardEvent) => {
+    if (event.key === " " || event.key === "Enter") stop()
+  }
+  const onPointerDown = (event: PointerEvent) => {
+    button.setPointerCapture(event.pointerId)
+    void start(event)
+  }
+  // A long press would otherwise open the system's menu or select text.
+  const onContextMenu = (event: Event) => event.preventDefault()
+
+  setState("idle")
+  button.addEventListener("pointerdown", onPointerDown)
+  button.addEventListener("pointerup", stop)
+  button.addEventListener("pointercancel", stop)
+  button.addEventListener("keydown", onKeyDown)
+  button.addEventListener("keyup", onKeyUp)
+  button.addEventListener("contextmenu", onContextMenu)
+  // Any tap on the page (a prompt, Send) also allows replies to play.
+  document.addEventListener("pointerdown", unlockAudio)
+
+  return () => {
+    stop()
+    release()
+    button.removeEventListener("pointerdown", onPointerDown)
+    button.removeEventListener("pointerup", stop)
+    button.removeEventListener("pointercancel", stop)
+    button.removeEventListener("keydown", onKeyDown)
+    button.removeEventListener("keyup", onKeyUp)
+    button.removeEventListener("contextmenu", onContextMenu)
+    document.removeEventListener("pointerdown", unlockAudio)
+    stopSpeaking()
+  }
 }

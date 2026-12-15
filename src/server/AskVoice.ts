@@ -1,91 +1,65 @@
-import type { ChatMessage } from "#domain/Ask"
-import { type Cause, Config, Effect, Option, Queue, Redacted, Schema, Stream } from "effect"
+import { Config, Effect, Option, Redacted } from "effect"
 import { HttpRouter, type HttpServerRequest, HttpServerResponse } from "effect/http"
 import { createHash } from "node:crypto"
-import { Concierge } from "../services/Concierge.ts"
 import { ChatLog } from "./ChatLog.ts"
-import { flaggedReply, flagFor, redact } from "./concierge/safety.ts"
 
-// Ask EADÉN by voice, built like the Eaden phone app: the browser talks to
-// OpenAI's live voice model directly over WebRTC (so it answers at once), and
-// this server watches each call over a sideband. Whenever the voice model
-// delegates (anything about peptides, products or health), the question goes
-// to the same Ask EADÉN concierge as typed chat: safety check, redaction,
-// the model, the saved transcript. Its answer comes back as commentary that
-// the voice reads out. The voice itself holds no tools and no store access.
+// Ask EADÉN by voice, as press-and-hold: the visitor holds the microphone,
+// the recording comes here to be transcribed, and the page sends the text as
+// an ordinary chat message (so the concierge, its safety check and the saved
+// transcript stay exactly as for typed chat). Every reply is then spoken:
+// the page asks for the conversation's latest reply as audio.
 //
-//   POST /api/ask/voice/session  {sdp}  ->  {sdp}   (the WebRTC answer)
+//   POST /api/ask/transcribe          raw audio (≤ 3 MB)  ->  {text}
+//   GET  /api/ask/speech?conversation=ID                  ->  audio/mpeg
 //
-// Calls are capped so a public page can't run up the bill: each call ends
-// after ASK_VOICE_MAX_MINUTES, each visitor gets ASK_VOICE_CALLS_PER_VISITOR
-// calls a day, and all visitors together ASK_VOICE_CALLS_PER_DAY.
+// Speech only ever reads a reply the concierge already saved, so the
+// endpoint can't be used to voice arbitrary text. Both are capped per
+// visitor and per day so a public page can't run up the bill; visitors are
+// never told about the caps (a capped request looks like a hiccup).
 
 const config = Config.all({
   apiKey: Config.Redacted("ASK_API_KEY"),
-  model: Config.String("ASK_VOICE_MODEL").pipe(Config.withDefault("gpt-live-1.1")),
-  voice: Config.String("ASK_VOICE_VOICE").pipe(Config.withDefault("marin")),
-  maxMinutes: Config.Number("ASK_VOICE_MAX_MINUTES").pipe(Config.withDefault(5)),
-  perVisitor: Config.Number("ASK_VOICE_CALLS_PER_VISITOR").pipe(Config.withDefault(5)),
-  perDay: Config.Number("ASK_VOICE_CALLS_PER_DAY").pipe(Config.withDefault(60))
+  transcribeModel: Config.String("ASK_TRANSCRIBE_MODEL").pipe(Config.withDefault("gpt-4o-mini-transcribe")),
+  speechModel: Config.String("ASK_SPEECH_MODEL").pipe(Config.withDefault("gpt-4o-mini-tts")),
+  voice: Config.String("ASK_SPEECH_VOICE").pipe(Config.withDefault("marin")),
+  perVisitor: Config.Number("ASK_VOICE_PER_VISITOR").pipe(Config.withDefault(120)),
+  perDay: Config.Number("ASK_VOICE_PER_DAY").pipe(Config.withDefault(3000))
 }).pipe(Config.option)
 
 const API = "https://api.openai.com/v1"
-const DELEGATION_SETTLE_MS = 1000 // let the question's transcript arrive first
-const MAX_COMMENTARY_CHARS = 1500 // the live model caps each append at 500 tokens
-const HISTORY_TURNS = 16
+const MAX_AUDIO_BYTES = 3 << 20
+const MAX_SPEECH_CHARS = 3500
 const noStore = { "cache-control": "no-store" }
 
-const instructions = `You are the voice of Ask EADÉN, the wellness concierge on eadenwellness.com, a premium peptide wellness brand. A visitor is talking to you through their browser microphone.
+// Product names the transcriber would otherwise mishear.
+const vocabulary =
+  "EADÉN, Ask EADÉN, peptides, GHK-Cu, BPC-157, TB-500, KPV, tirzepatide, MOTS-C, NAD+, Epitalon, PT-141, oxytocin, semaglutide"
 
-Keep every reply short, warm and conversational: one to three spoken sentences, no lists, no links, no reading out web addresses.
+const speechStyle =
+  "Warm, calm and unhurried, like a premium wellness concierge. Natural, friendly pacing; never salesy."
 
-You handle small talk yourself: greetings, thanks, "can you hear me", and what you can help with. Everything else you delegate to the concierge, which knows EADÉN's products and the safety rules: any question about peptides, products, prices, goals like weight, energy, recovery, skin, sleep or longevity, health conditions, side effects, ordering or the company. Before delegating, briefly say you're checking, like "One moment, let me check that." When the concierge's answer arrives as commentary, say it naturally in your own short spoken words, keeping its meaning and every caution in it. Never answer those topics from your own knowledge, never give dosing, diagnosis or medical advice, and never promise results.
+const extension = (type: string) =>
+  type.includes("mp4") || type.includes("m4a") || type.includes("aac")
+    ? "m4a"
+    : type.includes("ogg")
+    ? "ogg"
+    : type.includes("wav")
+    ? "wav"
+    : type.includes("mpeg")
+    ? "mp3"
+    : "webm"
 
-If the visitor describes an emergency, such as chest pain, trouble breathing or a severe reaction, or talks about harming themselves, tell them right away to call 911, or 988 for the Suicide and Crisis Lifeline, before anything else.
-
-Don't ask for personal details like full name, address, birth date or phone number, and if they offer them, say they don't need to share that here. Remind them, if relevant, that this is educational guidance and their licensed provider makes all treatment decisions.`
-
-const SessionBody = Schema.Struct({ sdp: Schema.String })
-
-const Created = Schema.Struct({
-  session: Schema.Struct({ id: Schema.String }),
-  transport: Schema.Struct({ sdp: Schema.String })
-})
-
-// Only the sideband events this server acts on; audio frames are dropped
-// before they're parsed into the queue.
-interface SidebandEvent {
-  readonly type: string
-  readonly delta?: string
-  readonly delegation?: { readonly id: string; readonly target?: string }
-  readonly error?: { readonly code?: string; readonly message?: string }
-  readonly usage?: unknown
-}
-const watched: Readonly<Record<string, true>> = {
-  "session.input_transcript.delta": true,
-  "session.output_transcript.delta": true,
-  "session.delegation.created": true,
-  "session.closed": true,
-  error: true
-}
-
-// The call's transcript, grouped into turns by speaker.
-class Turns {
-  readonly turns: Array<{ role: "user" | "assistant"; text: string }> = []
-  add(role: "user" | "assistant", delta: string) {
-    const last = this.turns.at(-1)
-    if (last?.role === role) last.text += delta
-    else this.turns.push({ role, text: delta })
-  }
-  // The recent conversation ending with the visitor's latest turn, as the
-  // concierge expects (its last message must be the visitor's).
-  forConcierge(): Array<ChatMessage> {
-    const end = this.turns.findLastIndex((t) => t.role === "user")
-    return this.turns.slice(0, end + 1).slice(-HISTORY_TURNS)
-      .map((t) => ({ role: t.role, content: t.text.trim() }))
-      .filter((m) => m.content !== "")
-  }
-}
+// A reply as it should sound: no Markdown marks, links read as their text,
+// bare web addresses left out.
+const speakable = (text: string) =>
+  text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/[*_`#>]+/g, "")
+    .replace(/^\s*[-•]\s+/gm, "")
+    .replace(/\n{2,}/g, "\n")
+    .trim()
+    .slice(0, MAX_SPEECH_CHARS)
 
 const clientIp = (request: HttpServerRequest.HttpServerRequest) =>
   request.headers["fly-client-ip"] ??
@@ -94,188 +68,109 @@ const clientIp = (request: HttpServerRequest.HttpServerRequest) =>
 export const AskVoiceRoutes = HttpRouter.use((router) =>
   Effect.gen(function*() {
     const settings = yield* config
-    const concierge = yield* Concierge
     const chatLog = yield* ChatLog
 
     if (Option.isNone(settings)) {
       yield* Effect.logWarning("Ask EADÉN voice is off: set ASK_API_KEY to enable it")
-      yield* router.add("POST", "/api/ask/voice/session", () =>
-        Effect.succeed(HttpServerResponse.text("Voice isn't available.", { status: 503, headers: noStore })))
+      const off = () =>
+        Effect.succeed(HttpServerResponse.text("Voice isn't available.", { status: 503, headers: noStore }))
+      yield* router.add("POST", "/api/ask/transcribe", off)
+      yield* router.add("GET", "/api/ask/speech", off)
       return
     }
-    const { apiKey, model, voice, maxMinutes, perVisitor, perDay } = settings.value
+    const { apiKey, transcribeModel, speechModel, voice, perVisitor, perDay } = settings.value
     const key = Redacted.value(apiKey)
 
-    // Today's call counts, in memory: a restart only ever resets them.
+    // Today's request counts, in memory: a restart only ever resets them.
     let day = ""
     let total = 0
     const byVisitor = new Map<string, number>()
-    const admit = (ip: string): "ok" | "visitor" | "day" => {
+    const admit = (request: HttpServerRequest.HttpServerRequest) => {
       const today = new Date().toISOString().slice(0, 10)
       if (today !== day) {
         day = today
         total = 0
         byVisitor.clear()
       }
-      const visitor = createHash("sha256").update(`${today}|${ip}`).digest("hex")
+      const visitor = createHash("sha256").update(`${today}|${clientIp(request)}`).digest("hex")
       const used = byVisitor.get(visitor) ?? 0
-      if (total >= perDay) return "day"
-      if (used >= perVisitor) return "visitor"
+      if (total >= perDay || used >= perVisitor) return false
       total++
       byVisitor.set(visitor, used + 1)
-      return "ok"
+      return true
     }
+    const unavailable = HttpServerResponse.text("Voice isn't available right now.", { status: 503, headers: noStore })
 
-    // Watches one call until it closes: transcripts, safety, delegations.
-    const watch = (sessionId: string) =>
-      Effect.scoped(Effect.gen(function*() {
-        const events = yield* Queue.unbounded<SidebandEvent, Cause.Done>()
-        const socket = yield* Effect.acquireRelease(
-          Effect.sync(() => {
-            const ws = new WebSocket(`wss://api.openai.com/v1/live/sessions/${sessionId}/attach`, {
-              headers: { Authorization: `Bearer ${key}` }
-            } as unknown as string[])
-            ws.onmessage = ({ data }) => {
-              const text = String(data)
-              const type = /"type"\s*:\s*"([^"]+)"/.exec(text)?.[1]
-              if (type !== undefined && watched[type] === true) {
-                try {
-                  Queue.offerUnsafe(events, JSON.parse(text) as SidebandEvent)
-                } catch {
-                  // a frame that isn't JSON: ignore it
-                }
-              }
-            }
-            ws.onclose = () => Queue.endUnsafe(events)
-            ws.onerror = () => Queue.endUnsafe(events)
-            return ws
-          }),
-          (ws) => Effect.sync(() => ws.close())
-        )
-        const send = (message: object) =>
-          Effect.sync(() => {
-            if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message))
-          })
-
-        // The hard cap on call length.
-        yield* Effect.sleep(`${maxMinutes} minutes`).pipe(
-          Effect.andThen(send({ type: "session.close" })),
-          Effect.forkScoped
-        )
-
-        const turns = new Turns()
-        let conversationId: string | null = null
-        let flaggedTurn = -1 // the visitor turn already answered by the safety check
-
-        // An emergency or crisis gets the fixed reply at once, whether or not
-        // the voice model delegates, and the conversation is flagged.
-        const checkSafety = Effect.gen(function*() {
-          const index = turns.turns.length - 1
-          const turn = turns.turns[index]
-          if (turn?.role !== "user" || index === flaggedTurn) return
-          const flag = flagFor(turn.text)
-          if (flag === undefined) return
-          flaggedTurn = index
-          yield* send({ type: "session.commentary.append", content: flaggedReply[flag], delegation_id: null })
-          conversationId = yield* chatLog.record(conversationId, [
-            { role: "user", content: redact(turn.text.trim()), flag },
-            { role: "assistant", content: flaggedReply[flag] }
-          ])
-        })
-
-        const delegate = (delegationId: string) =>
-          Effect.gen(function*() {
-            yield* Effect.sleep(DELEGATION_SETTLE_MS)
-            const messages = turns.forConcierge()
-            const answer = messages.at(-1)?.role !== "user"
-              ? "Sorry, I didn't catch the question. Could you say it again?"
-              : yield* concierge.ask({ conversationId, messages }).pipe(
-                Effect.map((reply) => {
-                  conversationId = reply.conversationId
-                  return reply.reply
-                }),
-                Effect.orElseSucceed(() =>
-                  "Sorry, I couldn't look that up just now. Please try again in a moment, or type your question below."
-                )
-              )
-            yield* send({
-              type: "session.commentary.append",
-              content: answer.slice(0, MAX_COMMENTARY_CHARS),
-              delegation_id: delegationId
-            })
-          })
-
-        yield* Stream.fromQueue(events).pipe(
-          Stream.runForEach((event) => {
-            switch (event.type) {
-              case "session.input_transcript.delta":
-                turns.add("user", event.delta ?? "")
-                return checkSafety
-              case "session.output_transcript.delta":
-                turns.add("assistant", event.delta ?? "")
-                return Effect.void
-              case "session.delegation.created":
-                return event.delegation?.target === "client"
-                  ? Effect.forkScoped(delegate(event.delegation.id))
-                  : Effect.void
-              case "error":
-                return Effect.logWarning("Ask EADÉN voice error", event.error)
-              case "session.closed":
-                return Effect.logInfo("Ask EADÉN voice call ended", event.usage).pipe(
-                  Effect.andThen(Effect.sync(() => Queue.endUnsafe(events)))
-                )
-              default:
-                return Effect.void
-            }
-          })
-        )
-      })).pipe(
-        Effect.catchCause((cause) => Effect.logWarning("Ask EADÉN voice sideband dropped", cause))
-      )
-
-    yield* router.add("POST", "/api/ask/voice/session", (request) =>
+    yield* router.add("POST", "/api/ask/transcribe", (request) =>
       Effect.gen(function*() {
-        const body = yield* request.text.pipe(
-          Effect.flatMap((text) => Schema.decodeUnknownEffect(Schema.fromJsonString(SessionBody))(text)),
+        const type = request.headers["content-type"] ?? ""
+        if (!type.startsWith("audio/")) {
+          return HttpServerResponse.text("Send the recording as audio.", { status: 415, headers: noStore })
+        }
+        const audio = yield* request.arrayBuffer.pipe(Effect.option)
+        if (Option.isNone(audio) || audio.value.byteLength === 0 || audio.value.byteLength > MAX_AUDIO_BYTES) {
+          return HttpServerResponse.text("That recording is empty or too long.", { status: 413, headers: noStore })
+        }
+        if (!admit(request)) return unavailable
+        const form = new FormData()
+        form.append("model", transcribeModel)
+        form.append("language", "en")
+        form.append("prompt", vocabulary)
+        form.append("file", new Blob([audio.value], { type }), `question.${extension(type)}`)
+        const text = yield* Effect.tryPromise(() =>
+          fetch(`${API}/audio/transcriptions`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${key}` },
+            body: form
+          }).then(async (response) => {
+            if (!response.ok) throw new Error(`transcription ${response.status}: ${await response.text()}`)
+            const body = await response.json() as { text?: unknown }
+            return typeof body.text === "string" ? body.text.trim() : ""
+          })
+        ).pipe(
+          Effect.tapError((error) => Effect.logWarning("Ask EADÉN transcription failed", error)),
           Effect.option
         )
-        if (Option.isNone(body) || body.value.sdp.trim() === "" || body.value.sdp.length > 20_000) {
-          return HttpServerResponse.text("A WebRTC offer is required.", { status: 400, headers: noStore })
-        }
-        // Visitors never hear about the limits: a capped call looks like
-        // voice being briefly unavailable.
-        if (admit(clientIp(request)) !== "ok") {
-          return HttpServerResponse.text("Voice isn't available right now.", { status: 429, headers: noStore })
-        }
-        const created = yield* Effect.tryPromise(() =>
-          fetch(`${API}/live/sessions`, {
+        return Option.isNone(text)
+          ? unavailable
+          : HttpServerResponse.jsonUnsafe({ text: text.value }, { headers: noStore })
+      }))
+
+    yield* router.add("GET", "/api/ask/speech", (request) =>
+      Effect.gen(function*() {
+        const id = new URL(request.url, "http://x").searchParams.get("conversation") ?? ""
+        const lines = id === "" ? null : yield* chatLog.transcript(id)
+        const reply = lines?.findLast((line) => line.role === "assistant")
+        const text = reply === undefined ? "" : speakable(reply.content)
+        if (text === "") return HttpServerResponse.text("Nothing to say.", { status: 404, headers: noStore })
+        if (!admit(request)) return unavailable
+        const upstream = yield* Effect.tryPromise(() =>
+          fetch(`${API}/audio/speech`, {
             method: "POST",
             headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
             body: JSON.stringify({
-              session: {
-                model,
-                instructions,
-                audio: { output: { voice } },
-                delegation: { type: "client" },
-                // Inference runs only while someone speaks.
-                wake_policy: { type: "speech" },
-                idle_timeout_s: 60
-              },
-              transport: { type: "webrtc", sdp: body.value.sdp }
+              model: speechModel,
+              voice,
+              input: text,
+              instructions: speechStyle,
+              response_format: "mp3"
             })
           }).then(async (response) => {
-            if (!response.ok) throw new Error(`live session ${response.status}: ${await response.text()}`)
-            return response.json() as Promise<unknown>
+            if (!response.ok || response.body === null) {
+              throw new Error(`speech ${response.status}: ${await response.text()}`)
+            }
+            return response
           })
-        ).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Created)), Effect.option)
-        if (Option.isNone(created)) {
-          yield* Effect.logWarning("Ask EADÉN voice: couldn't start a call")
-          return HttpServerResponse.text("Voice isn't available right now.", { status: 503, headers: noStore })
-        }
-        yield* Effect.forkDetach(watch(created.value.session.id))
-        return HttpServerResponse.jsonUnsafe(
-          { sdp: created.value.transport.sdp, maxMinutes },
-          { status: 201, headers: noStore }
+        ).pipe(
+          Effect.tapError((error) => Effect.logWarning("Ask EADÉN speech failed", error)),
+          Effect.option
+        )
+        if (Option.isNone(upstream)) return unavailable
+        // Streamed through as it's made, so playback starts before the end.
+        return HttpServerResponse.fromWeb(
+          new Response(upstream.value.body, {
+            headers: { "content-type": "audio/mpeg", ...noStore }
+          })
         )
       }))
   })
