@@ -50,9 +50,13 @@ const extension = (type: string) =>
     : "webm"
 
 // A reply as it should sound: no Markdown marks, links read as their text,
-// bare web addresses left out.
+// bare web addresses left out, and the brand said like the biblical garden,
+// "Eden" (the voice would otherwise spell out or misread EADÉN).
 const speakable = (text: string) =>
   text
+    .normalize("NFC")
+    .replace(/\bea[dḋ][eéè]n(?=wellness)/gi, "Eden ")
+    .replace(/\bea[dḋ][eéè]n\b/gi, "Eden")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/https?:\/\/\S+/g, "")
     .replace(/[*_`#>]+/g, "")
