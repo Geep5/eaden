@@ -1,7 +1,7 @@
 import { formatMoney, type ProductCard as Card } from "#domain/Product"
 import type { Html } from "@effect/ui/html"
 import { productUrl } from "../routes.ts"
-import { AddToCartButton } from "./AddToCartButton.ts"
+import { GetStartedButton } from "./GetStartedButton.ts"
 
 // The two product cards in the frames. Both need a key in a list: pass the
 // product's handle, unique among its siblings.
@@ -50,8 +50,8 @@ const Benefits = <M>(h: Html.H<M>, product: Card) =>
   )
 
 // Home "Explore our collections": image, name, mono summary, price and a
-// grey add-to-cart button under it. A product not on the storefront yet (no
-// variant) shows no price and "Coming soon" in the button.
+// grey "Get Started" button under it, into the product's intake. A product
+// not on the storefront yet (no variant) shows no price.
 export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
   h.article.key(product.handle).class("product-card product-card-collection")
     .children(
@@ -66,15 +66,7 @@ export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
         product.variantId !== null &&
           h.p.class("product-card-price").children(formatMoney(product.price))
       ),
-      AddToCartButton(h, {
-        key: product.handle,
-        props: {
-          merchandiseId: product.variantId,
-          availableForSale: product.availableForSale,
-          productTitle: product.title,
-          tone: "quiet"
-        }
-      })
+      GetStartedButton(h, product, "quiet")
     )
 
 // Shop grid and "You may also like": the whole grey tile links to the

@@ -150,7 +150,7 @@ const sections: ReadonlyArray<{
   {
     "title": "21. Contact",
     "paragraphs": [
-      "Email hello@eadenwellness.com for help with these Terms, your account, or a charge. For treatment or medication questions, contact your clinician or the pharmacy on your prescription label."
+      "Email hello@eadenwellness.com or call (949) 776-1555 for help with these Terms, your account, or a charge. For treatment or medication questions, contact your clinician or the pharmacy on your prescription label."
     ]
   }
 ]

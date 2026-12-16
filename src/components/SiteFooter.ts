@@ -62,6 +62,21 @@ const statusText: Readonly<Record<typeof Status.Type, string>> = {
   NotConfigured: "Newsletter signup isn’t open yet."
 }
 
+// The provider and states notices Rimo requires on every page (Rimo Brand
+// Onboarding Checklist, November 2026, page 2), word for word.
+const footerNotices = [
+  {
+    title: "Medical provider partners",
+    text:
+      "We are partnered with The Network Health (thenetworkhealth.com), an independent telehealth medical group whose providers are licensed in the states where we offer care. We work exclusively with licensed U.S. pharmacies that meet rigorous regulatory and quality standards. Our pharmacy partners include EPIQ Scripts, Foothills Pharmacy, and Emerald Compounding Pharmacy. Every pharmacy in our network is licensed in the states where it dispenses, accredited by the National Association of Boards of Pharmacy (NABP), board-certified, and LegitScript-approved. All prescriptions are filled and shipped by these licensed U.S. pharmacies in compliance with applicable state and federal law."
+  },
+  {
+    title: "States served",
+    text:
+      "Our telehealth services are available to patients located in all 50 U.S. states and the District of Columbia. All consultations are conducted by licensed U.S. healthcare providers, and all prescriptions are dispensed by licensed U.S. pharmacies. Treatment is only provided where clinically appropriate and permitted by applicable state and federal law. Availability of specific medications may vary by state based on state regulations and provider licensure. Asynchronous (online questionnaire) care is available in the following 44 states: AK, AL, AR, AZ, CA, CO, CT, DE, FL, GA, HI, IA, ID, IL, IN, KY, MA, MD, ME, MI, MN, MO, MT, NC, ND, NE, NH, NJ, NV, NY, OH, OK, OR, PA, SC, SD, TN, TX, UT, VA, VT, WA, WI, WY. A live (synchronous) consultation with a provider is required before treatment in these 7 jurisdictions: District of Columbia (DC), Kansas (KS), Louisiana (LA), Mississippi (MS), New Mexico (NM), Rhode Island (RI), West Virginia (WV)."
+  }
+] as const
+
 export const SiteFooterNoDeps = Html.component({
   name: "SiteFooter",
   model: Schema.Struct({ email: Schema.String, status: Status }),
@@ -110,9 +125,9 @@ export const SiteFooterNoDeps = Html.component({
       h.div.class("site-footer-column").children(
         h.h2.class("site-footer-heading mono").children("Find us"),
         h.address(
-          h.p("841 Tenth Street", h.br, "Santa Monica, California 90403"),
+          h.p("Santa Monica, CA"),
           h.p(
-            h.a.attr("href", "tel:+13176522222").children("+1 317-652-2222"),
+            h.a.attr("href", "tel:+19497761555").children("(949) 776-1555"),
             h.br,
             h.a.attr("href", "mailto:hello@eadenwellness.com").children(
               "hello@eadenwellness.com"
@@ -157,7 +172,12 @@ export const SiteFooterNoDeps = Html.component({
             role: "status",
             "aria-live": "polite"
           }).children(statusText[model.status])
+        ),
+      h.div.class("site-footer-legal").children(
+        footerNotices.map(({ title, text }) =>
+          h.p.key(title).children(h.strong(`${title}: `), text)
         )
+      )
     )
 })
 

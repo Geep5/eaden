@@ -258,6 +258,8 @@ export const PrivacyPolicyPage = Html.component({
           ),
           h.a.attr("href", "mailto:hello@eadenwellness.com")
             .class("policy-support-link").children("hello@eadenwellness.com"),
+          h.a.attr("href", "tel:+19497761555")
+            .class("policy-support-link").children("(949) 776-1555"),
           h.a.attr("href", termsUrl).class("policy-support-terms mono")
             .children("Read our Terms & Conditions"),
           h.a.attr("href", refundPolicyUrl).class("policy-support-terms mono")

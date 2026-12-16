@@ -1,5 +1,7 @@
 import {
   bottleMock,
+  intakeUrls,
+  isLaunchProduct,
   CatalogUnavailable,
   type Image,
   Money,
@@ -146,42 +148,38 @@ const unavailable = Effect.mapError((error: { readonly message: string }) =>
   new CatalogUnavailable({ reason: error.message })
 )
 
-// The order products are shown in everywhere (home rail, shop, menu): these
-// lead, in this order; the rest keep the store's order.
-const leading = ["tirzepatide", "tirzepatide-oral", "bpc-157"]
-
-const rank = (handle: string) => {
-  const lead = leading.indexOf(handle)
-  return lead >= 0 ? lead - leading.length : 0
-}
+// Only the launch products are shown, in their order, everywhere (home rail,
+// shop, menu), whatever else Shopify serves.
+const leading = Object.keys(intakeUrls)
 
 // Appends the upcoming products (in `collection`, when given) that the
-// storefront doesn't serve itself yet, then puts them all in display order.
+// storefront doesn't serve itself yet, keeps the launch products, and puts
+// them in display order.
 const withUpcoming = (
   cards: ReadonlyArray<ProductCard>,
   collection?: string
-): ReadonlyArray<ProductCard> => [
-  ...cards,
-  ...upcoming.flatMap(({ product, collections }) =>
-    (collection === undefined || collections.includes(collection)) &&
-      !cards.some((card) => card.handle === product.handle)
-      ? [{
-        handle: product.handle,
-        title: product.title,
-        tagline: product.tagline,
-        headline: product.headline,
-        summary: product.summary,
-        highlights: product.highlights,
-        price: product.price,
-        image: product.image,
-        variantId: product.variantId,
-        availableForSale: product.availableForSale
-      }]
-      : []
-  )
-].map((card, index) => ({ card, index }))
-  .sort((a, b) => rank(a.card.handle) - rank(b.card.handle) || a.index - b.index)
-  .map(({ card }) => card)
+): ReadonlyArray<ProductCard> =>
+  [
+    ...cards,
+    ...upcoming.flatMap(({ product, collections }) =>
+      (collection === undefined || collections.includes(collection)) &&
+        !cards.some((card) => card.handle === product.handle)
+        ? [{
+          handle: product.handle,
+          title: product.title,
+          tagline: product.tagline,
+          headline: product.headline,
+          summary: product.summary,
+          highlights: product.highlights,
+          price: product.price,
+          image: product.image,
+          variantId: product.variantId,
+          availableForSale: product.availableForSale
+        }]
+        : []
+    )
+  ].filter((card) => isLaunchProduct(card.handle))
+    .sort((a, b) => leading.indexOf(a.handle) - leading.indexOf(b.handle))
 
 export const layer = Layer.effect(
   Catalog,
@@ -231,7 +229,9 @@ export const layer = Layer.effect(
           buyerIp
         ).pipe(
           Effect.map(({ product }) =>
-            product === null
+            !isLaunchProduct(handle)
+              ? null
+              : product === null
               ? upcoming.find((entry) => entry.product.handle === handle)
                 ?.product ?? null
               : toProduct(product)
@@ -248,7 +248,9 @@ export const layer = Layer.effect(
           buyerIp
         ).pipe(
           Effect.map(({ productRecommendations }) =>
-            (productRecommendations ?? []).map(toCard)
+            (productRecommendations ?? []).filter((product) =>
+              isLaunchProduct(product.handle)
+            ).map(toCard)
           ),
           unavailable
         )

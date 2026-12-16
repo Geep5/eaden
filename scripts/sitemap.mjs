@@ -1,26 +1,13 @@
 // Writes dist/sitemap.xml after the client build: the site's pages, every
-// Health Guide article (from src/domain/Guide.ts) and every product.
+// Health Guide article (from src/domain/Guide.ts) and every launch product
+// (from src/domain/Product.ts).
 import { writeFile } from "node:fs/promises"
 import { guideArticles } from "../src/domain/Guide.ts"
+import { intakeUrls } from "../src/domain/Product.ts"
 
 const site = "https://eadenwellness.com"
 
-// The storefront's products, in display order. Add a product's handle here
-// when it is added in Shopify.
-const products = [
-  "tirzepatide",
-  "tirzepatide-oral",
-  "bpc-157",
-  "ghk-cu",
-  "nad",
-  "tb-500",
-  "kpv",
-  "mots-c",
-  "epithalon",
-  "pt-141",
-  "pt-141-nasal-spray",
-  "oxytocin-nasal-spray"
-]
+const products = Object.keys(intakeUrls)
 
 const pages = [
   "/",

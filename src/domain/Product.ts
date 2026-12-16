@@ -105,7 +105,6 @@ export const collections = [
   { handle: null, label: "Shop all" },
   { handle: "skin-beauty", label: "Skin & Beauty" },
   { handle: "weight-loss-metabolism", label: "Weight Loss & Metabolism" },
-  { handle: "sleep-nervous-system", label: "Sleep & Nervous System" },
   { handle: "recovery-repair", label: "Recovery & Repair" },
   { handle: "longevity-immunity", label: "Longevity & Immunity" }
 ] as const satisfies ReadonlyArray<{
@@ -113,22 +112,28 @@ export const collections = [
   readonly label: string
 }>
 
-// Labelled bottle renders (vials; a spray bottle for each nasal spray, an
-// airless pump for the cream) for the products the store sells, standing in
-// until Shopify has photos for them. Keyed by Shopify product handle.
+// The launch products, the only ones the site shows, each with its patient
+// intake on Rimo (the "Rimo URLs" column of the EADÉN Wellness Product
+// Catalog sheet). "Get Started" opens the intake in place of a cart. Keyed by
+// Shopify product handle, in display order.
+export const intakeUrls: Readonly<Record<string, string>> = {
+  tirzepatide: "https://join.eadenwellness.com/intake/wm-zomm0c",
+  nad: "https://join.eadenwellness.com/intake/na-mszm05",
+  "bpc-157": "https://join.eadenwellness.com/intake/bp-kfa008",
+  "ghk-cu": "https://join.eadenwellness.com/intake/gh-e7c62a"
+}
+
+export const isLaunchProduct = (handle: string): boolean =>
+  Object.hasOwn(intakeUrls, handle)
+
+// Labelled bottle renders (vials; an airless pump for the cream) for the
+// launch products, standing in until Shopify has photos for them. Keyed by
+// Shopify product handle.
 const bottleMocks: Readonly<Record<string, string>> = {
   "ghk-cu": "/images/cream-ghk-cu-v6.webp",
   tirzepatide: "/images/vial-tirzepatide-v2.webp",
-  "tirzepatide-oral": "/images/bottle-tirzepatide-oral.webp",
-  epithalon: "/images/vial-epithalon-v2.webp",
   nad: "/images/vial-nad-v2.webp",
-  "bpc-157": "/images/vial-bpc-157-v2.webp",
-  "tb-500": "/images/vial-tb-500-v2.webp",
-  kpv: "/images/vial-kpv-v2.webp",
-  "mots-c": "/images/vial-mots-c-v2.webp",
-  "pt-141": "/images/vial-pt-141-v2.webp",
-  "pt-141-nasal-spray": "/images/spray-pt-141-nasal-spray.webp",
-  "oxytocin-nasal-spray": "/images/spray-oxytocin-nasal-spray.webp"
+  "bpc-157": "/images/vial-bpc-157-v2.webp"
 }
 
 export const bottleMock = (handle: string, title: string): Image | null => {

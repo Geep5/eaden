@@ -7,7 +7,7 @@ import { Component, Head, UiSchema } from "@effect/ui"
 import { Html, HtmlHead } from "@effect/ui/html"
 import { Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
-import { AddToCartButton } from "../../components/AddToCartButton.ts"
+import { GetStartedButton } from "../../components/GetStartedButton.ts"
 import { HowItWorks } from "../../components/HowItWorks.ts"
 import { askUrl, shopUrl } from "../../routes.ts"
 import { RelatedProducts } from "./RelatedProducts.ts"
@@ -101,15 +101,7 @@ const InfoPanel = (h: H, product: Product, model: ProductPageModel) =>
       product.description !== "" &&
         h.p.class("product-description").children(product.description),
       h.div.class("product-actions").children(
-        AddToCartButton(h, {
-          key: product.handle,
-          props: {
-            merchandiseId: product.variantId,
-            availableForSale: product.availableForSale,
-            productTitle: product.title,
-            tone: "primary"
-          }
-        }),
+        GetStartedButton(h, product, "primary"),
         h.a.attr("href", askUrl(`Tell me about ${product.title}`)).class(
           "button button-quiet button-block product-ask"
         ).children(

@@ -282,23 +282,19 @@ const ProductSlide = <M>(h: Html.H<M>, product: ProductCard) => {
 }
 
 const GhkSlide = <M>(h: Html.H<M>) =>
-  h.article.key("ghk-cu").class("home-ghk-slide").attr("aria-label", "GHK-CU")
-    .children(
+  h.article.key("ghk-cu").class("home-ghk-slide is-upright")
+    .attr("aria-label", "GHK-CU").children(
       h.a.attrs({
         href: productUrl("ghk-cu"),
         tabindex: "-1",
         "aria-hidden": "true"
       }).class("home-ghk-media").children(
-        // Desktop gets a copy with the floor shadow 80px (on screen) closer to the bottle.
-        h.picture.children(
-          h.source.attrs({ media: "(min-width: 961px)", srcset: "/images/vial-tilted-shadow-up.webp" }),
-          h.img.attrs({
-            src: "/images/vial-tilted.webp",
-            alt: "",
-            loading: "lazy",
-            decoding: "async"
-          })
-        )
+        h.img.attrs({
+          src: "/images/cream-ghk-cu-v6-page.webp",
+          alt: "",
+          loading: "lazy",
+          decoding: "async"
+        })
       ),
       h.h2.class("home-ghk-title mono").children(
         h.a.attrs({ href: productUrl("ghk-cu"), "aria-label": "GHK-CU" })
@@ -448,7 +444,7 @@ export const FocusAreas = <M>(h: Html.H<M>) =>
 
 const prompts = [
   "Which peptides match my goals?",
-  "Compare BPC-157 and TB-500",
+  "What is NAD+ and why does it matter?",
   "What should I know about tirzepatide?",
   "Help me prepare for my consultation"
 ] as const

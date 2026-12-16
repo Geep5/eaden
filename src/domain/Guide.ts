@@ -216,54 +216,6 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
     ]
   },
   {
-    slug: "tirzepatide-injection-vs-oral",
-    title: "Tirzepatide injection vs oral: what\u2019s the difference?",
-    description:
-      "How injectable and oral tirzepatide compare: how each is taken, what the research covers, how the body absorbs them, and how to choose with your provider.",
-    date: "Dec 2026",
-    published: "2026-12-01",
-    image: { url: "/images/guide-sunlit-face.webp", alt: "A face crossed by a band of warm sunlight" },
-    intro:
-      "Tirzepatide is best known as a once-weekly injection, and oral forms are now prepared by compounding pharmacies for people who\u2019d rather avoid needles. Here is how they compare.",
-    sections: [
-      {
-        heading: "The injection",
-        paragraphs: [
-          "Injectable tirzepatide is the form studied in the large clinical trials and the form in FDA-approved medicines. It\u2019s taken once a week with a fine needle under the skin, and its dosing and effects are well documented."
-        ]
-      },
-      {
-        heading: "Oral tirzepatide",
-        paragraphs: [
-          "Oral tirzepatide is a compounded formulation, usually taken under the tongue or swallowed, often daily. It is not FDA-approved. Peptides are partly broken down in the digestive system, so less reaches the bloodstream and doses aren\u2019t the same as for the injection. There is far less research on oral forms."
-        ]
-      },
-      {
-        heading: "Choosing between them",
-        paragraphs: [
-          "The injection offers the strongest evidence and once-a-week simplicity. The oral form offers a needle-free routine. Your provider will weigh your goals, your health history, and how you feel about injections, and recommend what fits you."
-        ]
-      }
-    ],
-    faqs: [
-      {
-        question: "Is oral tirzepatide as effective as the injection?",
-        answer:
-          "The large trials studied the injection, so its effects are best understood. Oral forms are absorbed less efficiently and have much less research behind them."
-      },
-      {
-        question: "Is oral tirzepatide FDA-approved?",
-        answer:
-          "No. Oral tirzepatide is prepared by compounding pharmacies; compounded medicines are not FDA-approved."
-      },
-      {
-        question: "Can I switch from oral to injectable tirzepatide?",
-        answer:
-          "Often, yes, but doses aren\u2019t interchangeable. Your provider will set a new dose and schedule if you switch."
-      }
-    ]
-  },
-  {
     slug: "ghk-cu-for-skin",
     title: "GHK-Cu for skin: what the copper peptide does",
     description:

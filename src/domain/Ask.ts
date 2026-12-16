@@ -32,7 +32,7 @@ export class AskUnavailable
 
 export const popularPrompts = [
   "Which peptides match my goals?",
-  "Compare BPC-157 and TB-500",
+  "What is NAD+ and why does it matter?",
   "What is GHK-Cu best for?",
   "Help me prepare for my consultation"
 ] as const

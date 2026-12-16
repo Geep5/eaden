@@ -726,11 +726,6 @@
   font-size: 10px;
 }
 
-.dose-as-needed {
-  color: #6b6b6b;
-  font-size: 14px;
-}
-
 .dose-disclaimer {
   display: grid;
   gap: 10px;

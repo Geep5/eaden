@@ -17,7 +17,6 @@ const weekly: Days = [true, false, false, false, false, false, false]
 const fiveOnTwoOff: Days = [true, true, true, true, true, false, false]
 const daily: Days = [true, true, true, true, true, true, true]
 const threeTimes: Days = [true, false, true, false, true, false, false]
-const twice: Days = [true, false, false, true, false, false, false]
 
 interface Peptide {
   readonly id: string
@@ -27,8 +26,7 @@ interface Peptide {
   readonly micro: number
   readonly how: string
   readonly schedule: string
-  // `null`: as needed, so no fixed days.
-  readonly days: Days | null
+  readonly days: Days
 }
 
 const peptides: ReadonlyArray<Peptide> = [
@@ -53,16 +51,6 @@ const peptides: ReadonlyArray<Peptide> = [
     days: fiveOnTwoOff
   },
   {
-    id: "mots-c",
-    name: "MOTS-c",
-    unit: "mg",
-    standard: 5,
-    micro: 1,
-    how: "Injection under the skin",
-    schedule: "5 days on, 2 days off",
-    days: fiveOnTwoOff
-  },
-  {
     id: "bpc-157",
     name: "BPC-157",
     unit: "mcg",
@@ -71,16 +59,6 @@ const peptides: ReadonlyArray<Peptide> = [
     how: "Injection under the skin",
     schedule: "Once a day",
     days: daily
-  },
-  {
-    id: "tb-500",
-    name: "TB-500",
-    unit: "mg",
-    standard: 2,
-    micro: 0.5,
-    how: "Injection under the skin",
-    schedule: "Twice a week",
-    days: twice
   },
   {
     id: "nad",
@@ -92,36 +70,6 @@ const peptides: ReadonlyArray<Peptide> = [
     schedule: "Three times a week",
     days: threeTimes
   },
-  {
-    id: "epitalon",
-    name: "Epitalon",
-    unit: "mg",
-    standard: 5,
-    micro: 1,
-    how: "Injection under the skin, in a 10 to 20 day course",
-    schedule: "Once a day during a course",
-    days: daily
-  },
-  {
-    id: "kpv",
-    name: "KPV",
-    unit: "mcg",
-    standard: 500,
-    micro: 200,
-    how: "Injection under the skin",
-    schedule: "Once a day",
-    days: daily
-  },
-  {
-    id: "pt-141",
-    name: "PT-141",
-    unit: "mg",
-    standard: 1.75,
-    micro: 0.5,
-    how: "Injection under the skin, about 45 minutes before",
-    schedule: "As needed, no more than once in 24 hours",
-    days: null
-  }
 ]
 
 const byId = new Map(peptides.map((peptide) => [peptide.id, peptide]))
@@ -206,7 +154,6 @@ export const DoseCalculator = Html.component({
         ? []
         : [{ peptide, typed: pick.dose, dose: doseOf(peptide, pick.dose, model.level) }]
     })
-    const scheduled = picked.filter((item) => item.peptide.days !== null)
     const weeks = model.halfFirstWeek
       ? [
         { label: "Week 1", note: "Half dose", factor: 0.5 },
@@ -324,7 +271,6 @@ export const DoseCalculator = Html.component({
                 )
               )
             ),
-            scheduled.length > 0 &&
               h.div.class("dose-week").attr("role", "table")
                 .attr("aria-label", "Weekly schedule").children(
                   h.div.class("dose-week-row dose-week-head").attr("role", "row")
@@ -346,8 +292,8 @@ export const DoseCalculator = Html.component({
                         weekdays.map((day, index) =>
                           h.span.key(day).attr("role", "cell").class("dose-week-day")
                             .children(
-                              scheduled.flatMap(({ peptide, dose }) =>
-                                peptide.days?.[index] === true
+                              picked.flatMap(({ peptide, dose }) =>
+                                peptide.days[index]
                                   ? [
                                     h.span.key(peptide.id).class("dose-week-dose")
                                       .children(
@@ -363,13 +309,7 @@ export const DoseCalculator = Html.component({
                         )
                       )
                   )
-                ),
-            picked.some((item) => item.peptide.days === null) &&
-              h.p.class("dose-as-needed").children(
-                picked.filter((item) => item.peptide.days === null)
-                  .map((item) => item.peptide.name).join(", "),
-                " is taken as needed, so it isn't on the weekly plan."
-              )
+                )
           ),
         h.div.class("dose-disclaimer").children(
           h.p(
