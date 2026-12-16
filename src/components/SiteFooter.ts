@@ -176,6 +176,9 @@ export const SiteFooterNoDeps = Html.component({
       h.div.class("site-footer-legal").children(
         footerNotices.map(({ title, text }) =>
           h.p.key(title).children(h.strong(`${title}: `), text)
+        ),
+        h.p(
+          "Compounded medications are not FDA-approved and have not been evaluated by the FDA for safety, effectiveness, or quality."
         )
       )
     )
