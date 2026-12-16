@@ -464,7 +464,7 @@
   scroll-snap-align: start;
 }
 
-/* The card's add-to-cart button sits inside the image, as in the frames. */
+/* The card's button sits inside the image, as in the frames. */
 .product-related .product-card-collection {
   grid-template-columns: minmax(0, 1fr);
   gap: 0;

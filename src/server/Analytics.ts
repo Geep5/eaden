@@ -7,13 +7,13 @@ import { ShopifyAdmin } from "./ShopifyAdmin.ts"
 import { SiteDatabase } from "./SiteDatabase.ts"
 
 // First-party analytics for /admin/analytics. The browser reports each page
-// it shows (`/api/collect`); the server records checkout starts itself.
+// it shows (`/api/collect`).
 // Nothing identifies a person: no cookies, no stored IP. A visitor is a
 // hash of IP + browser + day with a salt that changes daily and lives only
 // in memory, so the same person can't be followed across days. Location is
 // the city an offline IP database (geoip-lite) places the IP in.
 
-export type EventKind = "view" | "checkout"
+export type EventKind = "view"
 
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|wget|python|node-fetch|go-http/i
 

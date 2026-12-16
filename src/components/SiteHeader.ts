@@ -1,4 +1,3 @@
-import { GetCart } from "#queries/GetCart"
 import { ListProducts } from "#queries/ListProducts"
 import { Component, Mount, UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
@@ -13,11 +12,10 @@ import {
   scienceUrl,
   shopUrl
 } from "../routes.ts"
-import { CartProvider, CartProviderMessage } from "./CartProvider.ts"
 import { Logo } from "./Logo.ts"
 
-// The fixed header from every frame: links left, wordmark centred, cart
-// right. It is black by default and white over any section marked
+// The fixed header from every frame: links left, wordmark centred,
+// account right. It is black by default and white over any section marked
 // `data-header-tone="light"` (dark photography, black bands).
 
 // Sets `data-tone` on the header from the section under its middle, on
@@ -60,48 +58,34 @@ const TrackHeaderTone = Mount.make(
 )
 
 export const SiteHeaderMessage = UiSchema.TaggedEnum({
-  ClickedCart: {},
   ToggledMenu: { open: Schema.Boolean },
   ClickedMenuLink: {}
 })
 
 export const SiteHeader = Html.component({
   name: "SiteHeader",
-  props: Schema.Struct({ cartId: Schema.NullOr(Schema.String) }),
+  props: Schema.Struct({}),
   model: Schema.Struct({ menuOpen: Schema.Boolean }),
   message: SiteHeaderMessage,
   queries: {
     // Every product, for the Shop drop-down.
-    products: { query: ListProducts, args: () => ({ collection: null }) },
-    cart: {
-      query: GetCart,
-      args: ({ props }) =>
-        props.cartId === null ? undefined : { id: props.cartId }
-    }
+    products: { query: ListProducts, args: () => ({ collection: null }) }
   },
   restore: () => ({ menuOpen: false })
 }).make({
   init: () => ({ menuOpen: false }),
   update: {
-    ClickedCart: ($) =>
-      $.evolve({ menuOpen: false }).send(
-        CartProvider,
-        CartProviderMessage.RequestedOpenCart()
-      ),
     ToggledMenu: ($, { open }) => $.evolve({ menuOpen: open }),
     ClickedMenuLink: ($) => $.evolve({ menuOpen: false })
   },
   view: (h, model) => {
-    const count = AsyncResult.isSuccess(h.queries.cart)
-      ? h.queries.cart.value?.totalQuantity ?? 0
-      : 0
     const products = AsyncResult.isSuccess(h.queries.products)
       ? h.queries.products.value.map((product) => ({
         href: productUrl(product.handle),
         label: product.title
       }))
       : []
-    // Account sits by the cart on desktop and in the menu on phones. Shop
+    // Account sits at the right on desktop and in the menu on phones. Shop
     // (every product) and Ask EADÉN (its pages) open a drop-down on hover
     // on desktop and list their links indented in the phone menu.
     const links: ReadonlyArray<{
@@ -174,14 +158,7 @@ export const SiteHeader = Html.component({
         h.div.class("site-actions").children(
           h.a.attr("href", accountUrl).class("site-account").children(
             "Account"
-          ),
-          h.button.attrs({
-            type: "button",
-            "aria-label": `Cart, ${count} ${count === 1 ? "item" : "items"}`
-          })
-            .class("site-cart")
-            .on("click", SiteHeaderMessage.ClickedCart())
-            .children(`Cart (${count})`)
+          )
         )
       )
   }

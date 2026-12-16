@@ -1,12 +1,9 @@
-import { type Cart, type CartLine, CartUnavailable } from "#domain/Cart"
 import type { Faq, Product } from "#domain/Product"
 import { Effect, Layer } from "effect"
-import { Carts } from "../services/Carts.ts"
 import { Catalog } from "../services/Catalog.ts"
 
 // The store the mockups show, served while Shopify isn't connected. Copy is
-// the design's own, placeholder lorem included. Carts live in this process's
-// memory and have no checkout URL.
+// the design's own, placeholder lorem included.
 
 const image = (name: string, alt: string, width: number, height: number) => ({
   url: `/images/${name}.webp`,
@@ -134,82 +131,3 @@ export const catalogLayer = Layer.succeed(Catalog)(Catalog.of({
       products.filter((product) => product.handle !== handle).map(toCard)
     )
 }))
-
-export const cartsLayer = Layer.sync(Carts)(() => {
-  const carts = new Map<string, ReadonlyArray<{
-    readonly merchandiseId: string
-    readonly quantity: number
-  }>>()
-  const view = (id: string): Cart => {
-    const lines: ReadonlyArray<CartLine> = (carts.get(id) ?? []).flatMap(
-      ({ merchandiseId, quantity }) => {
-        const product = products.find((p) => p.variantId === merchandiseId)
-        return product === undefined ? [] : [{
-          id: `${id}:${merchandiseId}`,
-          quantity,
-          merchandiseId,
-          handle: product.handle,
-          title: product.title,
-          tagline: product.tagline,
-          image: product.image,
-          cost: {
-            amount: (Number(product.price.amount) * quantity).toFixed(2),
-            currencyCode: product.price.currencyCode
-          }
-        }]
-      }
-    )
-    return {
-      id,
-      checkoutUrl: null,
-      totalQuantity: lines.reduce((sum, line) => sum + line.quantity, 0),
-      subtotal: {
-        amount: lines.reduce((sum, line) => sum + Number(line.cost.amount), 0)
-          .toFixed(2),
-        currencyCode: "USD"
-      },
-      lines
-    }
-  }
-  const add = (
-    id: string,
-    lines: ReadonlyArray<{ merchandiseId: string; quantity: number }>
-  ) => {
-    const next = [...(carts.get(id) ?? [])]
-    for (const line of lines) {
-      const index = next.findIndex((l) => l.merchandiseId === line.merchandiseId)
-      next[index === -1 ? next.length : index] = {
-        merchandiseId: line.merchandiseId,
-        quantity: (index === -1 ? 0 : next[index]!.quantity) + line.quantity
-      }
-    }
-    carts.set(id, next)
-    return view(id)
-  }
-  const missing = Effect.fail(new CartUnavailable({ reason: "Unknown cart" }))
-  return Carts.of({
-    get: ({ id }) => Effect.sync(() => carts.has(id) ? view(id) : null),
-    create: ({ lines }) => Effect.sync(() => add(crypto.randomUUID(), lines)),
-    addLines: ({ id, lines }) =>
-      carts.has(id) ? Effect.sync(() => add(id, lines)) : missing,
-    updateLines: ({ id, lines }) =>
-      carts.has(id)
-        ? Effect.sync(() => {
-          const quantities = new Map(
-            lines.map((line) => [line.id, line.quantity])
-          )
-          carts.set(
-            id,
-            (carts.get(id) ?? [])
-              .map((line) => ({
-                ...line,
-                quantity: quantities.get(`${id}:${line.merchandiseId}`) ??
-                  line.quantity
-              }))
-              .filter((line) => line.quantity > 0)
-          )
-          return view(id)
-        })
-        : missing
-  })
-})

@@ -3,7 +3,6 @@ import {
   type AccountOrder,
   AccountState,
   authBasePath,
-  checkoutPath,
   emailLoginPath,
   googleLoginPath,
   logoutPath,
@@ -16,8 +15,6 @@ import { magicLink } from "better-auth/plugins/magic-link"
 import { Config, Context, Effect, Layer, Option, Redacted, Schema } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse, UrlParams } from "effect/http"
 import type { DatabaseSync } from "node:sqlite"
-import { Analytics } from "./Analytics.ts"
-import { Checkout } from "./Checkout.ts"
 import { ShopifyAdmin } from "./ShopifyAdmin.ts"
 import { SiteDatabase } from "./SiteDatabase.ts"
 
@@ -25,7 +22,7 @@ import { SiteDatabase } from "./SiteDatabase.ts"
 // and passkeys added after a first sign-in. Users and sessions live in the
 // site database (a Fly volume in production). Shopify stays the store: a
 // signed-in customer's *verified* email finds their Shopify customer, whose
-// orders the account page shows, and prefills checkout.
+// orders the account page shows.
 
 const config = Config.all({
   secret: Config.Redacted("SESSION_SECRET"),
@@ -88,7 +85,7 @@ const signInEmail = (url: string) => `<!doctype html>
     </td></tr>
     <tr><td style="padding:24px 40px 32px;border-top:1px solid #e6e6e6;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8a8a8a;">
       If you didn’t ask to sign in, you can ignore this email; no one can sign in without this link.<br><br>
-      EADÉN Wellness · 841 Tenth Street, Santa Monica, CA 90403<br>
+      EADÉN Wellness · Santa Monica, CA<br>
       <a href="mailto:hello@eadenwellness.com" style="color:#8a8a8a;">hello@eadenwellness.com</a>
     </td></tr>
   </table>
@@ -343,8 +340,6 @@ export const AuthRoutes = HttpRouter.use((router) =>
   Effect.gen(function*() {
     const { auth, methods, currentUser: sessionUser, isAdmin } = yield* SiteAuth
     const admin = yield* ShopifyAdmin
-    const checkout = yield* Checkout
-    const analytics = yield* Analytics
 
     // The Shopify customer for a verified email, and their orders.
     const shopifyAccount = (user: SessionUser) =>
@@ -495,27 +490,5 @@ export const AuthRoutes = HttpRouter.use((router) =>
             )
           )
         ))
-
-    // The cart drawer's Checkout button. A signed-in customer's verified
-    // email goes on the cart first, so checkout opens with it filled in.
-    yield* router.add("GET", checkoutPath, (request) =>
-      Effect.gen(function*() {
-        const cartId = searchParams(request).get("cart")
-        if (cartId === null) return redirect("/")
-        yield* analytics.record(request, "checkout", checkoutPath, null)
-        const user = yield* sessionUser(request)
-        const url = yield* checkout.url({
-          cartId,
-          buyerEmail: user !== null && user.emailVerified ? user.email : null,
-          buyerIp: request.headers["fly-client-ip"]
-        })
-        return redirect(url ?? "/")
-      }).pipe(
-        Effect.catch((error) =>
-          Effect.logError("Checkout redirect failed", error).pipe(
-            Effect.as(redirect("/"))
-          )
-        )
-      ))
   })
 )

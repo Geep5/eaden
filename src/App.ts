@@ -1,15 +1,8 @@
-import { GetCart } from "#queries/GetCart"
 import { ListProducts } from "#queries/ListProducts"
 import { Component, Head, Router, UiSchema } from "@effect/ui"
 import { Html, HtmlHead } from "@effect/ui/html"
 import { Schema } from "effect"
 import { AskConcierge } from "./components/AskConcierge.ts"
-import { CartDrawer } from "./components/CartDrawer.ts"
-import {
-  AddToCart,
-  CartProvider,
-  UpdateCartLine
-} from "./components/CartProvider.ts"
 import { SiteFooter } from "./components/SiteFooter.ts"
 import { SiteHeader } from "./components/SiteHeader.ts"
 import { AccountPage } from "./pages/account/AccountPage.ts"
@@ -130,34 +123,25 @@ export const AppNoDeps = Html.component({
     HtmlHead.meta({ name: "twitter:card", content: "summary_large_image" })
   ],
   view: (h, { route, returnTo }) =>
-    CartProvider(h, {
-      view: (cart) =>
-        // Ask EADÉN is a full-screen conversation with its own close button.
-        route._tag === "Ask"
-          ? h.div.class("site site-bare").children(
-            Page(h, route, returnTo),
-            CartDrawer(h, { props: { cartId: cart.cartId, open: cart.open } })
-          )
-          : h.div.class("site").children(
-            h.a.attr("href", "#main").class("skip-link").children(
-              "Skip to content"
-            ),
-            SiteHeader(h, { props: { cartId: cart.cartId } }),
-            h.div.attrs({ id: "main", tabindex: "-1" }).class("site-main")
-              .children(Page(h, route, returnTo)),
-            SiteFooter(h, {}),
-            AskConcierge(h),
-            CartDrawer(h, { props: { cartId: cart.cartId, open: cart.open } })
-          )
-    })
+    // Ask EADÉN is a full-screen conversation with its own close button.
+    route._tag === "Ask"
+      ? h.div.class("site site-bare").children(
+        Page(h, route, returnTo)
+      )
+      : h.div.class("site").children(
+        h.a.attr("href", "#main").class("skip-link").children(
+          "Skip to content"
+        ),
+        SiteHeader(h, {}),
+        h.div.attrs({ id: "main", tabindex: "-1" }).class("site-main")
+          .children(Page(h, route, returnTo)),
+        SiteFooter(h, {}),
+        AskConcierge(h)
+      )
 })
 
-// The root owns the visitor's cart for the life of the page.
 export const App = AppNoDeps.pipe(
   Component.provide([
-    AddToCart.layer,
-    UpdateCartLine.layer,
-    GetCart.layer,
     ListProducts.layer
   ])
 )

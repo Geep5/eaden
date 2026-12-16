@@ -53,10 +53,6 @@ export const authBasePath = "/api/auth"
 export const googleLoginPath = "/account/login/google"
 export const emailLoginPath = "/account/login/email"
 export const logoutPath = "/account/logout"
-export const checkoutPath = "/cart/checkout"
 
 export const googleLoginUrl = (returnTo: string) =>
   `${googleLoginPath}?${new URLSearchParams({ return_to: returnTo })}`
-
-export const checkoutUrlFor = (cartId: string) =>
-  `${checkoutPath}?${new URLSearchParams({ cart: cartId })}`

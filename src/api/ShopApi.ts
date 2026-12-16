@@ -1,10 +1,4 @@
 import { AskReply, AskRequest, AskUnavailable } from "#domain/Ask"
-import {
-  Cart,
-  CartLineInput,
-  CartLineUpdate,
-  CartUnavailable
-} from "#domain/Cart"
 import { NewsletterSignup, NewsletterUnavailable } from "#domain/Newsletter"
 import { CatalogUnavailable, Product, ProductCard } from "#domain/Product"
 import { Schema } from "effect"
@@ -20,7 +14,6 @@ import {
 const buyer = { "fly-client-ip": Schema.optional(Schema.String) }
 
 const catalogError = CatalogUnavailable.pipe(HttpApiSchema.status(503))
-const cartError = CartUnavailable.pipe(HttpApiSchema.status(503))
 
 export class ShopApi extends HttpApi.make("shop")
   .add(
@@ -52,43 +45,6 @@ export class ShopApi extends HttpApi.make("shop")
             error: catalogError
           }
         )
-      )
-  )
-  .add(
-    HttpApiGroup.make("cart")
-      .add(
-        HttpApiEndpoint.get("get", "/api/carts/:id", {
-          params: { id: Schema.String },
-          headers: buyer,
-          success: Schema.NullOr(Cart),
-          error: cartError
-        })
-      )
-      .add(
-        HttpApiEndpoint.post("create", "/api/carts", {
-          headers: buyer,
-          payload: Schema.Struct({ lines: Schema.Array(CartLineInput) }),
-          success: Cart,
-          error: cartError
-        })
-      )
-      .add(
-        HttpApiEndpoint.post("addLines", "/api/carts/:id/lines", {
-          params: { id: Schema.String },
-          headers: buyer,
-          payload: Schema.Struct({ lines: Schema.Array(CartLineInput) }),
-          success: Cart,
-          error: cartError
-        })
-      )
-      .add(
-        HttpApiEndpoint.patch("updateLines", "/api/carts/:id/lines", {
-          params: { id: Schema.String },
-          headers: buyer,
-          payload: Schema.Struct({ lines: Schema.Array(CartLineUpdate) }),
-          success: Cart,
-          error: cartError
-        })
       )
   )
   .add(

@@ -90,7 +90,7 @@ const sections: ReadonlyArray<{
     blocks: [
       p("We share information only with the service providers that help us run EADÉN, and only for that purpose:"),
       list(
-        "Our e-commerce platform, for products, carts, checkout and orders",
+        "Our e-commerce platform, for products, checkout and orders",
         "Our hosting provider, which runs the site and stores its data",
         "Our email provider, which delivers sign-in links and other email",
         "Google, if you choose to sign in with Google",
@@ -105,7 +105,7 @@ const sections: ReadonlyArray<{
     title: "Cookies",
     blocks: [
       p(
-        "We use essential cookies to keep you signed in, remember your cart and protect sign-in. We don’t use advertising or analytics cookies: our own visit counts don’t use cookies and can’t follow you from one day to the next. Your browser settings let you clear or block cookies, but parts of the site, such as your account, won’t work without them."
+        "We use essential cookies to keep you signed in and protect sign-in. We don’t use advertising or analytics cookies: our own visit counts don’t use cookies and can’t follow you from one day to the next. Your browser settings let you clear or block cookies, but parts of the site, such as your account, won’t work without them."
       )
     ]
   },

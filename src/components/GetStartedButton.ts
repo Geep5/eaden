@@ -1,9 +1,9 @@
 import { intakeUrls } from "#domain/Product"
 import type { Html } from "@effect/ui/html"
 
-// "Get Started": opens the product's patient intake on Rimo directly; nothing
-// goes in the cart. Pass the look with `tone`: the product page's black
-// button or the cards' grey one. Products without an intake render nothing.
+// "Get Started": opens the product's patient intake on Rimo directly. Pass
+// the look with `tone`: the product page's black button or the cards' grey
+// one. Products without an intake render nothing.
 export const GetStartedButton = <M>(
   h: Html.H<M>,
   product: { readonly handle: string; readonly title: string },
