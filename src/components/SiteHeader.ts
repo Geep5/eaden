@@ -106,10 +106,7 @@ export const SiteHeader = Html.component({
         href: askEadenUrl,
         label: "Ask EADÉN",
         menuOnly: false,
-        sub: [
-          { href: askEadenUrl, label: "AI Medical Concierge" },
-          { href: `${askEadenUrl}#dose`, label: "Dosage Calculator" }
-        ]
+        sub: [{ href: askEadenUrl, label: "AI Medical Concierge" }]
       },
       { href: accountUrl, label: "Account", menuOnly: true }
     ]

@@ -50,8 +50,7 @@ const Benefits = <M>(h: Html.H<M>, product: Card) =>
   )
 
 // Home "Explore our collections": image, name, mono summary, price and a
-// grey "Get Started" button under it, into the product's intake. A product
-// not on the storefront yet (no variant) shows no price.
+// grey "Get Started" button under it, into the product's intake.
 export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
   h.article.key(product.handle).class("product-card product-card-collection")
     .children(
@@ -63,8 +62,7 @@ export const CollectionCard = <M>(h: Html.H<M>, product: Card) =>
         ),
         product.summary !== "" &&
           h.p.class("product-card-summary mono").children(product.summary),
-        product.variantId !== null &&
-          h.p.class("product-card-price").children(formatMoney(product.price))
+        h.p.class("product-card-price").children(formatMoney(product.price))
       ),
       GetStartedButton(h, product, "quiet")
     )
@@ -82,7 +80,6 @@ export const ProductTile = <M>(h: Html.H<M>, product: Card) =>
         product.tagline !== "" &&
           h.p.class("product-card-tagline mono").children(product.tagline)
       ),
-      product.variantId !== null &&
-        h.p.class("product-card-price").children(formatMoney(product.price))
+      h.p.class("product-card-price").children(formatMoney(product.price))
     )
   )

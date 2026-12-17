@@ -85,6 +85,15 @@ const sections: ReadonlyArray<{
     ]
   },
   {
+    id: "hipaa",
+    title: "Protected health information (HIPAA)",
+    blocks: [
+      p(
+        "When you receive medical services through EADÉN, the medical information you share with your independent provider, and the information generated about your treatment, is “Protected Health Information” (PHI). PHI is governed by the HIPAA Privacy and Security Rules and the Notice of Privacy Practices that your provider or partner pharmacy makes available to you. EADÉN acts as a business associate to the providers and pharmacies that hold the patient relationship and processes PHI only as permitted by HIPAA and the relevant business-associate agreements."
+      )
+    ]
+  },
+  {
     id: "sharing",
     title: "Who we share it with",
     blocks: [

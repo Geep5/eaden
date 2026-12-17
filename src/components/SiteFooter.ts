@@ -63,12 +63,13 @@ const statusText: Readonly<Record<typeof Status.Type, string>> = {
 }
 
 // The provider and states notices Rimo requires on every page (Rimo Brand
-// Onboarding Checklist, November 2026, page 2), word for word.
+// Onboarding Checklist, November 2026, page 2), word for word, plus EADÉN's
+// own closing line on 503A pharmacies.
 const footerNotices = [
   {
     title: "Medical provider partners",
     text:
-      "We are partnered with The Network Health (thenetworkhealth.com), an independent telehealth medical group whose providers are licensed in the states where we offer care. We work exclusively with licensed U.S. pharmacies that meet rigorous regulatory and quality standards. Our pharmacy partners include EPIQ Scripts, Foothills Pharmacy, and Emerald Compounding Pharmacy. Every pharmacy in our network is licensed in the states where it dispenses, accredited by the National Association of Boards of Pharmacy (NABP), board-certified, and LegitScript-approved. All prescriptions are filled and shipped by these licensed U.S. pharmacies in compliance with applicable state and federal law."
+      "We are partnered with The Network Health (thenetworkhealth.com), an independent telehealth medical group whose providers are licensed in the states where we offer care. We work exclusively with licensed U.S. pharmacies that meet rigorous regulatory and quality standards. Our pharmacy partners include EPIQ Scripts, Foothills Pharmacy, and Emerald Compounding Pharmacy. Every pharmacy in our network is licensed in the states where it dispenses, accredited by the National Association of Boards of Pharmacy (NABP), board-certified, and LegitScript-approved. All prescriptions are filled and shipped by these licensed U.S. pharmacies in compliance with applicable state and federal law. We work only with 503A compounding pharmacies."
   },
   {
     title: "States served",

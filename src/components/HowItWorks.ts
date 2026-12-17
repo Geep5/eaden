@@ -16,7 +16,7 @@ const steps = [
     title: "Complete your questionnaire",
     word: "Guidance",
     body:
-      "Share your health history, medications, and goals. A licensed medical provider will use this information to craft your personalized plan—approving your selection or recommending a more appropriate adjustment.",
+      "Share your health history, medications, and goals. A licensed medical provider will use this information to craft your personalized plan—approving your selection or recommending a more appropriate adjustment. Some states require a live visit with a provider before treatment: District of Columbia (DC), Kansas (KS), Louisiana (LA), Mississippi (MS), New Mexico (NM), Rhode Island (RI) and West Virginia (WV).",
     image: "/images/arms-embrace.webp",
     alt: "Two people with arms interlaced"
   },

@@ -3,8 +3,8 @@ import { bottleMock, type Product } from "#domain/Product"
 // Launch products created in Shopify but not yet shared with the storefront
 // (their sales channel isn't switched on). Until Shopify serves one, the site
 // shows it from this copy (the "Product Pages" and "Product Cards" tabs of
-// the product copy sheet), with no variant and so no price; "Get Started"
-// still opens its intake. Once Shopify serves a handle, its own product
+// the product copy sheet) at its listed `price`, with no variant; "Get
+// Started" opens its intake. Once Shopify serves a handle, its own product
 // replaces the entry. `collections` are Shopify collection handles, for the
 // collection filters.
 
@@ -12,6 +12,7 @@ const entries = [
   {
     "handle": "tirzepatide",
     "title": "Tirzepatide (Injectable)",
+    "price": "199.00",
     "tagline": "Lean & Lighten (Essential)",
     "summary": "Dual-action support for appetite and weight management.",
     "highlights": [
@@ -25,11 +26,11 @@ const entries = [
     "faqs": [
       {
         "question": "What is Tirzepatide (Injectable)?",
-        "answer": "Tirzepatide is a once-weekly injectable medicine that activates GIP and GLP-1 receptors. These pathways help regulate appetite, food intake, and glucose metabolism. FDA-approved tirzepatide products are available for specific medical indications; eligibility depends on the product and an individual's health profile."
+        "answer": "Tirzepatide is a once-weekly injectable medicine that activates GIP and GLP-1 receptors. These pathways help regulate appetite, food intake, and glucose metabolism. Eligibility depends on an individual's health profile and a licensed provider's review."
       },
       {
         "question": "What are the benefits?",
-        "answer": "• Clinically demonstrated weight reduction in eligible adults\n• Helps reduce appetite and food intake\n• Supports blood sugar regulation\n• Works on both GIP and GLP-1 pathways\n• Can complement long-term nutrition and movement habits"
+        "answer": "• Helps reduce appetite and food intake\n• Supports blood sugar regulation\n• Works on both GIP and GLP-1 pathways\n• Can complement long-term nutrition and movement habits"
       },
       {
         "question": "Who it’s best for?",
@@ -43,6 +44,7 @@ const entries = [
   {
     "handle": "nad",
     "title": "NAD+",
+    "price": "179.00",
     "tagline": "Fountain of Youth",
     "summary": "A cellular coenzyme at the heart of energy and repair pathways.",
     "highlights": [
@@ -74,6 +76,7 @@ const entries = [
   {
     "handle": "bpc-157",
     "title": "BPC-157",
+    "price": "199.00",
     "tagline": "Repair & Recover",
     "summary": "An investigational peptide explored for tissue and gut repair.",
     "highlights": [
@@ -107,12 +110,12 @@ const entries = [
 export const upcoming: ReadonlyArray<{
   readonly product: Product
   readonly collections: ReadonlyArray<string>
-}> = entries.map(({ collections, ...entry }) => {
+}> = entries.map(({ collections, price, ...entry }) => {
   const image = bottleMock(entry.handle, entry.title)
   return {
     product: {
       ...entry,
-      price: { amount: "249.00", currencyCode: "USD" },
+      price: { amount: price, currencyCode: "USD" },
       image,
       variantId: null,
       availableForSale: false,

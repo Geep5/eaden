@@ -170,7 +170,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       {
         heading: "Starting low",
         paragraphs: [
-          "On the approved label, tirzepatide starts at 2.5 mg once a week for four weeks. This starting dose is meant to help your body get used to the medicine, not to produce the full effect, so don\u2019t be discouraged if changes are gradual. Your provider decides if and when to increase, usually in 2.5 mg steps at least four weeks apart. Take it on the same day each week."
+          "Treatment usually begins at a low starting dose for the first few weeks. This starting dose is meant to help your body get used to the medicine, not to produce the full effect, so don\u2019t be discouraged if changes are gradual. Your provider decides your dose and if and when to increase it. Take it on the same day each week."
         ]
       },
       {
@@ -201,7 +201,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       {
         question: "What is the starting dose of tirzepatide?",
         answer:
-          "On the approved label it is 2.5 mg once a week for four weeks. Your provider sets your dose and decides when to increase it."
+          "Your provider sets your starting dose and decides when to increase it, based on your health history and how you respond."
       },
       {
         question: "How soon will I notice results?",
@@ -211,7 +211,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       {
         question: "What if I miss a weekly dose?",
         answer:
-          "For the approved medicine, a missed dose can be taken within four days; after that, skip it and take the next one on your usual day. Check with your provider for your prescription."
+          "Follow the directions from your provider and pharmacy label for a missed dose, and contact your provider if you aren\u2019t sure what to do."
       }
     ]
   },
