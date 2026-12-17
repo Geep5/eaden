@@ -8,6 +8,7 @@ import {
   refundPolicyUrl,
   scienceUrl,
   shopUrl,
+  telehealthConsentUrl,
   termsUrl
 } from "../routes.ts"
 import { Newsletter } from "../services/Newsletter.ts"
@@ -120,7 +121,12 @@ export const SiteFooterNoDeps = Html.component({
               "Subscription & Refund Policy"
             )
           ),
-          h.li(h.a.attr("href", privacyUrl).children("Privacy Policy"))
+          h.li(h.a.attr("href", privacyUrl).children("Privacy Policy")),
+          h.li(
+            h.a.attr("href", telehealthConsentUrl).children(
+              "Telehealth Consent"
+            )
+          )
         )
       ),
       h.div.class("site-footer-column").children(

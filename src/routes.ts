@@ -15,6 +15,7 @@ export const AppRoute = Route.union({
   Terms: Route.make("/terms"),
   RefundPolicy: Route.make("/subscription-refund-policy"),
   Privacy: Route.make("/privacy"),
+  TelehealthConsent: Route.make("/telehealth-consent"),
   GuideIndex: Route.make("/guide"),
   Guide: Route.make("/guide/:slug", { params: { slug: Schema.String } }),
   AskEaden: Route.make("/ask-eaden"),
@@ -35,6 +36,7 @@ export const aboutUrl = AppRoute.print(AppRoute.About())
 export const termsUrl = AppRoute.print(AppRoute.Terms())
 export const refundPolicyUrl = AppRoute.print(AppRoute.RefundPolicy())
 export const privacyUrl = AppRoute.print(AppRoute.Privacy())
+export const telehealthConsentUrl = AppRoute.print(AppRoute.TelehealthConsent())
 export const guideIndexUrl = AppRoute.print(AppRoute.GuideIndex())
 export const guideUrl = (slug: string) =>
   AppRoute.print(AppRoute.Guide({ params: { slug } }))

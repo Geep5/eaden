@@ -17,7 +17,9 @@ const pages = [
   "/ask-eaden",
   "/guide",
   "/terms",
-  "/subscription-refund-policy"
+  "/subscription-refund-policy",
+  "/privacy",
+  "/telehealth-consent"
 ]
 
 const url = (path, lastmod) =>
