@@ -219,7 +219,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
     slug: "ghk-cu-for-skin",
     title: "GHK-Cu for skin: what the copper peptide does",
     description:
-      "What GHK-Cu, the copper peptide, is, what research suggests it does for skin, how to use a GHK-Cu cream, and what to pair it with.",
+      "What GHK-Cu, the copper peptide, is, why it is of interest in skin care, how to use a GHK-Cu cream, and what to pair it with.",
     date: "Dec 2026",
     published: "2026-12-01",
     image: { url: "/images/guide-dewy-face.webp", alt: "A woman with dewy skin, eyes closed in the sun" },
@@ -229,7 +229,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       {
         heading: "What it may do for skin",
         paragraphs: [
-          "In laboratory work, GHK-Cu signals skin cells involved in repair and renewal, including those that make collagen and elastin. Small studies of creams and serums have reported smoother texture, better firmness, and fewer visible fine lines. The research is promising but modest, and results vary from person to person."
+          "In laboratory work, GHK-Cu signals skin cells involved in repair and renewal, including those that make collagen and elastin, which is why it has become a popular ingredient in skin care. Everyone\u2019s skin is different, and your provider can talk through whether it fits your routine."
         ]
       },
       {
@@ -253,12 +253,7 @@ export const guideArticles: ReadonlyArray<GuideArticle> = [
       {
         question: "What does GHK-Cu do for skin?",
         answer:
-          "Research suggests it signals skin repair and supports collagen and elastin, and small studies report smoother, firmer-looking skin with fewer visible fine lines."
-      },
-      {
-        question: "How long does GHK-Cu take to work?",
-        answer:
-          "Skin renews over weeks, so most studies look at results after about 8 to 12 weeks of regular use."
+          "GHK-Cu is studied in the laboratory for its role in skin-repair signaling and in supporting collagen and elastin, which is why it is a popular skin-care ingredient."
       },
       {
         question: "Can I use GHK-Cu with vitamin C or retinol?",

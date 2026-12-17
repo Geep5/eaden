@@ -2,6 +2,7 @@ import type { Html } from "@effect/ui/html"
 
 // The four steps shown on the home page ("How it Works") and the product
 // page ("How does it work?"). The caller draws the heading above it.
+// `topical`: a cream's page, whose delivery step has no injection supplies.
 
 const steps = [
   {
@@ -38,9 +39,20 @@ const steps = [
   }
 ] as const
 
-export const HowItWorks = <M>(h: Html.H<M>) =>
+const topicalDelivery = {
+  ...steps[2],
+  body:
+    "Once approved, your prescription ships quickly with clear directions for use. Temperature-regulated packaging is used when required to preserve product integrity.",
+  image: "/images/cream-ghk-cu-v6.webp",
+  alt: "A cream bottle"
+}
+
+export const HowItWorks = <M>(h: Html.H<M>, topical = false) =>
   h.ol.class("how-it-works").children(
-    steps.map((step, index) =>
+    (topical ? [steps[0], steps[1], topicalDelivery, steps[3]] : steps).map((
+      step,
+      index
+    ) =>
       h.li.key(step.title).class("how-step").children(
         // Hover blurs the photo and fades the step's one-word theme over it.
         h.div.class("how-step-media").children(

@@ -2,14 +2,12 @@ import { Head } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Schema } from "effect"
 
-// The Terms and Conditions, from EADÉN's document of the same name. The
-// bracketed placeholders are the document's own, waiting for the legal entity
-// name and the effective date.
+// The Terms and Conditions, from EADÉN's document of the same name.
 
-const effectiveDate = "Effective date: [Month Day, Year]"
+const effectiveDate = "Effective date: December 17, 2026"
 
 const intro: ReadonlyArray<string> = [
-  "These Terms govern your use of eadenwellness.com, Ask EADÉN, and the services offered through the site. The site is operated by [legal entity name], doing business as EADÉN Wellness (“EADÉN,” “we,” or “us”). By using the site or placing an order, you agree to these Terms.",
+  "These Terms govern your use of eadenwellness.com, Ask EADÉN, and the services offered through the site. The site is operated by EADÉN, Inc., doing business as EADÉN Wellness (“EADÉN,” “we,” or “us”). By using the site or placing an order, you agree to these Terms.",
   "Section 19 explains when you and EADÉN agree to resolve disputes through individual binding arbitration and waive the right to a jury trial or class action."
 ]
 

@@ -199,7 +199,7 @@ const Detail = (
       .children(
         h.h2.attr("id", "product-how-title").class("product-how-title")
           .children("How does it work?"),
-        HowItWorks(h)
+        HowItWorks(h, product.handle === "ghk-cu")
       ),
     GeneralQuestions(h, {
       open: model.openQuestions,
