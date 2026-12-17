@@ -10,7 +10,7 @@ export const generalFaqs: ReadonlyArray<Faq> = [
   {
     question: "How does your process work?",
     answer:
-      "Explore peptides by goal, then select and purchase the option—or combination—that best aligns with what you want to improve. You complete a questionnaire about your health history, medications, and goals, and a licensed medical provider crafts your personalized plan. Once approved, your prescription ships with syringes, alcohol pads, and clear directions."
+      "Explore peptides by goal, then select and purchase the option—or combination—that best aligns with what you want to improve. You complete a questionnaire about your health history, medications, and goals, and a licensed medical provider crafts your personalized plan. Once approved, your prescription ships with clear directions and any supplies it needs, such as syringes and alcohol pads for injectables."
   },
   {
     question: "How long does it take to get started?",
